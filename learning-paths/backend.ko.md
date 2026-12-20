@@ -23,3 +23,7 @@ API → 도메인 → 거래 → 이벤트 → 관측; 업무·팀·런타임에
 - [백엔드 및 AI 엔지니어링을 위한 Python 실무 가이드](../backend/python/python-practical-guide.ko.md)
 
 다음: [테스트](../testing/README.ko.md), [실습](../hands-on-labs/README.ko.md), [표준 템플릿](../templates/README.ko.md).
+
+## 추가 심화 가이드
+
+- [Java 런타임 진단](../backend/java/advanced-runtime-and-transactions.ko.md)
