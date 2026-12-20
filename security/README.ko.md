@@ -6,7 +6,7 @@
 
 - [사이버 보안 기초](01-cybersecurity-fundamentals.ko.md)
 - [인증·인가·신뢰 경계](02-identity-and-trust.ko.md)
-- [AI 보안 실무 가이드](ai-security-guide.ko.md)
+- [AI Security Professional Guide](ai_security_professional_guide.ko.md)
 
 ## 관련 운영 가이드
 

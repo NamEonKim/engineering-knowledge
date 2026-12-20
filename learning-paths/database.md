@@ -15,9 +15,9 @@ Service transaction → database → WAL/replica → CDC/analytics.
 - Staff/Principal: compare tradeoffs, blast radius, cost and team ownership in an ADR; retain recovery and compatibility test evidence.
 - Enterprise Architect: connect business KPI/SLO, security approvals, transition strategy, owners and investment outcomes.
 
-## Canonical practical guides
+## Canonical professional guides
 
-- [Practical Database Guide](../database/database-practical-guide.md)
+- [Database Professional Guide](../database/database_professional_guide.md)
 - [Snowflake, GitHub, OpenAI Codex, and GitHub Actions](../database/snowflake/github-actions-integration-guide.md)
 - [Advanced business SQL and MERGE](../database/03-advanced-sql-business.md)
 - [Dialect dates, weekdays, arithmetic and aggregates](../database/05-sql-dialect-functions.md)

@@ -8,7 +8,7 @@ Prerequisites: HTTP/TLS, APIs and threat modeling. User authentication establish
 A tenant-a user requests order 123. Resolve tenant from authenticated membership, not client JSON. Query by tenant and order ID; verify action permission for that resource. A global object ID alone is not authorization. Test a tenant-b ID, revoked membership, expired token, wrong audience, missing role, service-account misuse and logs that should not expose a token. Distinguish 401 unauthenticated from 403 forbidden; use a deliberate resource existence policy.
 
 ## Production security
-Separate user, workload, CI and deploy identities; use short-lived credentials, dedicated secret stores and explicit rotation. Restrict network and tool scope. Model trust boundaries with data flow and threats; record policy enforcement points, bypass tests and incident ownership. For AI tool invocations, treat model output and retrieved text as untrusted; verify operation and target server-side. See [AI security](ai-security-guide.md), [CI/CD](../cloud-devops/ci-cd/10-devsecops-airgap-and-operations.md).
+Separate user, workload, CI and deploy identities; use short-lived credentials, dedicated secret stores and explicit rotation. Restrict network and tool scope. Model trust boundaries with data flow and threats; record policy enforcement points, bypass tests and incident ownership. For AI tool invocations, treat model output and retrieved text as untrusted; verify operation and target server-side. See [AI security](ai_security_professional_guide.md), [CI/CD](../cloud-devops/ci-cd/10-devsecops-airgap-and-operations.md).
 
 
 ## Installation, development, adoption and operational failure modes

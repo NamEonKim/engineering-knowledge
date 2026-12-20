@@ -71,13 +71,24 @@ def blocks(text):
     if buf:
         yield "\n".join(buf)
 
+def title_name(title):
+    config, _ = load()
+    return config.get("title_renames", {}).get(title, title)
+
+
+def normalized_links(line, path, routes):
+    # Compare absolute logical link targets, independent of directory moves.
+    return LINK.sub(lambda m: "[" + title_name(m.group(1)) + "](" +
+                    link_target(path, m.group(2), routes) + ")", line)
+
+
 def normalize(block, path, routes):
     if FENCE.match(block):
         return block
     h = HEADING.match(block)
     if h:
-        return h.group(1)
-    return "\n".join(rewrite_line(line, path, routes) for line in block.splitlines())
+        return title_name(h.group(1))
+    return "\n".join(normalized_links(line, path, routes) for line in block.splitlines())
 
 def targets(block, path, routes):
     return {link_target(path, m.group(2), routes) for m in LINK.finditer(block)}
@@ -119,16 +130,39 @@ def missing_content(old, name, dest_text, dest, routes, index=False):
     new_refs.add(dest)
     return old_units - new_units, old_refs - new_refs
 
+def retired_notice(text, source, dest, routes):
+    """Recognize only the historical three-line generated compatibility notices."""
+    lines = [line for line in text.splitlines() if line.strip()]
+    if len(lines) != 2 or not HEADING.match(lines[0]):
+        return False
+    notice = lines[1]
+    patterns = (
+        r"Renamed: \[complete original content and professional guide\]\([^)]+\)\.",
+        r"문서 이름 변경: \[전체 원문 및 전문 개발 가이드\]\([^)]+\)\.",
+        r"This content is now consolidated into the \[complete practical guide\]\([^)]+\)\.",
+        r"이 문서의 내용은 \[통합 실무 가이드\]\([^)]+\)로 이전되었습니다\.",
+    )
+    return any(re.fullmatch(p, notice) for p in patterns) and targets(notice, source, routes) == {dest}
+
+
 def validate_routes(config, routes):
     errors = []
+    retired = set(config.get("retired", []))
+    readmes = set(config.get("readme_indexes", []))
+    cross = set(config.get("cross_directory", []))
     for source, dest in config["routes"].items():
-        if (Path(source).parent != Path(dest).parent or
+        if ((Path(source).parent != Path(dest).parent and source not in cross) or
                 source.endswith(".ko.md") != dest.endswith(".ko.md") or
-                not (ROOT / source).is_file() or not (ROOT / dest).is_file() or
-                canonical(dest, routes) != dest):
+                not (ROOT / dest).is_file() or canonical(dest, routes) != dest):
             errors.append(f"Invalid consolidation route {source} -> {dest}")
             continue
-        text = (ROOT / source).read_text()
-        if len(text.splitlines()) > 8 or dest not in targets(text, source, routes):
-            errors.append(f"Historical page must be short and link to canonical page: {source}")
+        if source in retired:
+            if (ROOT / source).exists():
+                errors.append(f"Retired compatibility page still exists: {source}")
+        elif source in readmes:
+            p = ROOT / source
+            if not p.is_file() or dest not in targets(p.read_text(), source, routes):
+                errors.append(f"Folder introduction must link to guide: {source}")
+        else:
+            errors.append(f"Unclassified document route: {source}")
     return errors

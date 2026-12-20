@@ -9,8 +9,6 @@ theme:
     - navigation.indexes
     - navigation.top
     - search.highlight
-hooks:
-  - tools/mkdocs_canonical_nav.py
 plugins:
   - search
 markdown_extensions:

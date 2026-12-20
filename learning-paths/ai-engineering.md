@@ -15,7 +15,7 @@ Data ingestion → retrieval/training → model server → policy and feedback.
 - Staff/Principal: compare tradeoffs, blast radius, cost and team ownership in an ADR; retain recovery and compatibility test evidence.
 - Enterprise Architect: connect business KPI/SLO, security approvals, transition strategy, owners and investment outcomes.
 
-## Canonical practical guides
+## Canonical professional guides
 
 - [Multi-Agent Software Development Guide](../ai-engineering/agent-orchestration/multi-agent-development-guide.md)
 - [AI Solution Adoption & LLM Engineering Guide](../ai-engineering/llm/ai-solution-adoption-and-llm-engineering-guide.md)
@@ -36,7 +36,7 @@ Data ingestion → retrieval/training → model server → policy and feedback.
 - [NVIDIA AI Economics, Security and Governance](../ai-engineering/nvidia/14-tco-roi-security-and-governance.md)
 - [NVIDIA Enterprise AI & Accelerated Computing Handbook](../ai-engineering/nvidia/README.md)
 - [RAG Architecture, Methods, and Evaluation](../ai-engineering/rag/rag-architecture-and-evaluation.md)
-- [Vector Database Selection, Development, and Integration](../ai-engineering/vector-databases/vector-database-guide.md)
+- [Vector Database Selection, Development, and Integration](../ai-engineering/vector-databases/vector_database_professional_guide.md)
 
 Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templates](../templates/README.md).
 
@@ -51,4 +51,4 @@ Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templ
 | Mitigation and recovery | change only responsible layer and run canary eval |
 | Exit and acceptance | verify ACL, relevance and cost |
 
-This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md) · [Vector DB product failures and acceptance](../ai-engineering/vector-databases/vector-database-guide.md)
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md) · [Vector DB product failures and acceptance](../ai-engineering/vector-databases/vector_database_professional_guide.md)

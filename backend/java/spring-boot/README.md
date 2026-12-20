@@ -1,3 +1,7 @@
-# Spring Boot Practical Guide
+# spring-boot — Overview
 
-This content is now consolidated into the [complete practical guide](spring-boot-practical-guide.md).
+Spring Boot: Java application configuration and operations.
+
+- [Spring Boot Professional Guide](spring_boot_professional_guide.md)
+
+[한국어](spring_boot_professional_guide.ko.md)

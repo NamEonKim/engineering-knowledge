@@ -1,6 +1,6 @@
 # SQL dialect function reference: date, weekday, arithmetic, text and aggregates
 
-[Korean](05-sql-dialect-functions.ko.md) · [Business SQL](03-advanced-sql-business.md) · [JOIN and performance](04-join-and-query-performance.md)
+[Korean](05-sql-dialect-functions.ko.md) · [Business SQL](03-advanced-sql-business.md) · [JOIN and performance](database_professional_guide.md)
 
 ## Scope
 

@@ -39,3 +39,8 @@ This scenario is an anticipated risk and reference diagnostic, not evidence of a
 - Keep old paths as short compatibility notices; write future updates in the canonical page.
 - Record explicit routes in `tools/document-consolidations.json`. CI retains verbatim checks for ordinary pages; explicit consolidations preserve prose, table and code blocks and link destinations. Catalog-only link row rearrangements may change labels and headings but must retain destinations and explanatory content.
 - Submit and verify each coherent update through a PR before merging to main. Expand the canonical topic instead of creating duplicative guides.
+
+
+## Retired aliases and filename convention
+
+Retire compatibility-only pages after verifying original content; retain actual content in canonical pages. Language folder README files contain only an introduction and links. Use `<topic>_professional_guide.md` and `.ko.md`. Old external URLs may break, but Git history retains them. This supersedes the compatibility-page rule above.

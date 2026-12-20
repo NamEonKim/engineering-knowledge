@@ -1,6 +1,6 @@
 # Implement and optimize complex SQL with MyBatis and JPA
 
-[Korean](06-mybatis-jpa-complex-sql.ko.md) · [Business SQL](03-advanced-sql-business.md) · [JOIN performance](04-join-and-query-performance.md) · [Dialect functions](05-sql-dialect-functions.md)
+[Korean](06-mybatis-jpa-complex-sql.ko.md) · [Business SQL](03-advanced-sql-business.md) · [JOIN performance](database_professional_guide.md) · [Dialect functions](05-sql-dialect-functions.md)
 
 ## Decision
 

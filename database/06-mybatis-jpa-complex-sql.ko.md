@@ -1,6 +1,6 @@
 # MyBatis와 JPA로 복잡한 SQL 구현 및 최적화
 
-[English](06-mybatis-jpa-complex-sql.md) · [업무 SQL](03-advanced-sql-business.ko.md) · [JOIN 성능](04-join-and-query-performance.ko.md) · [함수 비교](05-sql-dialect-functions.ko.md)
+[English](06-mybatis-jpa-complex-sql.md) · [업무 SQL](03-advanced-sql-business.ko.md) · [JOIN 성능](database_professional_guide.ko.md) · [함수 비교](05-sql-dialect-functions.ko.md)
 
 ## 결론과 선택 기준
 

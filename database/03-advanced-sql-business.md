@@ -1,6 +1,6 @@
 # Advanced SQL: orders, reconciliation, inventory and ERP
 
-[Korean](03-advanced-sql-business.ko.md) · [JOIN and performance](04-join-and-query-performance.md) · [Dialect functions](05-sql-dialect-functions.md) · [MyBatis/JPA](06-mybatis-jpa-complex-sql.md)
+[Korean](03-advanced-sql-business.ko.md) · [JOIN and performance](database_professional_guide.md) · [Dialect functions](05-sql-dialect-functions.md) · [MyBatis/JPA](06-mybatis-jpa-complex-sql.md)
 
 ## 1. Business problem to SQL design
 
@@ -170,7 +170,7 @@ python hands-on-labs/sql_merge_lab.py
 python hands-on-labs/sql_benchmark.py
 ```
 
-Actual SQLite/DuckDB execution; examples for Oracle, PostgreSQL and SQL Server are references, not verified server executions. See [plans and locks](02-query-plans-and-concurrency.md), [JOIN performance](04-join-and-query-performance.md), [failure handbook](../troubleshooting/engineering-failure-handbook.md).
+Actual SQLite/DuckDB execution; examples for Oracle, PostgreSQL and SQL Server are references, not verified server executions. See [plans and locks](database_professional_guide.md), [JOIN performance](database_professional_guide.md), [failure handbook](../troubleshooting/engineering-failure-handbook.md).
 
 Official references: [PostgreSQL MERGE](https://www.postgresql.org/docs/18/sql-merge.html), [SQL Server MERGE](https://learn.microsoft.com/en-us/sql/t-sql/statements/merge-transact-sql), [MySQL upsert](https://dev.mysql.com/doc/refman/8.4/en/insert-on-duplicate.html).
 

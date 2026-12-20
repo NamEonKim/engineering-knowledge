@@ -6,7 +6,7 @@
 
 - [Cybersecurity fundamentals](01-cybersecurity-fundamentals.md)
 - [Identity, authorization and trust boundaries](02-identity-and-trust.md)
-- [Practical AI security guide](ai-security-guide.md)
+- [AI Security Professional Guide](ai_security_professional_guide.md)
 
 ## Related operational guides
 

@@ -36,7 +36,7 @@ Python·데이터 계약·API·ML 평가. [기초](../foundations/README.ko.md),
 - [NVIDIA AI TCO·ROI·보안·거버넌스](../ai-engineering/nvidia/14-tco-roi-security-and-governance.ko.md)
 - [NVIDIA 엔터프라이즈 AI 및 GPU 컴퓨팅 핸드북](../ai-engineering/nvidia/README.ko.md)
 - [RAG 아키텍처, 방법론, 평가](../ai-engineering/rag/rag-architecture-and-evaluation.ko.md)
-- [Vector DB 선택·개발·연동 가이드](../ai-engineering/vector-databases/vector-database-guide.ko.md)
+- [Vector DB 선택·개발·연동 가이드](../ai-engineering/vector-databases/vector_database_professional_guide.ko.md)
 
 다음: [테스트](../testing/README.ko.md), [실습](../hands-on-labs/README.ko.md), [표준 템플릿](../templates/README.ko.md).
 
@@ -51,4 +51,4 @@ Python·데이터 계약·API·ML 평가. [기초](../foundations/README.ko.md),
 | 장애 시 완화·복구 | 원인 계층만 변경하고 canary 평가 |
 | 종료 및 검수 | ACL·relevance·cost 동시 검증 |
 
-상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md) · [Vector DB 제품별 장애와 검수](../ai-engineering/vector-databases/vector-database-guide.ko.md)
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md) · [Vector DB 제품별 장애와 검수](../ai-engineering/vector-databases/vector_database_professional_guide.ko.md)

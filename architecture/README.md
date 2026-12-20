@@ -3,7 +3,7 @@
 [한국어](README.ko.md) · [Start here](../start-here/README.md)
 
 ## Introduction and prerequisites
-Architecture is the set of consequential decisions about boundaries, data, failure, ownership and change; a diagram is only one artifact. First understand [OS/network foundations](../foundations/README.md), [database transactions](../database/database-practical-guide.md), and [system lifecycle](../start-here/01-system-lifecycle.md).
+Architecture is the set of consequential decisions about boundaries, data, failure, ownership and change; a diagram is only one artifact. First understand [OS/network foundations](../foundations/README.md), [database transactions](../database/database_professional_guide.md), and [system lifecycle](../start-here/01-system-lifecycle.md).
 
 ## Reference problem: inventory reservation
 Accept an order only if inventory is available; never decrement it twice for the same request. Start with a modular monolith in one database transaction. When independently operated inventory becomes necessary, introduce a durable reservation state machine, timeout, compensating release, reconciliation and an outbox. An HTTP timeout is an unknown outcome, not proof of failure.

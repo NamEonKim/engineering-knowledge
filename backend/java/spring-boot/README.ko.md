@@ -1,3 +1,7 @@
-# Spring Boot 실무 가이드
+# spring-boot — 소개
 
-이 문서의 내용은 [통합 실무 가이드](spring-boot-practical-guide.ko.md)로 이전되었습니다.
+Spring Boot: Java 애플리케이션 설정 및 운영.
+
+- [Spring Boot Professional Guide](spring_boot_professional_guide.ko.md)
+
+[English](spring_boot_professional_guide.md)

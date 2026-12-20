@@ -80,7 +80,7 @@
 
 모델이 만든 인용이 아니라 검색 시스템이 제공한 출처를 사용합니다. 인용 출처가 검색되었는지, 사용자 접근 권한이 있는지, 인접한 주장을 뒷받침하는지 검증합니다. 영향이 큰 결정에는 사람 검토나 결정적 출처 검증을 요구합니다.
 
-RAG 자체는 보안 경계가 아닙니다. 검색 콘텐츠에 프롬프트 인젝션이 들어갈 수 있으므로 접근 필터링, 도구 인가, 데이터 최소화, 출력 검증은 모델 외부에서 강제해야 합니다. [AI 보안 가이드](../../security/ai-security-guide.ko.md)를 참고하세요.
+RAG 자체는 보안 경계가 아닙니다. 검색 콘텐츠에 프롬프트 인젝션이 들어갈 수 있으므로 접근 필터링, 도구 인가, 데이터 최소화, 출력 검증은 모델 외부에서 강제해야 합니다. [AI 보안 가이드](../../security/ai_security_professional_guide.ko.md)를 참고하세요.
 
 ## 5. LangChain 및 프레임워크 연동
 
@@ -171,7 +171,7 @@ LLM-as-judge와 Ragas 같은 프레임워크는 평가 규모를 키울 수 있�
 - [Ragas 사용 가능 지표](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/)
 - [Pinecone 하이브리드 검색 개요](https://docs.pinecone.io/guides/search/hybrid-search)
 - [OpenAI 검색 가이드](https://developers.openai.com/api/docs/guides/retrieval)
-- [Vector DB 가이드](../vector-databases/vector-database-guide.ko.md)
+- [Vector DB 가이드](../vector-databases/vector_database_professional_guide.ko.md)
 
 RAG 품질은 말뭉치 품질, 권한, 임베딩/검색 선택, 프롬프트 설계, 평가에 좌우됩니다. 이 중 어느 하나라도 바뀌면 전체 파이프라인을 재평가하세요.
 
@@ -187,4 +187,4 @@ RAG 품질은 말뭉치 품질, 권한, 임베딩/검색 선택, 프롬프트 �
 | 장애 시 완화·복구 | 이전 인덱스 alias 복귀, 삭제/ACL 처리 지연 범위 차단 |
 | 종료 및 검수 | 삭제 문서·타 테넌트 검색 0건, 평가셋 목표 충족 |
 
-상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md) · [Vector DB 제품별 장애와 검수](../vector-databases/03-vector-failure-modes.ko.md)
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md) · [Vector DB 제품별 장애와 검수](../vector-databases/vector_database_professional_guide.ko.md)

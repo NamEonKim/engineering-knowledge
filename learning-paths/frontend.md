@@ -15,20 +15,20 @@ UI → browser/mobile runtime → BFF/API → data; choose a framework by produc
 - Staff/Principal: compare tradeoffs, blast radius, cost and team ownership in an ADR; retain recovery and compatibility test evidence.
 - Enterprise Architect: connect business KPI/SLO, security approvals, transition strategy, owners and investment outcomes.
 
-## Canonical practical guides
+## Canonical professional guides
 
-- [Angular Professional](../frontend/angular/angular-frontend-professional.md)
-- [Flutter Professional](../frontend/flutter/flutter-frontend-professional.md)
-- [React Professional](../frontend/react/react-frontend-professional.md)
-- [Vue Professional](../frontend/vue/vue-frontend-professional.md)
-- [JavaScript](../backend/nodejs/01-javascript-language.md)
-- [TypeScript](../backend/nodejs/02-typescript-language.md)
-- [Dart](../frontend/flutter/01-dart-language.md)
-- [jQuery](../frontend/jquery/jquery-frontend-professional.md)
+- [Angular Professional](../frontend/angular/angular_professional_guide.md)
+- [Flutter Professional](../frontend/flutter/flutter_professional_guide.md)
+- [React Professional](../frontend/react/react_professional_guide.md)
+- [Vue Professional](../frontend/vue/vue_professional_guide.md)
+- [JavaScript](../frontend/javascript/javascript_professional_guide.md)
+- [TypeScript](../frontend/javascript/typescript_professional_guide.md)
+- [Dart](../frontend/flutter/dart_professional_guide.md)
+- [jQuery](../frontend/javascript/jquery_professional_guide.md)
 - [AJAX / Axios](../frontend/01-ajax-http-client.md)
 - [Grid, chart and UI libraries](../frontend/02-grid-chart-ui.md)
 - [File, report, API and database integration](../frontend/03-document-report-api.md)
-- [TypeScript Frontend Professional](../frontend/typescript-frontend-professional.md)
+- [TypeScript Frontend Professional](../frontend/javascript/typescript_professional_guide.md)
 
 Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templates](../templates/README.md).
 
