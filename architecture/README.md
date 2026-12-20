@@ -25,3 +25,5 @@ Use a C4 context, container and deployment view; define dependency direction, AP
 Compare monolith and services on deployment independence, team cognitive load, failure isolation, contractual compatibility and cost. Write an [ADR](../templates/README.md) including rejected alternatives and measurable trigger for revisiting. Model blast radius and recovery, exercise backup restoration against RPO and RTO, and track business correctness independently from HTTP availability.
 
 Run the [transaction lab](../hands-on-labs/README.md) and review [architecture gates](../start-here/03-architecture-review.md).
+
+- [Resilience and capacity deep dive](02-resilience-capacity.md)
