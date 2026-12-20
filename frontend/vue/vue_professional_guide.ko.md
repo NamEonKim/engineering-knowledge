@@ -268,3 +268,246 @@ onUnmounted(()=>active?.abort());
 
 - https://vuejs.org/guide/
 - https://vuetifyjs.com/en/api/v-data-table-server/
+
+
+## TypeScript Axios로 검색·페이징·상세·파일·XLSX 직접 구현
+
+승인 버전 axios 설치·lock. src/shared/api/screenApi.ts에 배치. 실습 API: GET /api/orders?page=1&size=25&q=...&sort=id&direction=asc, GET /api/orders/{id}, POST /api/documents multipart file, GET /api/documents/{id}/content, GET /api/orders/export(필터 전체, 제한), POST /api/orders/import multipart XLSX. 운영 서버 모든 인자 및 세션 검증, 쿠키 인증 쓰기 CSRF 헤더. 실습 비밀 전송 없음.
+
+```typescript
+import axios from "axios";
+export type Order={id:number;customer:string;day:string;amountMinor:number};
+export type Filters={page:number;size:number;q:string;sort:"id"|"customer"|"day"|"amountMinor";direction:"asc"|"desc"};
+export type PageResult={items:Order[];total:number};
+export const initialFilters:Filters={page:1,size:25,q:"",sort:"id",direction:"asc"};
+const api=axios.create({baseURL:"/api",timeout:15000,headers:{Accept:"application/json"}});
+export async function getPage(filters:Filters,signal?:AbortSignal):Promise<PageResult>{
+ const res=await api.get<PageResult>("/orders",{params:filters,signal});
+ if(!Array.isArray(res.data.items)||!Number.isSafeInteger(res.data.total)||res.data.total<0||!res.data.items.every(isOrder))throw new Error("invalid response");
+ return res.data;
+}
+function isOrder(v:unknown):v is Order {
+ if(typeof v!=="object"||v===null)return false;
+ const x=v as Record<string,unknown>;
+ return typeof x.id==="number"&&Number.isSafeInteger(x.id)&&typeof x.customer==="string"&&typeof x.day==="string"&&typeof x.amountMinor==="number"&&Number.isSafeInteger(x.amountMinor);
+}
+export async function getDetail(id:number,signal?:AbortSignal):Promise<Order>{
+ if(!Number.isSafeInteger(id)||id<1)throw new Error("id");
+ const {data}=await api.get<unknown>("/orders/"+id,{signal});
+ if(!isOrder(data))throw new Error("invalid detail");return data;
+}
+function form(file:File){
+ if(file.size<1||file.size>1024*1024)throw new Error("demo file limit");
+ const fd=new FormData();fd.append("file",file,file.name);return fd;
+}
+export async function uploadFile(file:File,signal?:AbortSignal,onProgress?:(percent:number)=>void){
+ const res=await api.post<{id:string;status:string}>("/documents",form(file),{signal,onUploadProgress:e=>{if(e.total)onProgress?.(Math.round(e.loaded/e.total*100));}});
+ if(typeof res.data.id!=="string")throw new Error("invalid document");return res.data;
+}
+function saveBlob(blob:Blob,filename:string){
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+export async function downloadFile(id:string){
+ const r=await api.get("/documents/"+encodeURIComponent(id)+"/content",{responseType:"blob"});
+ saveBlob(r.data,"document");
+}
+export async function exportXlsx(filters:Filters){
+ const r=await api.get("/orders/export",{params:filters,responseType:"blob"});
+ saveBlob(r.data,"orders.xlsx");
+}
+export async function importXlsx(file:File){
+ if(!file.name.toLowerCase().endsWith(".xlsx"))throw new Error("XLSX required");
+ const {data}=await api.post<{imported:number}>("/orders/import",form(file));
+ return data;
+}
+export function beginResize(e:PointerEvent,onWidth:(width:number)=>void,current:number,element?:HTMLElement){
+ const target=element??(e.currentTarget as HTMLElement);const start=e.clientX;target.setPointerCapture(e.pointerId);
+ const move=(p:PointerEvent)=>onWidth(Math.max(80,Math.min(600,current+p.clientX-start)));
+ const end=()=>{target.removeEventListener("pointermove",move);target.removeEventListener("pointerup",end);target.removeEventListener("pointercancel",end);};
+ target.addEventListener("pointermove",move);target.addEventListener("pointerup",end);target.addEventListener("pointercancel",end);
+}
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | 프로젝트 의존 axios default import. |
+| 2 | 공통 응답 DTO, 금액 최소단위 안전 정수. |
+| 3 | 허용 필드·1기반 페이지·정렬 enum, 런타임 서버 확인. |
+| 4 | 페이지 전 total envelope. |
+| 5 | 기본 요청 값, 상태 업데이트 시 복사. |
+| 6 | 상대 base·15초 ms timeout·JSON accept, 브라우저 비밀 없음. |
+| 7 | 선택 AbortSignal 취소, Promise DTO 반환. |
+| 8 | GET 두번째 config, params URL query 인코딩, signal 전달. |
+| 9 | 런타임 검증, TS generic만으로 HTTP 검증 아님. |
+| 10 | AxiosResponse 전체가 아닌 data 반환. |
+| 11 | 페이지 함수 종료. |
+| 12 | type predicate로 unknown 좁히기. |
+| 13 | null/기본형 제외. |
+| 14 | 실제 DTO 단언 대신 unknown 필드 접근. |
+| 15 | 필수 응답 필드 모두 검증. |
+| 16 | 검증 함수 종료. |
+| 17 | 정수 주문 ID 및 선택 취소 인자. |
+| 18 | 잘못된 ID 지역 거부, 서버 객체 인가. |
+| 19 | 상세 GET 취소 및 unknown 응답. |
+| 20 | 검증 후 반환 타입 좁히기. |
+| 21 | 상세 함수 종료. |
+| 22 | 브라우저 File 객체, multipart form helper. |
+| 23 | 실습 1 MiB 제한, 서버 독립 검증. |
+| 24 | 필드명·바이트·파일명 append, boundary 자동. |
+| 25 | multipart helper 종료. |
+| 26 | 선택 진행률 callback 및 abort signal. |
+| 27 | POST FormData, config 진행률 loaded/total 알려진 경우. |
+| 28 | 응답 문서 ID 검증, 운영 격리 상태 폴링. |
+| 29 | 업로드 종료. |
+| 30 | 제한 다운로드 Blob 및 안전 고정 파일명. |
+| 31 | 임시 로컬 object URL, 원격 URL 아님. |
+| 32 | 링크 생성·다운로드 시작·임시 DOM 제거. |
+| 33 | 브라우저 시작 뒤 object URL 해제. |
+| 34 | 다운로드 helper 종료. |
+| 35 | 문서 ID는 metadata 키, 파일 경로 아님. |
+| 36 | ID path component 인코딩, blob 응답으로 JSON 파싱 금지. |
+| 37 | 안전 고정 파일명, 운영 검증 Content-Disposition 처리 가능. |
+| 38 | 다운로드 종료. |
+| 39 | 필터 query 내보내기, 서버 제한 전체 결과 조회. |
+| 40 | GET export, XLSX 바이트, 서버 제한. |
+| 41 | CSV 확장자 변경 아닌 실제 XLSX. |
+| 42 | 내보내기 종료. |
+| 43 | 선택 workbook import, 확장자 확인 UX만. |
+| 44 | 조기 불일치 거부, backend 실제 내용·수식 검증. |
+| 45 | workbook POST, 서버 행 검증·트랜잭션. |
+| 46 | 등록 건수 반환, 성공 후 새로고침. |
+| 47 | 가져오기 종료. |
+| 48 | pointer 이벤트, callback setter, 현재 px 폭. |
+| 49 | pointer capture로 handle 밖에서도 드래그. |
+| 50 | 80~600px 제한 후 다음 폭 전달. |
+| 51 | 끝/취소 handler 제거, 누수 방지. |
+| 52 | pointer 생명주기 등록, pointerup/cancel capture 해제. |
+| 53 | 리사이즈 helper 종료. |
+
+
+
+
+## 화면 CSS 직접 작성 — 반응형 grid·가로세로 스크롤·modal·컬럼
+
+src/shared/styles/grid.css. app shell/feature entry에서 한 번 import. .order-screen 범위로 selector 제한, CSS 변수/token, CSS module 또는 Angular encapsulation 사용; 전역 table/* reset 지양. Vue scoped CSS 로컬 selector, 공유 전역 CSS 명시 import. Flutter는 CSS 대신 ThemeData/BoxConstraints.
+
+```css
+.order-screen { --gap: 12px; --border: #cbd5e1; color: #1f2937; display: grid; gap: var(--gap); min-width: 0; }
+.order-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:var(--gap); }
+.order-toolbar input, .order-toolbar select, .order-toolbar button { font:inherit; padding:8px; }
+.order-scroll { max-height: 440px; max-width:100%; overflow:auto; border:1px solid var(--border); }
+.order-table { width:100%; min-width:680px; table-layout:fixed; border-collapse:separate; border-spacing:0; }
+.order-table th, .order-table td { padding:10px; border-bottom:1px solid var(--border); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
+.order-table th { position:sticky; top:0; background:#f1f5f9; z-index:1; }
+.order-table th { position:sticky; }
+.order-resize { position:absolute; right:0; top:0; bottom:0; width:10px; cursor:col-resize; touch-action:none; }
+.order-table button:focus-visible, .order-toolbar button:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+.order-pages { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.order-detail { max-width:min(92vw,560px); padding:24px; border:1px solid var(--border); border-radius:8px; }
+.order-detail::backdrop { background:rgb(0 0 0 / 45%); }
+.order-error { color:#991b1b; }
+@media (max-width:600px) {.order-toolbar {align-items:stretch;} .order-scroll {max-height:360px;} }
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | CSS 변수·grid layout, min-width 0으로 부모 flex/grid 안 축소. |
+| 2 | 좁은 화면 controls flex wrap. |
+| 3 | font 상속 및 여백, 라벨 유지. |
+| 4 | 하나의 scroll 컨테이너가 내용 초과 시 가로·세로 스크롤. |
+| 5 | fixed layout colgroup 폭 적용, min-width 가로 스크롤 유발. |
+| 6 | 셀 포맷·말줄임, 상세/타이틀 전체 값 노출. |
+| 7 | 스크롤 내 헤더 고정, 불투명 배경. |
+| 8 | sticky 요소 absolute 리사이즈 handle 기준. |
+| 9 | 헤더 끝 handle, pointer 드래그, 해당 handle touch scroll 방지. |
+| 10 | 키보드 포커스 표시·outline 제거 금지. |
+| 11 | 페이징 컨트롤 반응형 wrap. |
+| 12 | native dialog 화면 상대 최대폭. |
+| 13 | 모달 backdrop, native showModal 배경 비활성. |
+| 14 | 고대비 오류, 색상 단독 아닌 텍스트·alert role. |
+| 15 | 작은 화면 컨트롤·높이 변경, 컬럼 스크롤 유지. |
+
+키보드 폭 조절 대안 range input을 각 예제에 제공, pointer handle은 보조. semantic table header·명시 label. 대량은 서버 페이징 및 grid 지원시 row virtualization.
+
+
+## Vue 3 TypeScript Composition API 업무 화면
+
+Vue 3+Vite TS·승인 axios·공통 API/CSS. src/features/orders/Orders.vue. Vuetify 3 VDataTableServer(items, items-length, loading, update:options) 교체 가능, 원격 페이징 동일 계약·정렬 allowlist. 개별 CSS scoped, 공통 CSS 전역 import.
+
+```vue
+<script setup lang="ts">
+import {ref,watch,onUnmounted} from "vue";
+import {getPage,getDetail,uploadFile,downloadFile,exportXlsx,importXlsx,beginResize,initialFilters,type Filters,type Order} from "../../shared/api/screenApi";
+import "../../shared/styles/grid.css";
+const filters=ref<Filters>({...initialFilters});const rows=ref<Order[]>([]);const total=ref(0);
+const loading=ref(false),error=ref(""),notice=ref(""),doc=ref(""),width=ref(220),reload=ref(0);
+const detail=ref<Order|null>(null),dialog=ref<HTMLDialogElement|null>(null);let detailRequest:AbortController|undefined;
+watch([filters,reload],(_new,_old,onCleanup)=>{
+ const c=new AbortController();loading.value=true;error.value="";
+ const t=setTimeout(async()=>{try{const p=await getPage(filters.value,c.signal);if(!c.signal.aborted){rows.value=p.items;total.value=p.total;}}catch{if(!c.signal.aborted){error.value="Load failed";rows.value=[];total.value=0;}}finally{if(!c.signal.aborted)loading.value=false;}},250);
+ onCleanup(()=>{clearTimeout(t);c.abort();});
+},{immediate:true});
+onUnmounted(()=>detailRequest?.abort());
+function search(e:Event){filters.value={...filters.value,q:(e.target as HTMLInputElement).value,page:1};}
+function changeSize(e:Event){filters.value={...filters.value,size:Number((e.target as HTMLSelectElement).value),page:1};}
+function sort(){const f=filters.value;filters.value={...f,sort:"customer",direction:f.sort==="customer"&&f.direction==="asc"?"desc":"asc",page:1};}
+function page(delta:number){filters.value={...filters.value,page:filters.value.page+delta};}
+async function show(id:number){detailRequest?.abort();const c=new AbortController();detailRequest=c;try{const x=await getDetail(id,c.signal);if(!c.signal.aborted){detail.value=x;if(!dialog.value?.open)dialog.value?.showModal();}}catch{if(!c.signal.aborted)error.value="Detail failed";}}
+async function files(e:Event,excel:boolean){const input=e.target as HTMLInputElement;const file=input.files?.[0];input.value="";if(!file)return;try{if(excel){const r=await importXlsx(file);notice.value="Imported "+r.imported;reload.value++;}else{const r=await uploadFile(file,undefined,n=>notice.value="Upload "+n+"%");doc.value=r.id;notice.value=r.status;}}catch{error.value="Upload failed";}}
+async function download(excel:boolean){try{if(excel)await exportXlsx(filters.value);else await downloadFile(doc.value);}catch{error.value="Download failed";}}
+function resize(e:PointerEvent){beginResize(e,n=>width.value=n,width.value);}
+</script>
+<template>
+ <section class="order-screen"><h2>Orders</h2><div class="order-toolbar">
+ <label>Search<input :value="filters.q" @input="search"></label><label>Size<select :value="filters.size" @change="changeSize"><option v-for="n in [10,25,50]" :key="n">{{n}}</option></select></label>
+ <label>Width<input type="range" min="80" max="600" v-model.number="width"></label><button @click="download(true)">Export XLSX</button>
+ <label>Excel<input type="file" accept=".xlsx" @change="files($event,true)"></label><label>Document<input type="file" accept=".png,.txt" @change="files($event,false)"></label><button :disabled="!doc" @click="download(false)">Download</button></div>
+ <p role="status">{{loading?'Loading':notice}}</p><p role="alert" class="order-error">{{error}}</p>
+ <div class="order-scroll"><table class="order-table"><colgroup><col style="width:90px"><col :style="{width:width+'px'}"><col style="width:150px"><col style="width:150px"><col style="width:100px"></colgroup>
+ <thead><tr><th scope="col">ID</th><th scope="col"><button @click="sort">Customer</button><span class="order-resize" aria-hidden="true" @pointerdown="resize"></span></th><th scope="col">Day</th><th scope="col">Amount</th><th scope="col">Detail</th></tr></thead>
+ <tbody><tr v-for="row in rows" :key="row.id"><td>{{row.id}}</td><td :title="row.customer">{{row.customer}}</td><td>{{row.day}}</td><td>{{row.amountMinor}}</td><td><button @click="show(row.id)">Open</button></td></tr></tbody></table></div>
+ <div class="order-pages"><button :disabled="filters.page<=1||loading" @click="page(-1)">Previous</button><span>{{filters.page}} / {{Math.max(1,Math.ceil(total/filters.size))}}</span><button :disabled="filters.page*filters.size>=total||loading" @click="page(1)">Next</button></div>
+ <dialog ref="dialog" class="order-detail" @close="detail=null"><h3>Details</h3><p v-if="detail">{{detail.customer}} — {{detail.amountMinor}}</p><form method="dialog"><button>Close</button></form></dialog></section>
+</template>
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | Composition API compiler macro, TS setup. |
+| 2 | 반응 ref·watch·unmount 정리. |
+| 3 | 공통 API 함수 및 타입 import. |
+| 4 | 공통 CSS selector 번들러 import. |
+| 5 | 반응 filter·row·count, script .value. |
+| 6 | 상태·문서 ID·폭·refresh. |
+| 7 | 상세·template DOM ref, 최신 취소 controller 비반응 저장. |
+| 8 | filter 참조와 refresh watch, 객체 변경 대신 교체. |
+| 9 | 요청 controller·로딩 상태. |
+| 10 | 250ms debounce, 취소 이전 데이터/오류 억제. |
+| 11 | watch 재실행/unmount 타이머·요청 정리. |
+| 12 | setup 첫 페이지 실행. |
+| 13 | 컴포넌트 종료 상세 취소. |
+| 14 | input 이벤트 타입·페이지 초기화·객체 교체. |
+| 15 | select 문자열, 허용 option 정수 변환. |
+| 16 | 서버 정렬 방향 toggle·페이지 초기화. |
+| 17 | 상대 페이지 이동, 버튼 범위 제한. |
+| 18 | 인가 상세 API, 이전 요청 취소, native modal. |
+| 19 | FileList 안전, 가져오기/업로드 callback, commit 성공 후 갱신. |
+| 20 | 다운로드 오류 UI 처리. |
+| 21 | pointer helper 반응 폭 업데이트. |
+| 22 | setup 종료. |
+| 23 | 선언 template ref 자동 unwrap. |
+| 24 | 공통 layout root·toolbar. |
+| 25 | value 바인딩·이벤트·v-for 안정 key. |
+| 26 | v-model.number 폭 정수변환, export 이벤트. |
+| 27 | 업로드 입력·ID 기반 다운로드 활성. |
+| 28 | 텍스트 escape·접근성 상태. |
+| 29 | colgroup 동적 폭·스크롤 wrapper. |
+| 30 | 정렬 버튼·pointer 폭 handle·컬럼 라벨. |
+| 31 | 안정 row key, 문자열 escape, 상세 ID. |
+| 32 | 서버 total/size 페이징 버튼. |
+| 33 | native 모달, v-if 상세, Escape/닫기 HTTP 제출 없음. |
+| 34 | template 종료. |
+
+

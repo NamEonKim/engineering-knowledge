@@ -152,3 +152,62 @@ int main(void){
 | 33 | main 종료. |
 
 운영 폴더 src/http, src/service, src/repository, include/domain.h, tests. SQLite sqlite3_prepare_v2, sqlite3_bind_text(stmt,1,tenant,-1,SQLITE_TRANSIENT), sqlite3_step, sqlite3_column_int64, 모든 경로 sqlite3_finalize. 수명·오류 코드 관리, 무제한 입력 buffer 금지.
+
+
+## C native service: SQLite prepared query·제한 파일 IO·XLSX 라이브러리
+
+C17 SQLite3·libxlsxwriter·xlsxio(수식 판별 어려우면 격리 import worker). libmicrohttpd/CivetWeb HTTP query/multipart/응답 parser는 서비스 밖, 단순 substring multipart 파싱 금지. Linux private directory fd·생성 key. 검증 DTO·인증 tenant·오류 cleanup을 전제한 함수 본문 조각.
+
+```c
+typedef struct { const char *q; int page,size; enum {SORT_ID,SORT_CUSTOMER} sort; int descending; } search_dto;
+typedef struct { int64_t id,amount_minor; char customer[101],day[11]; } order_vo;
+typedef struct { order_vo *items; size_t capacity,count; int64_t total; } page_vo;
+typedef int (*search_fn)(void *repo,const char *tenant,const search_dto *q,page_vo *out);
+sqlite3_stmt *st=NULL;int rc=sqlite3_prepare_v2(db,"SELECT id,customer,day,amount_minor FROM orders WHERE tenant=? AND instr(lower(customer),lower(?))>0 ORDER BY id ASC LIMIT ? OFFSET ?",-1,&st,NULL);
+if(rc!=SQLITE_OK)goto cleanup;
+if(sqlite3_bind_text(st,1,tenant,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(st,2,q->q,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_int(st,3,q->size)!=SQLITE_OK||sqlite3_bind_int(st,4,(q->page-1)*q->size)!=SQLITE_OK)goto cleanup;
+while((rc=sqlite3_step(st))==SQLITE_ROW){if(out->count>=out->capacity)goto cleanup;const unsigned char *s=sqlite3_column_text(st,1);int n=sqlite3_column_bytes(st,1);if(!s||n<1||n>100)goto cleanup;order_vo *v=&out->items[out->count++];v->id=sqlite3_column_int64(st,0);memcpy(v->customer,s,(size_t)n);v->customer[n]=0;v->amount_minor=sqlite3_column_int64(st,3);/* copy validated day similarly */}
+if(rc!=SQLITE_DONE)goto cleanup;/* run tenant-scoped COUNT with same predicate separately */
+cleanup: sqlite3_finalize(st);
+int fd=openat(private_dir_fd,generated_key,O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW,0600);
+if(fd<0)return ERR_IO;size_t off=0;while(off<len){ssize_t n=write(fd,bytes+off,len-off);if(n<0&&errno==EINTR)continue;if(n<=0){close(fd);unlinkat(private_dir_fd,generated_key,0);return ERR_IO;}off+=(size_t)n;}
+if(close(fd)!=0){unlinkat(private_dir_fd,generated_key,0);return ERR_IO;}
+int in=openat(private_dir_fd,authorized_key,O_RDONLY|O_NOFOLLOW);if(in<0)return ERR_IO;
+unsigned char chunk[8192];ssize_t got;while((got=read(in,chunk,sizeof chunk))>0){if(send_bytes(response,chunk,(size_t)got)!=0){close(in);return ERR_IO;}}close(in);if(got<0)return ERR_IO;
+lxw_workbook *wb=workbook_new(verified_temp_path);lxw_worksheet *ws=workbook_add_worksheet(wb,"Orders");
+worksheet_write_string(ws,0,0,"customer",NULL);worksheet_write_string(ws,0,1,"day",NULL);worksheet_write_string(ws,0,2,"amountMinor",NULL);
+for(size_t i=0;i<row_count;i++){worksheet_write_string(ws,(lxw_row_t)(i+1),0,rows[i].customer,NULL);worksheet_write_string(ws,(lxw_row_t)(i+1),1,rows[i].day,NULL);worksheet_write_number(ws,(lxw_row_t)(i+1),2,(double)rows[i].amount_minor,NULL);}
+if(workbook_close(wb)!=LXW_NO_ERROR)return ERR_IO;
+xlsxioreader reader=xlsxioread_open(verified_input_path);if(!reader)return ERR_FORMAT;
+xlsxioreadersheet sheet=xlsxioread_sheet_open(reader,NULL,0);if(!sheet){xlsxioread_close(reader);return ERR_FORMAT;}
+while(xlsxioread_sheet_next_row(sheet)){size_t col=0;char *value;while((value=xlsxioread_sheet_next_cell(sheet))!=NULL){/* validate column and append bounded field to DTO */col++;xlsxioread_free(value);}/* reject wrong col count and excessive rows */}
+xlsxioread_sheet_close(sheet);xlsxioread_close(reader);
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | 요청 struct NUL 문자열 borrow, 수명·범위·enum 검사. |
+| 2 | VO 고정 buffer 소유, UTF-8 byte 기준·NUL 종료. |
+| 3 | 호출자 소유 제한 배열·길이/용량·total, 암묵 resize 금지. |
+| 4 | repository 함수 포인터·출력 포인터·상태, 상속 없음. |
+| 5 | 고정 SQL prepare, 정렬별 상수 SQL 선택 또는 거부. |
+| 6 | SQLite 반환 검사, cleanup label. |
+| 7 | bind 1기반·TRANSIENT text 복사, offset 곱 검증. |
+| 8 | step 반복·bounds·SQLite 빌린 text 복사, 무제한 strcpy 금지. |
+| 9 | 완료 확인·total limit 별도. |
+| 10 | 모든 경로 finalize, 성공/오류 구분·부분 count 실패 시 초기화. |
+| 11 | private directory fd 기준 생성 basename, symlink 금지·exclusive. |
+| 12 | 부분 write/EINTR 처리, 실패 partial 삭제·제한 사전검증. |
+| 13 | close 확인, scan 전 PENDING/hash metadata·DB 실패 보상. |
+| 14 | tenant/id/READY 조회 후 생성 key open, URL 경로 금지. |
+| 15 | 제한 buffer stream·adapter 응답 callback·read/send 실패, 운영 EINTR 재시도. |
+| 16 | private unique temp path workbook, 할당 NULL 검사. |
+| 17 | 0기반 cell·문자열 header·lxw_error 검사. |
+| 18 | 제한 row 배열·write_string 수식 방지·double 정확 범위·반환 검사. |
+| 19 | ZIP finalize, 완료 파일 stream·응답 끝 후 temp 정리. |
+| 20 | 제한 사전검증 ZIP sandbox, xlsxio 값 reader이므로 수식/link 사전 차단. |
+| 21 | 첫 시트, 호출자 시트 수/header 확인, 빈 cell 유지. |
+| 22 | 중첩 row/cell loop, 할당 문자열 즉시 free, ISO 및 strtoll endptr/errno 확인. |
+| 23 | sheet/reader close 후 SQLite transaction, 검증 DTO 배열 bind INSERT. |
+
+의존 sqlite3.h,xlsxwriter.h,xlsxio_read.h,stdint.h,string.h,fcntl.h,unistd.h,errno.h; send_bytes/ERR_IO/ERR_FORMAT/generated_key 앱 adapter 계약. C HTTP adapter 검증 400·tenant 상세/문서 누락 404·초과 413·binary Content-Disposition/MIME. BEGIN/COMMIT/ROLLBACK, prepared INSERT·행마다 sqlite3_reset/clear_bindings. 공개 HTTP 프로세스에서 불신 XLSX 처리 금지.

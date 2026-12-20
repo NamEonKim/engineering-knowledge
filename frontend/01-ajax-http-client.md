@@ -64,3 +64,21 @@ export function upload(file, onProgress) {
 - https://axios-http.com/docs/intro
 - https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API
 - https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest
+
+
+## Layer responsibilities and collection choices
+
+Browser folder separation: src/app/router.ts, src/features/orders/{components,pages,model}, src/shared/api/screenApi.ts, src/shared/styles/grid.css, src/auth/session.ts. Vite proxy /api to 127.0.0.1:8765; Angular proxy config same. Public assets only; no DB passwords/keys, no secret in VITE_ env, no secret in source maps. Auth and authorization server-side, route guards only UX; cookie session CSRF tokens on writes; avoid storing long-lived bearer token in localStorage. Demo uses fixed tenant and local data only.
+
+| Syntax / collection | When and why |
+|---|---|
+| axios.create(config) | baseURL prefixes relative URL; timeout ms, headers defaults, withCredentials only cross-origin cookies as needed. |
+| api.get<T>(url, config) | params object query string, signal cancellation, responseType json/blob, response.data payload. |
+| api.post<T>(url, data, config) | data body JSON or FormData; config separate third arg; do not manually set multipart boundary. |
+| axios.isAxiosError(error) / isCancel | Response can be missing on network/CORS; abort does not guarantee server mutation rollback. |
+| fetch(input,init) | RequestInit method, headers, body, credentials, signal; HTTP 4xx resolves, check ok. |
+| $.ajax(settings) | url,type/method,data,dataType,contentType,processData,timeout,headers,success/error/complete; jqXHR.abort. |
+| FormData.append(name,file,filename) | One file part, file name optional; browser sets Content-Type boundary. |
+| responseType: blob / URL.createObjectURL(blob) | Bounded file bytes, attachment file name, revoke object URL; for big files use authorized navigation. |
+
+Official references: https://axios-http.com/docs/req_config · https://api.jquery.com/JQuery.ajax/ · https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API

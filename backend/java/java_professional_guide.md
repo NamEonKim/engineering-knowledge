@@ -538,3 +538,91 @@ class JdbcOrders {
 | 27 | End repository. |
 
 Define OrderQuery(int page,int size,String q), OrderRow(long id,long amountMinor), OrderPage(List<OrderRow> items,long total) records; OrderService interface and @Service implementation, @Transactional as needed and ControllerAdvice for 400. TenantPrincipal custom type must be mapped by verified auth; do not trust client tenant header. MyBatis binds #{value}, not string substitution.
+
+
+## Spring Boot request DTO, ServiceImpl and all six HTTP operations
+
+Adapter excerpt: add Spring Web, Validation, Security, JDBC and Apache POI. ScreenService is an injected contract; implement it using the following repository/workbook examples. Principal must be mapped from verified authentication, never from request body. Configure multipart size caps at gateway and Spring.
+
+```java
+record SearchDto(String q,int page,int size,String sort,String direction) {}
+record OrderVo(long id,String customer,String day,long amountMinor) {}
+record PageVo(java.util.List<OrderVo> items,long total) {}
+record UploadVo(String id,String status) {}
+interface ScreenService {PageVo page(String tenant,SearchDto q);OrderVo detail(String tenant,long id);UploadVo upload(String tenant,MultipartFile file) throws java.io.IOException;byte[] download(String tenant,String id) throws java.io.IOException;byte[] export(String tenant,SearchDto q) throws java.io.IOException;int importXlsx(String tenant,MultipartFile file) throws java.io.IOException;}
+@RestController @RequestMapping("/api")
+class ScreenController {
+ private final ScreenService service; ScreenController(ScreenService service){this.service=service;}
+ @GetMapping("/orders") PageVo page(@AuthenticationPrincipal AppPrincipal p,@ModelAttribute SearchDto q){return service.page(p.tenant(),q);}
+ @GetMapping("/orders/{id}") OrderVo detail(@AuthenticationPrincipal AppPrincipal p,@PathVariable long id){return service.detail(p.tenant(),id);}
+ @PostMapping(value="/documents",consumes="multipart/form-data") UploadVo upload(@AuthenticationPrincipal AppPrincipal p,@RequestParam("file") MultipartFile file)throws java.io.IOException{return service.upload(p.tenant(),file);}
+ @GetMapping("/documents/{id}/content") ResponseEntity<byte[]> download(@AuthenticationPrincipal AppPrincipal p,@PathVariable String id)throws java.io.IOException{return attachment(service.download(p.tenant(),id),"document","application/octet-stream");}
+ @GetMapping("/orders/export") ResponseEntity<byte[]> export(@AuthenticationPrincipal AppPrincipal p,@ModelAttribute SearchDto q)throws java.io.IOException{return attachment(service.export(p.tenant(),q),"orders.xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");}
+ @PostMapping(value="/orders/import",consumes="multipart/form-data") java.util.Map<String,Integer> load(@AuthenticationPrincipal AppPrincipal p,@RequestParam("file") MultipartFile file)throws java.io.IOException{return java.util.Map.of("imported",service.importXlsx(p.tenant(),file));}
+ private static ResponseEntity<byte[]> attachment(byte[] bytes,String name,String mime){return ResponseEntity.ok().header("Content-Disposition","attachment; filename="+name).contentType(MediaType.parseMediaType(mime)).body(bytes);}
+}
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Request DTO record with immutable fields; validate page >=1, size <=100, sort allowlist. |
+| 2 | Response value record with exact minor units; immutable, not JPA entity. |
+| 3 | List preserves order and count before pagination. |
+| 4 | Object ID and state; never return internal filesystem path. |
+| 5 | Service contract fixes six operations and checked I/O exceptions; implementation owns transactions and auth scope. |
+| 6 | Spring maps JSON by default; relative API prefix. |
+| 7 | Controller maps HTTP to service, no SQL or storage credentials. |
+| 8 | Constructor injection interface, final reference. |
+| 9 | Bind query fields to DTO; authenticated principal supplies tenant. |
+| 10 | Path variable long conversion; scope lookup by tenant/id. |
+| 11 | File part named file; size and content validated by service. |
+| 12 | Only authorized ready bytes; explicit binary media type. |
+| 13 | Stream bounded workbook bytes with correct media type and safe filename. |
+| 14 | Return committed row count as JSON map. |
+| 15 | Bounded binary response; names are fixed constants, not raw user headers. |
+| 16 | End controller. |
+
+Required imports: org.springframework.web.bind.annotation.*, org.springframework.web.multipart.MultipartFile, org.springframework.http.*, org.springframework.security.core.annotation.AuthenticationPrincipal; AppPrincipal is application-defined. Implement validation defaults (page 1,size 25,sort id,direction asc,q empty) in DTO binder/service; map validation to 400 and missing tenant-scoped object to 404 via ControllerAdvice. For large files return StreamingResponseBody or authorized presigned URL.
+
+
+## Java service internals: JDBC bind, private object and Apache POI
+
+Independent implementation excerpts for ScreenServiceImpl methods. The examples use a validated DTO, injected JdbcTemplate, private Path root, and repository metadata methods. For JPA use Pageable with fixed Sort enum and a tenant-scoped specification; for MyBatis use #{value} binding and choose for identifiers, never raw user dollar substitution.
+
+```java
+var order = java.util.Map.of("id","id","customer","customer","day","day","amountMinor","amount_minor").get(q.sort());
+if(order==null||!java.util.Set.of("asc","desc").contains(q.direction())||q.page()<1||q.page()>10000||q.size()<1||q.size()>100)throw new IllegalArgumentException("filter");
+var sql="SELECT id,customer,day,amount_minor FROM orders WHERE tenant=? AND POSITION(LOWER(?) IN LOWER(customer))>0 ORDER BY "+order+" "+q.direction()+",id ASC LIMIT ? OFFSET ?";
+var items=jdbc.query(sql,(rs,n)->new OrderVo(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getLong(4)),tenant,q.q(),q.size(),(q.page()-1)*q.size());
+var total=jdbc.queryForObject("SELECT COUNT(*) FROM orders WHERE tenant=? AND POSITION(LOWER(?) IN LOWER(customer))>0",Long.class,tenant,q.q());
+String key=java.util.UUID.randomUUID().toString();
+try(var in=file.getInputStream()){java.nio.file.Files.copy(in,root.resolve(key));}
+try(var book=new org.apache.poi.xssf.usermodel.XSSFWorkbook();var out=new java.io.ByteArrayOutputStream()){
+ var sheet=book.createSheet("Orders");var header=sheet.createRow(0);header.createCell(0).setCellValue("customer");header.createCell(1).setCellValue("day");header.createCell(2).setCellValue("amountMinor");
+ int n=1;for(var row:exportRows){var r=sheet.createRow(n++);r.createCell(0).setCellValue(row.customer());r.createCell(1).setCellValue(row.day());r.createCell(2).setCellValue(row.amountMinor());}
+ book.write(out); byte[] xlsx=out.toByteArray();
+}
+try(var in=file.getInputStream();var book=org.apache.poi.ss.usermodel.WorkbookFactory.create(in)){
+ for(var row:book.getSheetAt(0)){for(var cell:row){if(cell.getCellType()==org.apache.poi.ss.usermodel.CellType.FORMULA)throw new IllegalArgumentException("formula");}/* Validate exact header, types, ISO day, amounts and collect immutable DTOs. */}
+}
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Map lookup resolves only allowed column names; reject null. |
+| 2 | Validate sort, range and paging before SQL construction. |
+| 3 | PostgreSQL literal substring, allowlisted identifier and stable order; use same predicate in count/export. |
+| 4 | JdbcTemplate RowMapper maps ResultSet and positional prepared values; list ordered by query. |
+| 5 | Count before page, same tenant and search predicate. |
+| 6 | Generate unpredictable object identifier after size/type/scan policy. |
+| 7 | Try-with-resources closes MultipartFile stream; private root, no original filename; enforce bounded bytes before copy. |
+| 8 | Create OOXML workbook and binary output stream; close both automatically. |
+| 9 | Explicit header order and zero-based cell indices. |
+| 10 | Bounded List iteration; setCellValue(String) is text, not setCellFormula. Integer amounts limited to exact safe range. |
+| 11 | Serialize actual XLSX bytes (return from export method). |
+| 12 | Close resources. |
+| 13 | Open validated, bounded XLSX after package safety inspection; WorkbookFactory may accept non-XLSX so enforce format separately. |
+| 14 | Detect formula before reading value; validate all rows and reject malformed workbook before write. |
+| 15 | Close import workbook; invoke transactional JDBC batch update only after validation. |
+
+These are method-body fragments, not one compilable method. Use @Transactional on import service with jdbc.batchUpdate("INSERT INTO orders(tenant,customer,day,amount_minor) VALUES(?,?,?,?)", listOfObjectArrays). Object upload: persist PENDING, hash and scan, transition READY, compensate on failure; download lookup by tenant/id/READY then Files.newInputStream or S3 getObject. POI ZIP security policies and validation of formulas, external links, exact columns and row count are mandatory.

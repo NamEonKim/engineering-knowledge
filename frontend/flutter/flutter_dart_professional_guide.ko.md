@@ -343,3 +343,68 @@ Flutter UI isolate에서 대량 응답 동기 파싱 금지; 플랫폼 지원 CP
 
 - https://dart.dev/language
 - https://api.dart.dev/
+
+
+## Flutter/Dart: 검색·페이징·상세·파일·XLSX 업무 화면
+
+flutter create orders_app, flutter pub add http file_picker:13.6.3, 테스트된 SDK lock 및 lib/main.dart 교체. desktop 예제는 picker saveFile(bytes:...)와 loopback. Android emulator 10.0.2.2 및 개발 네트워크 권한; 운영 HTTPS, 플랫폼별 저장소·인증. Web 동일 origin/CORS 및 브라우저 저장 동작 별도. 실제 대상별 file picker 검증. CSS 대신 ThemeData 및 layout.
+
+```dart
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:file_picker/file_picker.dart';
+void main()=>runApp(MaterialApp(theme:ThemeData(colorSchemeSeed:Colors.blue,useMaterial3:true),home:const Orders()));
+class Orders extends StatefulWidget{const Orders({super.key});@override State<Orders> createState()=>_OrdersState();}
+class _OrdersState extends State<Orders>{
+ final client=http.Client();final search=TextEditingController();
+ int page=1,size=25,total=0,epoch=0;double width=220;String sort='id',direction='asc',doc='',message='';bool busy=false;
+ List<Map<String,dynamic>> rows=[];
+ Uri url(String path,[Map<String,String>? params])=>Uri.http('127.0.0.1:8765','/api'+path,params);
+ Map<String,String> get filters=>{'page':'$page','size':'$size','q':search.text,'sort':sort,'direction':direction};
+ Future<http.Response> read(Uri uri) async{final r=await client.get(uri).timeout(const Duration(seconds:15));if(r.statusCode!=200)throw Exception('HTTP ${r.statusCode}');return r;}
+ @override void initState(){super.initState();load();}
+ @override void dispose(){epoch++;client.close();search.dispose();super.dispose();}
+ Future<void> load() async{final n=++epoch;setState(()=>busy=true);try{final r=await read(url('/orders',filters));final data=jsonDecode(r.body) as Map<String,dynamic>;final result=(data['items'] as List).map((x)=>Map<String,dynamic>.from(x as Map)).toList();final count=data['total'] as int;if(result.any((x)=>x['id'] is! int||x['customer'] is! String||x['amountMinor'] is! int||x['day'] is! String)||count<0)throw FormatException('invalid response');if(mounted&&n==epoch)setState((){rows=result;total=count;});}catch(e){if(mounted&&n==epoch)setState((){message='Load failed';rows=[];total=0;});}finally{if(mounted&&n==epoch)setState(()=>busy=false);}}
+ Future<void> detail(int id) async{try{final r=await read(url('/orders/$id'));final x=jsonDecode(r.body) as Map<String,dynamic>;if(!mounted)return;await showDialog<void>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Order detail'),content:Text("${x['customer']} / ${x['amountMinor']}"),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Close'))]));}catch(e){if(mounted)setState(()=>message='Detail failed');}}
+ Future<void> selectAndSend(bool excel) async{try{final picked=await FilePicker.pickFiles(type:FileType.custom,allowedExtensions:excel?['xlsx']:['png','txt']);if(picked.isEmpty)return;final f=picked.single;final length=await f.length();if(length==null||length<1||length>1048576)throw FormatException('file size');final bytes=await f.readAsBytes();if(bytes.isEmpty||bytes.length>1048576)throw FormatException('file size');final m=http.MultipartRequest('POST',url(excel?'/orders/import':'/documents'));m.files.add(http.MultipartFile.fromBytes('file',bytes,filename:f.name));final streamed=await client.send(m).timeout(const Duration(seconds:30));final r=await http.Response.fromStream(streamed).timeout(const Duration(seconds:30));if(r.statusCode<200||r.statusCode>=300)throw Exception('upload');final result=jsonDecode(r.body) as Map<String,dynamic>;if(!mounted)return;setState((){if(excel){message='Imported ${result['imported']}';}else{doc=result['id'] as String;message=result['status'] as String;}});if(excel)await load();}catch(e){if(mounted)setState(()=>message='Upload failed');}}
+ Future<void> save(bool excel) async{try{final uri=excel?url('/orders/export',filters):url('/documents/$doc/content');final r=await read(uri);final Uint8List bytes=r.bodyBytes;final path=await FilePicker.saveFile(dialogTitle:'Save file',fileName:excel?'orders.xlsx':'document',bytes:bytes);if(mounted)setState(()=>message=path==null?'Cancelled':'Saved');}catch(e){if(mounted)setState(()=>message='Download failed');}}
+ @override Widget build(BuildContext context){return Scaffold(appBar:AppBar(title:const Text('Orders')),body:Padding(padding:const EdgeInsets.all(12),child:Column(children:[
+ Wrap(spacing:8,runSpacing:8,crossAxisAlignment:WrapCrossAlignment.center,children:[SizedBox(width:220,child:TextField(controller:search,decoration:const InputDecoration(labelText:'Search'),onSubmitted:(_){page=1;load();})),DropdownButton<int>(value:size,items:[10,25,50].map((n)=>DropdownMenuItem(value:n,child:Text('$n'))).toList(),onChanged:(n){if(n!=null){size=n;page=1;load();}}),
+ SizedBox(width:180,child:Slider(value:width,min:80,max:600,label:'Column width',onChanged:(n)=>setState(()=>width=n))),FilledButton(onPressed:()=>save(true),child:const Text('Export XLSX')),OutlinedButton(onPressed:()=>selectAndSend(true),child:const Text('Import XLSX')),OutlinedButton(onPressed:()=>selectAndSend(false),child:const Text('Upload file')),OutlinedButton(onPressed:doc.isEmpty?null:()=>save(false),child:const Text('Download'))]),
+ Text(busy?'Loading':message),Expanded(child:SingleChildScrollView(child:SingleChildScrollView(scrollDirection:Axis.horizontal,child:DataTable(columns:[const DataColumn(label:Text('ID')),DataColumn(label:SizedBox(width:width,child:const Text('Customer')),onSort:(_,asc){sort='customer';direction=asc?'asc':'desc';page=1;load();}),const DataColumn(label:Text('Day')),const DataColumn(label:Text('Amount')),const DataColumn(label:Text('Detail'))],sortColumnIndex:sort=='customer'?1:null,sortAscending:direction=='asc',rows:rows.map((r)=>DataRow(cells:[DataCell(Text("${r['id']}")),DataCell(SizedBox(width:width,child:Text("${r['customer']}",overflow:TextOverflow.ellipsis))),DataCell(Text("${r['day']}")),DataCell(Text("${r['amountMinor']}")),DataCell(TextButton(onPressed:()=>detail(r['id'] as int),child:const Text('Open')))])).toList())))),
+ Row(mainAxisAlignment:MainAxisAlignment.center,children:[TextButton(onPressed:busy||page<=1?null:(){page--;load();},child:const Text('Previous')),Text('$page / ${(total/size).ceil().clamp(1,10000)}'),TextButton(onPressed:busy||page*size>=total?null:(){page++;load();},child:const Text('Next'))])])));}
+}
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | Dart SDK JSON decode/encode. |
+| 2 | 파일·응답 Uint8List. |
+| 3 | 공식 Material UI widget·theme·controller·dialog. |
+| 4 | HTTP client package alias. |
+| 5 | native 파일 선택·저장 dialog plugin. |
+| 6 | 진입점 Material app, ThemeData 공통 색/서체. |
+| 7 | StatefulWidget 불변 설정·State 변경 상태. |
+| 8 | private State 클래스(underscore library 범위). |
+| 9 | HTTP Client·텍스트 controller 수명 관리. |
+| 10 | UI 상태, 정수 페이징·double 픽셀 폭. |
+| 11 | 행 map list; dynamic 응답 렌더 전 확인. |
+| 12 | 선택 위치 query map, Uri 인코딩. |
+| 13 | Uri query용 문자열 map getter. |
+| 14 | 타입 Future await·timeout 및 HTTP 상태 검사. |
+| 15 | State 초기화 후 첫 조회. |
+| 16 | 결과 무효화·client/controller 해제. |
+| 17 | JSON map/list 변환·필드 검사·epoch/mounted 보호, 로딩/오류. |
+| 18 | 타입 ID 상세·BuildContext mounted 검사, Material 모달. |
+| 19 | picker 제한 바이트, MultipartRequest 필드/파일명, 응답 stream·HTTP 확인, import 새로고침/ID 저장. |
+| 20 | JSON 아닌 바이너리, 지원 대상 picker 저장, 취소 처리. |
+| 21 | Material scaffold·padding·세로 layout. |
+| 22 | 검색 submit·타입 DropdownButton·페이지 초기화. |
+| 23 | 폭 slider·실제 파일/import/download, ID 없으면 비활성. |
+| 24 | 공식 Material DataTable·가로세로 scroll, 서버 정렬·폭·말줄임, list map 셀·ID 상세. |
+| 25 | count 기반 페이징·null callback 비활성, ceil 마지막 페이지. |
+| 26 | State 클래스 종료. |
+
+대량은 DataTable(제공 행 전체 layout) 대신 가상화 widget. mobile picker bytes 미지원 시 플랫폼 save/share API. TLS 해제·URL credentials 금지.

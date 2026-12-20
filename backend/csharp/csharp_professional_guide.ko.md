@@ -187,3 +187,54 @@ public class OrderRepository(AppDbContext db){
 | 20 | repo 종료. |
 
 IOrderService.SearchAsync Task<OrderPage>, scoped OrderService 및 필요 트랜잭션 구현. AddScoped<IOrderService,OrderService>(); 안전 연결 설정 AddDbContext. 병렬 task DbContext 공유 금지.
+
+
+## ASP.NET Core 요청 DTO·EF Core·파일·XLSX 구현
+
+ASP.NET Core ControllerBase, EF Core, 승인 ClosedXML, 주입 repository/file service. 독립 메서드 조각; CurrentTenant() 검증 identity claim. [Authorize], cookie antiforgery, RequestSizeLimit·multipart 제한.
+
+```csharp
+public sealed record SearchDto(string Q="",int Page=1,int Size=25,string Sort="id",string Direction="asc");
+public sealed record OrderVo(long Id,string Customer,string Day,long AmountMinor);
+public sealed record PageVo(IReadOnlyList<OrderVo> Items,long Total);
+public interface IScreenService {Task<PageVo> SearchAsync(string tenant,SearchDto q,CancellationToken ct);Task<OrderVo?> DetailAsync(string tenant,long id,CancellationToken ct);Task<int> ImportAsync(string tenant,IFormFile file,CancellationToken ct);}
+[HttpGet("/api/orders")] public Task<PageVo> Search([FromQuery] SearchDto q,CancellationToken ct)=>service.SearchAsync(CurrentTenant(),q,ct);
+[HttpGet("/api/orders/{id:long}")] public async Task<IActionResult> Detail(long id,CancellationToken ct)=>await service.DetailAsync(CurrentTenant(),id,ct) is {} v?Ok(v):NotFound();
+var query=db.Orders.AsNoTracking().Where(o=>o.Tenant==tenant&&o.Customer.Contains(q.Q));
+if(q.Page<1||q.Page>10000||q.Size<1||q.Size>100||q.Direction is not ("asc" or "desc"))throw new ArgumentException("filter");
+var ordered=(q.Sort,q.Direction) switch{("id","asc")=>query.OrderBy(o=>o.Id),("id","desc")=>query.OrderByDescending(o=>o.Id),("customer","asc")=>query.OrderBy(o=>o.Customer).ThenBy(o=>o.Id),("customer","desc")=>query.OrderByDescending(o=>o.Customer).ThenBy(o=>o.Id),_=>throw new ArgumentException("sort")};
+var total=await query.LongCountAsync(ct);var items=await ordered.Skip((q.Page-1)*q.Size).Take(q.Size).Select(o=>new OrderVo(o.Id,o.Customer,o.Day,o.AmountMinor)).ToListAsync(ct);
+[HttpPost("/api/documents")] [RequestSizeLimit(1056768)] public async Task<IActionResult> Upload([FromForm] IFormFile file,CancellationToken ct){if(file.Length<1||file.Length>1048576)return BadRequest();var id=Guid.NewGuid().ToString();await using var destination=new FileStream(Path.Combine(privateRoot,id),FileMode.CreateNew,FileAccess.Write);await file.CopyToAsync(destination,ct);await destination.FlushAsync(ct);return Accepted(new{id,status="PENDING"});}
+[HttpGet("/api/documents/{id}/content")] public async Task<IActionResult> Download(string id,CancellationToken ct){var meta=await repository.FindReadyAsync(CurrentTenant(),id,ct);if(meta is null)return NotFound();return File(new FileStream(Path.Combine(privateRoot,meta.ObjectKey),FileMode.Open,FileAccess.Read),"application/octet-stream","document",enableRangeProcessing:true);}
+using var book=new ClosedXML.Excel.XLWorkbook();var sheet=book.AddWorksheet("Orders");sheet.Cell(1,1).Value="customer";sheet.Cell(1,2).Value="day";sheet.Cell(1,3).Value="amountMinor";
+int i=2;foreach(var row in exportRows){sheet.Cell(i,1).Value=row.Customer;sheet.Cell(i,2).Value=row.Day;sheet.Cell(i++,3).Value=row.AmountMinor;}
+using var output=new MemoryStream();book.SaveAs(output);return File(output.ToArray(),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","orders.xlsx");
+[HttpPost("/api/orders/import")] public async Task<IActionResult> Import([FromForm] IFormFile file,CancellationToken ct)=>Ok(new{imported=await service.ImportAsync(CurrentTenant(),file,ct)});
+using var stream=file.OpenReadStream();using var input=new ClosedXML.Excel.XLWorkbook(stream);var rows=input.Worksheet(1).RowsUsed();
+foreach(var row in rows){if(row.CellsUsed().Any(c=>c.HasFormula))throw new ArgumentException("formula");/* validate exact header, cells and allowed types; build List<Order>. */}
+await using var tx=await db.Database.BeginTransactionAsync(ct);db.Orders.AddRange(validatedEntities);await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | 불변 요청 record 기본값, 서비스/모델 검증. |
+| 2 | 응답 VO, EF 추적 entity 노출 방지. |
+| 3 | 읽기전용 순서 컬렉션·total. |
+| 4 | 서비스 Task 비동기, nullable 상세·취소 token. |
+| 5 | query DTO·신뢰 tenant·취소 전달. |
+| 6 | long ID·null 404, tenant 존재 노출 금지. |
+| 7 | EF LINQ SQL bind 변환, read-only tracking 없음. |
+| 8 | 페이지·방향 검사, switch 컬럼 거부. |
+| 9 | tuple pattern switch 고정 컬럼, day/amount 명시 추가, tie-breaker. |
+| 10 | 페이지 전 count, Skip/Take·projection·비동기 List. |
+| 11 | 제한 part·생성 ID·비동기 copy, 운영 PENDING registry 및 scan enqueue 후 ID 노출. |
+| 12 | metadata tenant/READY 확인·생성 key stream, MVC 소유·range. |
+| 13 | workbook·1기반 cell 헤더. |
+| 14 | 제한 IEnumerable 반복·문자열 Value, FormulaA1 금지. |
+| 15 | GET export 실제 byte, 대량 stream/job. |
+| 16 | multipart import 원자 서비스, commit 후 count. |
+| 17 | 제한 사전 검증 XLSX 열기·첫 시트, 나머지 시트 거부. |
+| 18 | 수식 거부·DB 변경 전 전체 행 검증. |
+| 19 | EF 트랜잭션·batch tracked Entity·미commit dispose rollback·서버 tenant. |
+
+생략 인프라: EF Entity/DbContext, CurrentTenant·storage registry, service DI, workbook package 제한·MIME/scan·오류 mapping. metadata/hash/보상 전 업로드 예제를 운영 배포 금지. ClosedXML 메모리 workbook, 제한 필수.

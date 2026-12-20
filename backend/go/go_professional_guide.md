@@ -493,3 +493,58 @@ func main(){
 | 46 | End main. |
 
 Real repository uses db.QueryContext(ctx, "SELECT ... WHERE tenant_id=$1", tenant) for PostgreSQL driver; defer rows.Close(); loop rows.Next(); rows.Scan(&customer,&minor); check rows.Err(); transaction uses the same Tx handle and bounded timeout. Folder internal/{transport/http,service,domain,repository}, cmd/api, migrations, config.
+
+
+## Go feature adapters: net/http, sql.DB, io.Reader and Excelize
+
+Use net/http Go 1.22+ route patterns, database/sql with configured PostgreSQL driver, Excelize v2 version compatible with your locked Go toolchain. Snippets are method-body examples using verified tenant from request context, validated SearchDTO and injected db/storage. Do not combine into a single function.
+
+```go
+type SearchDTO struct { Q string; Page, Size int; Sort, Direction string }
+type OrderVO struct { ID int64; Customer, Day string; AmountMinor int64 }
+type PageVO struct { Items []OrderVO; Total int64 }
+type Repository interface { Search(context.Context,string,SearchDTO)(PageVO,error); Detail(context.Context,string,int64)(OrderVO,error); Import(context.Context,string,[]OrderVO)error }
+mux.HandleFunc("GET /api/orders",h.Search); mux.HandleFunc("GET /api/orders/{id}",h.Detail)
+mux.HandleFunc("POST /api/documents",h.Upload); mux.HandleFunc("GET /api/documents/{id}/content",h.Download)
+mux.HandleFunc("GET /api/orders/export",h.Export); mux.HandleFunc("POST /api/orders/import",h.Import)
+allowed:=map[string]string{"id":"id","customer":"customer","day":"day","amountMinor":"amount_minor"}
+col,ok:=allowed[q.Sort]; if !ok || (q.Direction!="asc"&&q.Direction!="desc"){return errors.New("sort")}
+rows,err:=db.QueryContext(ctx,"SELECT id,customer,day,amount_minor FROM orders WHERE tenant=$1 AND POSITION(LOWER($2) IN LOWER(customer))>0 ORDER BY "+col+" "+q.Direction+",id ASC LIMIT $3 OFFSET $4",tenant,q.Q,q.Size,(q.Page-1)*q.Size);if err!=nil{return err};defer rows.Close()
+items:=[]OrderVO{};for rows.Next(){var v OrderVO;if err:=rows.Scan(&v.ID,&v.Customer,&v.Day,&v.AmountMinor);err!=nil{return err};items=append(items,v)};if err:=rows.Err();err!=nil{return err}
+r.Body=http.MaxBytesReader(w,r.Body,1<<20+8192);file,header,err:=r.FormFile("file");if err!=nil{http.Error(w,"bad upload",400);return};defer file.Close()
+data,err:=io.ReadAll(io.LimitReader(file,(1<<20)+1));if err!=nil||len(data)==0||len(data)>1<<20{http.Error(w,"file size",400);return}
+id:=generatedUUID; if err:=os.WriteFile(filepath.Join(privateRoot,id),data,0600);err!=nil{return err}
+f,err:=os.Open(filepath.Join(privateRoot,authorizedObjectKey));if err!=nil{return err};defer f.Close();w.Header().Set("Content-Disposition","attachment; filename=document");_,err=io.Copy(w,f)
+book:=excelize.NewFile();defer book.Close();sheet:=book.GetSheetName(0);if err:=book.SetSheetRow(sheet,"A1",&[]any{"customer","day","amountMinor"});err!=nil{return err}
+for i,v:=range exportRows{cell:=fmt.Sprintf("A%d",i+2);if err:=book.SetSheetRow(sheet,cell,&[]any{v.Customer,v.Day,v.AmountMinor});err!=nil{return err}}
+w.Header().Set("Content-Type","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");w.Header().Set("Content-Disposition","attachment; filename=orders.xlsx");if err:=book.Write(w);err!=nil{return err}
+imported,err:=excelize.OpenReader(bytes.NewReader(data),excelize.Options{UnzipSizeLimit:8<<20,UnzipXMLSizeLimit:2<<20});if err!=nil{return err};defer imported.Close()
+records,err:=imported.GetRows(imported.GetSheetName(0));if err!=nil{return err};if len(records)<2||len(records)>1001{return errors.New("row count")}
+tx,err:=db.BeginTx(ctx,nil);if err!=nil{return err};defer tx.Rollback();for _,v:=range validatedRows{if _,err:=tx.ExecContext(ctx,"INSERT INTO orders(tenant,customer,day,amount_minor) VALUES($1,$2,$3,$4)",tenant,v.Customer,v.Day,v.AmountMinor);err!=nil{return err}};return tx.Commit()
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Request struct with explicit query fields; parse with strconv.Atoi and validate ranges. |
+| 2 | Value struct, int64 minor units; add json tags matching API contract. |
+| 3 | Slice maintains order; separate total before pagination. |
+| 4 | Repository contract context cancellation, verified tenant, error as explicit return. |
+| 5 | Method and path routing to typed handler functions; r.PathValue("id"). |
+| 6 | Register file routes scoped by authenticated middleware. |
+| 7 | Distinct XLSX routes, not client-side grid export only. |
+| 8 | Map public names to static SQL identifier, never use arbitrary sort string. |
+| 9 | Two-value map lookup and direction validation; validate page/size separately. |
+| 10 | PostgreSQL placeholders and request context, rows closed on return. |
+| 11 | Pointer arguments Scan converts values; append ordered slice; check iterator error. |
+| 12 | Bound entire multipart body, parse file field, close stream; remove MultipartForm temp files after handler. |
+| 13 | Read at most limit+1; verify length; original header.Filename only advisory metadata. |
+| 14 | Generated ID (no user input), private file permission; persist hash/state with compensation. |
+| 15 | Authorize tenant/id/READY first, then stream private file; propagate copy errors. |
+| 16 | Create workbook, sheet name and header as typed slice; check error. |
+| 17 | Iterate bounded slice and write cells, no formula-setting API; safe integer range. |
+| 18 | Write XLSX to HTTP writer; after headers sent cannot return JSON error. |
+| 19 | Read bounded XLSX via reader after package validation, restrict decompression. |
+| 20 | GetRows string slice, header and row count; inspect formulas using GetCellFormula before parsing typed values. |
+| 21 | All rows validated first, rollback on any error, commit once; context cancels DB operation. |
+
+Imports as used: context, database/sql, net/http, strconv, errors, io, os, path/filepath, fmt, bytes, github.com/xuri/excelize/v2. h.* methods and generatedUUID, authorizedObjectKey, validatedRows, exportRows are application-owned inputs. In actual handlers map errors to HTTP statuses before writing any response. COUNT and detail use same tenant predicate. Large export cursor/stream; avoid io.ReadAll beyond bounded small device uploads.

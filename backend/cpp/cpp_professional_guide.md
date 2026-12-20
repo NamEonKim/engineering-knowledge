@@ -157,3 +157,52 @@ int main(){Fixture repo;ServiceImpl s(repo);auto p=controller(s,"a",{0,10,"Kim"}
 | 37 | Wire, invoke and verify group; at checks index; RAII frees containers. |
 
 Production folders include/domain, src/http, src/service, src/repository, tests. Use vetted Boost.Beast/oatpp/Drogon or approved framework, RAII DB connection/statement and prepared binding; avoid borrowing request memory across async tasks.
+
+
+## C++ service: typed request/VO, RAII and native XLSX
+
+C++20 + SQLite, libxlsxwriter / xlsxio, HTTP framework such as Drogon. The snippets show C++-specific ownership and typed API. HTTP handlers bind query DTO, multipart and authenticated context; storage root not public. Use sandboxed XLSX preflight that rejects formulas and external relationships before value-reader.
+
+```cpp
+enum class Sort{Id,Customer,Day,Amount};struct SearchDto{std::string q;int page=1,size=25;Sort sort=Sort::Id;bool descending=false;};
+struct OrderVo{std::int64_t id,amountMinor;std::string customer,day;};struct PageVo{std::vector<OrderVo> items;std::int64_t total;};
+struct IRepository{virtual PageVo search(std::string_view tenant,const SearchDto& q)=0;virtual std::optional<OrderVo> detail(std::string_view tenant,std::int64_t id)=0;virtual ~IRepository()=default;};
+using Stmt=std::unique_ptr<sqlite3_stmt,decltype(&sqlite3_finalize)>;
+sqlite3_stmt* raw=nullptr;auto rc=sqlite3_prepare_v2(db,"SELECT id,customer,day,amount_minor FROM orders WHERE tenant=? AND instr(lower(customer),lower(?))>0 ORDER BY id ASC LIMIT ? OFFSET ?",-1,&raw,nullptr);Stmt st(raw,sqlite3_finalize);if(rc!=SQLITE_OK)throw std::runtime_error("prepare");
+if(sqlite3_bind_text(st.get(),1,tenant.data(),static_cast<int>(tenant.size()),SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(st.get(),2,q.q.c_str(),-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_int(st.get(),3,q.size)!=SQLITE_OK||sqlite3_bind_int(st.get(),4,(q.page-1)*q.size)!=SQLITE_OK)throw std::runtime_error("bind");
+std::vector<OrderVo> items;items.reserve(static_cast<std::size_t>(q.size));
+while((rc=sqlite3_step(st.get()))==SQLITE_ROW){const auto* c=sqlite3_column_text(st.get(),1);const auto* d=sqlite3_column_text(st.get(),2);if(!c||!d)throw std::runtime_error("null field");items.push_back({sqlite3_column_int64(st.get(),0),sqlite3_column_int64(st.get(),3),reinterpret_cast<const char*>(c),reinterpret_cast<const char*>(d)});}
+if(rc!=SQLITE_DONE)throw std::runtime_error("step");
+std::ofstream out(verified_private_path,std::ios::binary|std::ios::out);out.exceptions(std::ios::badbit|std::ios::failbit);out.write(reinterpret_cast<const char*>(bytes.data()),static_cast<std::streamsize>(bytes.size()));out.close();
+std::ifstream file(authorized_private_path,std::ios::binary);if(!file)throw std::runtime_error("missing object");std::array<char,8192> buffer{};while(file.read(buffer.data(),buffer.size())||file.gcount()>0){send_bytes(buffer.data(),static_cast<std::size_t>(file.gcount()));}if(file.bad())throw std::runtime_error("read");
+auto* wb=workbook_new(verified_temp_path.c_str());if(!wb)throw std::runtime_error("workbook");auto* ws=workbook_add_worksheet(wb,"Orders");
+worksheet_write_string(ws,0,0,"customer",nullptr);worksheet_write_string(ws,0,1,"day",nullptr);worksheet_write_string(ws,0,2,"amountMinor",nullptr);
+for(std::size_t i=0;i<exportRows.size();++i){const auto& v=exportRows[i];worksheet_write_string(ws,static_cast<lxw_row_t>(i+1),0,v.customer.c_str(),nullptr);worksheet_write_string(ws,static_cast<lxw_row_t>(i+1),1,v.day.c_str(),nullptr);worksheet_write_number(ws,static_cast<lxw_row_t>(i+1),2,static_cast<double>(v.amountMinor),nullptr);}
+if(workbook_close(wb)!=LXW_NO_ERROR)throw std::runtime_error("export");
+using Reader=std::unique_ptr<std::remove_pointer_t<xlsxioreader>,decltype(&xlsxioread_close)>;Reader reader(xlsxioread_open(verified_input_path.c_str()),xlsxioread_close);if(!reader)throw std::runtime_error("xlsx");
+using Sheet=std::unique_ptr<std::remove_pointer_t<xlsxioreadersheet>,decltype(&xlsxioread_sheet_close)>;Sheet sheet(xlsxioread_sheet_open(reader.get(),nullptr,0),xlsxioread_sheet_close);if(!sheet)throw std::runtime_error("sheet");
+std::vector<std::string> fields;while(xlsxioread_sheet_next_row(sheet.get())){fields.clear();while(char* cell=xlsxioread_sheet_next_cell(sheet.get())){std::unique_ptr<char,decltype(&xlsxioread_free)> value(cell,xlsxioread_free);if(fields.size()>=3)throw std::runtime_error("columns");fields.emplace_back(value.get());}/* validate header, ISO date, std::from_chars integer and collect OrderVo, capped rows */}
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Scoped enum, owned string, default pagination and type-safe ordering. |
+| 2 | VO value semantics, vector contiguous order; count separate; move on return. |
+| 3 | Pure virtual contract, optional missing detail, virtual destructor; string_view borrowed only for invocation. |
+| 4 | RAII statement wrapper invokes finalize automatically on exception/return. |
+| 5 | Prepare fixed query; choose constant SQL by validated sort, immediately wrap raw handle. |
+| 6 | Bind explicit tenant byte length (bounded) and query, checked page/size; no interpolation of values. |
+| 7 | Reserve bounded capacity, no raw new/delete. |
+| 8 | Copy SQLite borrowed values into owned std::string; vector aggregate order matches struct; production validate length/UTF-8. |
+| 9 | Loop must end with SQLITE_DONE; count same predicate; optional detail uses tenant/id binding. |
+| 10 | Binary storage stream after secure exclusive path reservation, span/vector byte length checked; catch failure and compensate metadata/object. |
+| 11 | After tenant/READY authorization, RAII stream and fixed array for partial final chunk; adapter sends binary. |
+| 12 | libxlsxwriter native handle; use scope guard that closes exactly once, check worksheet pointer. |
+| 13 | Explicit text header indices, check each result. |
+| 14 | Const reference avoids DTO copies, c_str lifetime until write returns; range/return checks required. |
+| 15 | Finish actual XLSX before sending attachment; scope guard disarmed on explicit close. |
+| 16 | RAII xlsxio reader after package preflight; null failure. |
+| 17 | Sheet handle destroyed before reader by reverse scope order. |
+| 18 | RAII cell buffer, vector bounded columns and owned strings; validated rows only enter DB transaction. |
+
+For actual HTTP adapter, map GET /api/orders and /api/orders/{id} to service delegates, POST /api/documents and /api/orders/import to bounded MultipartParser file part, GET document content and export to binary streaming. Implementation fragments omit HTTP framework wiring, scanner and secure exclusive path helper; use SQLite transaction RAII with commit/rollback and prepared statements. Prefer bounded arrays for fixed buffers, vector for ordered variable-sized rows, unordered_map for aggregation, map when order needed.

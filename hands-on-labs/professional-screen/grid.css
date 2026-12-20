@@ -1,0 +1,15 @@
+.order-screen { --gap: 12px; --border: #cbd5e1; color: #1f2937; display: grid; gap: var(--gap); min-width: 0; }
+.order-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:var(--gap); }
+.order-toolbar input, .order-toolbar select, .order-toolbar button { font:inherit; padding:8px; }
+.order-scroll { max-height: 440px; max-width:100%; overflow:auto; border:1px solid var(--border); }
+.order-table { width:100%; min-width:680px; table-layout:fixed; border-collapse:separate; border-spacing:0; }
+.order-table th, .order-table td { padding:10px; border-bottom:1px solid var(--border); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
+.order-table th { position:sticky; top:0; background:#f1f5f9; z-index:1; }
+.order-table th { position:sticky; }
+.order-resize { position:absolute; right:0; top:0; bottom:0; width:10px; cursor:col-resize; touch-action:none; }
+.order-table button:focus-visible, .order-toolbar button:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+.order-pages { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.order-detail { max-width:min(92vw,560px); padding:24px; border:1px solid var(--border); border-radius:8px; }
+.order-detail::backdrop { background:rgb(0 0 0 / 45%); }
+.order-error { color:#991b1b; }
+@media (max-width:600px) {.order-toolbar {align-items:stretch;} .order-scroll {max-height:360px;} }

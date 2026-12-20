@@ -152,3 +152,62 @@ int main(void){
 | 33 | End main. |
 
 Production folders src/http, src/service, src/repository, include/domain.h, tests. SQLite: sqlite3_prepare_v2, sqlite3_bind_text(stmt,1,tenant,-1,SQLITE_TRANSIENT), sqlite3_step, sqlite3_column_int64, sqlite3_finalize on every path. Control lifetimes and return errors; no unbounded user buffers.
+
+
+## C native service: SQLite prepared queries, bounded file IO and XLSX libraries
+
+Use C17 with SQLite3, libxlsxwriter and xlsxio (or a sandboxed import worker when formulas cannot be reliably distinguished). HTTP adapters with libmicrohttpd/CivetWeb parse query, multipart and response; keep parser outside business service and never implement multipart by splitting on a substring. Linux example private object directory fd and generated key. These function-body fragments assume validated request DTO, authenticated tenant and error cleanup paths.
+
+```c
+typedef struct { const char *q; int page,size; enum {SORT_ID,SORT_CUSTOMER} sort; int descending; } search_dto;
+typedef struct { int64_t id,amount_minor; char customer[101],day[11]; } order_vo;
+typedef struct { order_vo *items; size_t capacity,count; int64_t total; } page_vo;
+typedef int (*search_fn)(void *repo,const char *tenant,const search_dto *q,page_vo *out);
+sqlite3_stmt *st=NULL;int rc=sqlite3_prepare_v2(db,"SELECT id,customer,day,amount_minor FROM orders WHERE tenant=? AND instr(lower(customer),lower(?))>0 ORDER BY id ASC LIMIT ? OFFSET ?",-1,&st,NULL);
+if(rc!=SQLITE_OK)goto cleanup;
+if(sqlite3_bind_text(st,1,tenant,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(st,2,q->q,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_int(st,3,q->size)!=SQLITE_OK||sqlite3_bind_int(st,4,(q->page-1)*q->size)!=SQLITE_OK)goto cleanup;
+while((rc=sqlite3_step(st))==SQLITE_ROW){if(out->count>=out->capacity)goto cleanup;const unsigned char *s=sqlite3_column_text(st,1);int n=sqlite3_column_bytes(st,1);if(!s||n<1||n>100)goto cleanup;order_vo *v=&out->items[out->count++];v->id=sqlite3_column_int64(st,0);memcpy(v->customer,s,(size_t)n);v->customer[n]=0;v->amount_minor=sqlite3_column_int64(st,3);/* copy validated day similarly */}
+if(rc!=SQLITE_DONE)goto cleanup;/* run tenant-scoped COUNT with same predicate separately */
+cleanup: sqlite3_finalize(st);
+int fd=openat(private_dir_fd,generated_key,O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW,0600);
+if(fd<0)return ERR_IO;size_t off=0;while(off<len){ssize_t n=write(fd,bytes+off,len-off);if(n<0&&errno==EINTR)continue;if(n<=0){close(fd);unlinkat(private_dir_fd,generated_key,0);return ERR_IO;}off+=(size_t)n;}
+if(close(fd)!=0){unlinkat(private_dir_fd,generated_key,0);return ERR_IO;}
+int in=openat(private_dir_fd,authorized_key,O_RDONLY|O_NOFOLLOW);if(in<0)return ERR_IO;
+unsigned char chunk[8192];ssize_t got;while((got=read(in,chunk,sizeof chunk))>0){if(send_bytes(response,chunk,(size_t)got)!=0){close(in);return ERR_IO;}}close(in);if(got<0)return ERR_IO;
+lxw_workbook *wb=workbook_new(verified_temp_path);lxw_worksheet *ws=workbook_add_worksheet(wb,"Orders");
+worksheet_write_string(ws,0,0,"customer",NULL);worksheet_write_string(ws,0,1,"day",NULL);worksheet_write_string(ws,0,2,"amountMinor",NULL);
+for(size_t i=0;i<row_count;i++){worksheet_write_string(ws,(lxw_row_t)(i+1),0,rows[i].customer,NULL);worksheet_write_string(ws,(lxw_row_t)(i+1),1,rows[i].day,NULL);worksheet_write_number(ws,(lxw_row_t)(i+1),2,(double)rows[i].amount_minor,NULL);}
+if(workbook_close(wb)!=LXW_NO_ERROR)return ERR_IO;
+xlsxioreader reader=xlsxioread_open(verified_input_path);if(!reader)return ERR_FORMAT;
+xlsxioreadersheet sheet=xlsxioread_sheet_open(reader,NULL,0);if(!sheet){xlsxioread_close(reader);return ERR_FORMAT;}
+while(xlsxioread_sheet_next_row(sheet)){size_t col=0;char *value;while((value=xlsxioread_sheet_next_cell(sheet))!=NULL){/* validate column and append bounded field to DTO */col++;xlsxioread_free(value);}/* reject wrong col count and excessive rows */}
+xlsxioread_sheet_close(sheet);xlsxioread_close(reader);
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Request struct borrows NUL-terminated string; validate lifetime/range and enum before use. |
+| 2 | VO owns fixed-size buffers; UTF-8 bytes rather than character count; explicit terminator. |
+| 3 | Caller-owned bounded array with length/capacity and total; cannot resize implicitly. |
+| 4 | Repository function pointer contract, output pointer and explicit status, no inheritance. |
+| 5 | Prepare fixed SQL into statement pointer; select constant SQL variant for sort/direction else reject. |
+| 6 | Check each SQLite return code before use, central cleanup label. |
+| 7 | Bind indexes start at 1; SQLITE_TRANSIENT copies text, validate offset multiplication before call. |
+| 8 | Step row loop, bounds, borrowed SQLite text copy before next step; no strcpy unbounded. |
+| 9 | Check completion; total query independent from limit. |
+| 10 | Finalize statement on every path; caller distinguishes success/error and resets partial count on failure. |
+| 11 | Open random basename relative to pre-opened private directory, no symlink following, exclusive creation. |
+| 12 | Handle partial writes/EINTR, remove partial object on error; bounded bytes verified first. |
+| 13 | Check close; persist PENDING metadata and SHA-256 before scanning; compensate if DB fails. |
+| 14 | Lookup tenant/id/READY and generated key before opening; do not use URL as path. |
+| 15 | Stream bounded buffer, adapter callback writes response, handle failed read/send; production retry EINTR. |
+| 16 | Open output workbook in private unique temp path; check allocation returns before use. |
+| 17 | Zero-based cells; explicit string headers, check each lxw_error. |
+| 18 | Bounded row array; write_string prevents formula interpretation; enforce exact double range; check results. |
+| 19 | Finalize ZIP; stream completed file and remove temp only after response ownership ends. |
+| 20 | Open bounded prevalidated ZIP workbook in sandbox; xlsxio is value-reader, must reject formulas/links in package before this call. |
+| 21 | Open first sheet; check count/header in caller, keep empty cells for exact column validation. |
+| 22 | Nested row/cell loops, allocated strings freed immediately, validate ISO date and strtoll with endptr/errno. |
+| 23 | Close sheet and reader before beginning SQLite transaction; validated DTO array only passed to bound INSERT. |
+
+Dependencies: sqlite3.h, xlsxwriter.h, xlsxio_read.h, stdint.h, string.h, fcntl.h, unistd.h, errno.h; send_bytes/ERR_IO/ERR_FORMAT/generated_key are application adapter contracts. C HTTP adapter returns 400 for bad DTO, 404 for absent tenant-scoped detail/document, 413 for oversize, correct Content-Disposition/MIME for binary. Use BEGIN/COMMIT/ROLLBACK and prepared INSERT with sqlite3_reset/clear_bindings between validated rows. No untrusted XLSX processing in the public HTTP process.
