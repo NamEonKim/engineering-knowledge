@@ -81,3 +81,17 @@ flowchart LR
 - [NeMo documentation](https://docs.nvidia.com/nemo/)
 - [NCCL](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/)
 - [PyTorch DDP](https://docs.pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** training hang or incompatible checkpoint
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | verify identical image/data versions, topology and storage |
+| Development/integration and diagnosis | compare per-rank steps, NCCL logs, utilization and manifest |
+| Mitigation and recovery | stop and resume verified checkpoint with data order and optimizer state |
+| Exit and acceptance | verify loss-step continuity and restore drill |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

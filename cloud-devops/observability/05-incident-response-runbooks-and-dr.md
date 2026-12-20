@@ -69,3 +69,17 @@ Verify exact context, change ID, approver, precondition, rollback plan, blast ra
 - [Google SRE monitoring](https://sre.google/sre-book/monitoring-distributed-systems/)
 - [Kubernetes debug](https://kubernetes.io/docs/tasks/debug/)
 - [Prometheus Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** restored service with data loss or missed RTO
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define RPO/RTO, restore drills and incident commander |
+| Development/integration and diagnosis | compare probes, reconciliation, restore point and timeline |
+| Mitigation and recovery | follow approved DR, verify integrity before enabling writes |
+| Exit and acceptance | record measured RPO/RTO and data correctness |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

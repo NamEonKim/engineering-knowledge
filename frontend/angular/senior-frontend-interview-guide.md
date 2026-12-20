@@ -221,3 +221,17 @@ Senior SSR concerns:
 ---
 
 *Prepared as a senior interview study guide. Angular APIs and defaults evolve; confirm behavior for the target Angular version and migration state.*
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** DI or change detection fault
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check supported versions and lock |
+| Development/integration and diagnosis | inspect build, console and Angular DevTools |
+| Mitigation and recovery | fix provider scope/lifecycle and restore prior assets |
+| Exit and acceptance | verify routes, forms, authorization and performance |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

@@ -210,3 +210,17 @@ SSR은 HTML을 서버에서 렌더링하고 브라우저에서 하이드레이�
 ---
 
 *시니어 면접 학습 가이드입니다. 대상 Vue 버전과 애플리케이션 프레임워크에서 현재 동작을 확인하세요.*
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 반응성 손실·router 상태 오류
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | Node/Vue/빌드 toolchain 및 lock 고정 |
+| 개발/통합·운영 진단 | Vue DevTools에서 reactive state·watcher·route guard 확인 |
+| 장애 시 완화·복구 | state ownership 명확화, dispose watcher·이전 asset 복원 |
+| 종료 및 검수 | route 이동·비동기 응답 역전·컴포넌트 해제 테스트 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

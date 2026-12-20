@@ -76,3 +76,17 @@ Change initial password and configure SSO; use trusted TLS/ingress in production
 - [kubeadm](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/)
 - [Argo CD getting started](https://argo-cd.readthedocs.io/en/stable/getting_started/)
 - [Helm documentation](https://helm.sh/docs/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** wrong kube context or failed Helm release
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | verify context and access before install |
+| Development/integration and diagnosis | inspect release, events and conditions |
+| Mitigation and recovery | review dry-run before rollback; recover CRDs/data separately |
+| Exit and acceptance | verify Helm, pods and service request |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

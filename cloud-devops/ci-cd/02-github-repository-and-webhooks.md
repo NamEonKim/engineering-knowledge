@@ -61,3 +61,17 @@ Replace SHA placeholders with actual reviewed action releases; no secret or writ
 - [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use)
 - [GitHub Branch Source](https://plugins.jenkins.io/github-branch-source/)
 - [Jenkins GitHub plugin](https://plugins.jenkins.io/github/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** missing or duplicate webhook
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check TLS, secret and event scope |
+| Development/integration and diagnosis | correlate delivery IDs, responses and queue |
+| Mitigation and recovery | rotate exposed secret, deduplicate and redeliver |
+| Exit and acceptance | verify intended build per test PR |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

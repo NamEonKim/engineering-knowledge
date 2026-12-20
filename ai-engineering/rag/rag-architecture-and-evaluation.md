@@ -174,3 +174,17 @@ LLM-as-judge and frameworks such as Ragas can help scale evaluation, but judge s
 - [Vector Database Guide](../vector-databases/vector-database-guide.md)
 
 RAG quality depends on corpus quality, permissions, embedding/retrieval choices, prompt design, and evaluation. Reassess the complete pipeline when any of these change.
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** retrieval misses or stale deletion
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define IDs, chunking, embedding version and ACL |
+| Development/integration and diagnosis | test recall, delete propagation and citation independently |
+| Mitigation and recovery | restore prior index alias and isolate stale delete/ACL scope |
+| Exit and acceptance | ensure zero deleted or cross-tenant hits and meet evaluation target |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md) · [Vector DB product failures and acceptance](../vector-databases/03-vector-failure-modes.md)

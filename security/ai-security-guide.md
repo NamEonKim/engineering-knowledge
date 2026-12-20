@@ -159,3 +159,17 @@ Do not delete evidence or make unverified claims about scope. Use the organizati
 - [Vector Database Guide](../ai-engineering/vector-databases/vector-database-guide.md)
 
 This guide is defensive guidance, not a compliance determination. Adapt it to current threat intelligence, applicable requirements, provider terms, and organizational security policy.
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** prompt injection or access bypass
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define trust boundaries, tools and ACLs |
+| Development/integration and diagnosis | test unauthorized tools and cross-tenant leakage in isolated eval |
+| Mitigation and recovery | block risky tools, approve credential rotation if needed, preserve evidence |
+| Exit and acceptance | verify negative tests, redaction and authorization regression |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

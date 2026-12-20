@@ -187,3 +187,17 @@ Use the current service documentation for exact capabilities, availability, priv
 - [Amazon Bedrock overview](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html)
 - [Databricks Foundation Model APIs](https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis)
 - [OCI Generative AI documentation](https://docs.oracle.com/en-us/iaas/Content/generative-ai/home.htm)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** model failure and quality regression
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | verify availability, quota, data agreement, authentication |
+| Development/integration and diagnosis | compare accuracy, p95, 429s and cost on fixed eval set |
+| Mitigation and recovery | stop canary, route to approved previous model/prompt; avoid PII logs |
+| Exit and acceptance | require eval and traffic SLO pass |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

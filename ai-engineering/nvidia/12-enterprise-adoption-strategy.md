@@ -147,3 +147,17 @@ deployment:
 - [Enterprise reference architecture](https://docs.nvidia.com/reference-architectures/enterprise-rag-deployment-guide/enterprise-ra-overview)
 - [AI Enterprise licensing](https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/licensing/)
 - [GPU Operator](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** capacity, licensing and ownership gaps
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | review procurement, support, workload inventory and owners |
+| Development/integration and diagnosis | track utilization, queues, cost and unsupported combinations |
+| Mitigation and recovery | phase supply, apply pilot gates and stop criteria |
+| Exit and acceptance | validate load, cost, DR and operator acceptance |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

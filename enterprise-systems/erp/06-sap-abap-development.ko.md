@@ -166,3 +166,17 @@ SELECT status, COUNT( * ) AS total
 - [Learning ABAP and RAP](https://learning.sap.com/courses/learning-the-basics-of-abap-programming/building-an-abap-restful-application_a261627e-555b-4628-aabe-2a6c5134e1a5)
 - [Creating an OData V4 RAP service](https://learning.sap.com/courses/getting-started-with-creating-an-sap-fiori-elements-app-based-on-an-odata-v4-rap-service/creating-an-odata-v4-service)
 - [SAP HANA Master Guide](https://help.sap.com/docs/SAP_HANA_PLATFORM/eb3777d5495d46c5b2fa773206bbfb46)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** transport 순서 오류·authorization 실패
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | DEV/QAS/PRD transport dependency 및 역할 검토 |
+| 개발/통합·운영 진단 | ST22 dump, SM21 system log, SU53 권한 실패 및 transport log 확인 |
+| 장애 시 완화·복구 | 정정 transport 또는 승인된 복구; 운영 직접 수정 금지 |
+| 종료 및 검수 | QAS 회귀·권한·업무 전표 정확성 검증 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

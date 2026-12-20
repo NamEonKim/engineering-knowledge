@@ -260,3 +260,17 @@ Java 생태계에는 의존성 주입, 웹 서비스, 영속성, 메시징, 검�
 ---
 
 *시니어 면접 학습 가이드입니다. 실제 시스템에 배포할 JDK/프레임워크 버전의 공식 문서를 확인하세요.*
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** GC 지연·thread pool 고갈
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | JDK·빌드 toolchain·컨테이너 메모리 제한 검증 |
+| 개발/통합·운영 진단 | jcmd PID Thread.print 및 JFR/GC 로그로 대기 원인 확인 |
+| 장애 시 완화·복구 | 동시성 제한과 backpressure; heap 증설 전 누수 검증 |
+| 종료 및 검수 | 부하에서 p99·GC pause·queue depth·오류율 검증 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

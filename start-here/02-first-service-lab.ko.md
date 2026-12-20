@@ -91,3 +91,17 @@ docker compose up -d db
 Git 커밋, 깨끗한 빌드, 성공/실패 테스트 결과, DB의 실제 저장 결과, 트레이스/로그 상관관계, 로컬 장애 재현, 설계 ADR을 제출합니다. 실습 DB 정리는 데이터 삭제를 의미하므로 중요 데이터가 없다면 `docker compose down`으로 중지하고, `down -v`는 **실습 데이터를 영구 삭제해도 되는 경우에만** 실행합니다.
 
 다음: [아키텍처 리뷰](03-architecture-review.ko.md), [CI/CD 전체](../cloud-devops/ci-cd/11-zero-to-production.ko.md), [운영 및 관제](../operations/README.ko.md).
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 포트 충돌·SQLite 파일 권한
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | Python 버전·임시 DB 디렉터리 쓰기 권한·포트 확인 |
+| 개발/통합·운영 진단 | 서버 stderr·HTTP status·sqlite error 메시지 확인 |
+| 장애 시 완화·복구 | 새 임시 포트/DB로 실습 다시 실행, 운영 데이터 사용 금지 |
+| 종료 및 검수 | health·주문 생성·멱등 재시도 테스트 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)

@@ -62,3 +62,17 @@ DNS 실패 → 연결 불가, 인증서 만료 → TLS 오류, DB 연결 풀 포
 ## 다음 문서
 
 [첫 서비스 실습](02-first-service-lab.ko.md) · [설계 검증](03-architecture-review.ko.md) · [CI/CD 전체 흐름](../cloud-devops/ci-cd/11-zero-to-production.ko.md) · [관측 및 관제](../operations/01-observability-platform.ko.md)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 환경 설정 차이가 운영 실패로 이어짐
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | dev/stage/prod의 config contract, owner, secret injection 정의 |
+| 개발/통합·운영 진단 | commit·artifact·config revision의 환경별 차이 비교 |
+| 장애 시 완화·복구 | 환경 가정 수정·검증된 artifact 복귀 |
+| 종료 및 검수 | 같은 smoke test를 단계별로 실행 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)

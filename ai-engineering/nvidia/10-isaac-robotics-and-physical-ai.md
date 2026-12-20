@@ -63,3 +63,17 @@ flowchart TD
 - [Isaac Lab RL concepts](https://isaac-sim.github.io/IsaacLab/main/source/concepts/reinforcement_learning.html)
 - [Isaac ROS](https://nvidia-isaac-ros.github.io/)
 - [Metropolis developer](https://developer.nvidia.com/metropolis)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** sim-to-real gap and sensor delay
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | verify calibration, clock sync and interlocks |
+| Development/integration and diagnosis | compare error and delay in simulation and recorded data |
+| Mitigation and recovery | isolate physical actuation, restore validated policy, reproduce in simulation |
+| Exit and acceptance | verify limits in controlled test with safety sign-off |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

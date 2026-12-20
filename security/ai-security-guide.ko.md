@@ -159,3 +159,17 @@
 - [Vector DB 가이드](../ai-engineering/vector-databases/vector-database-guide.ko.md)
 
 이 가이드는 방어적 보안 지침이며 규정 준수 판정이 아닙니다. 최신 위협 정보, 적용 요건, 제공자 약관, 조직 보안 정책에 맞게 적용하세요.
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** prompt injection·데이터 권한 우회
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | 모델 입력 신뢰 경계·도구 권한·데이터 ACL 설계 |
+| 개발/통합·운영 진단 | 격리된 평가셋에서 비인가 tool 호출·타 테넌트 노출 여부 확인 |
+| 장애 시 완화·복구 | 위험 tool 차단, 토큰 회전 필요 시 승인, 증거 보존 |
+| 종료 및 검수 | negative test·비밀 redaction·권한 회귀 확인 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)

@@ -64,3 +64,17 @@ flowchart LR
 - [Omniverse OpenUSD developer guide](https://docs.omniverse.nvidia.com/dev-guide/latest/dev-usd.html)
 - [Omniverse documentation](https://docs.omniverse.nvidia.com/)
 - [Foxconn digital twins](https://www.nvidia.com/en-us/case-studies/foxconn-develops-physical-ai-enabled-smart-factories-with-digital-twins/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** coordinate, unit and USD asset mismatch
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | review asset revision, coordinate system and metersPerUnit |
+| Development/integration and diagnosis | compare representative scene measurements, transforms and resolver logs |
+| Mitigation and recovery | restore verified stage snapshot, isolate reference changes |
+| Exit and acceptance | verify dimensions, sensor timestamps and reproducibility |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

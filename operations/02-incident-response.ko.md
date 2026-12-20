@@ -58,3 +58,17 @@ Kubernetes GitOps 배포라면 배포 Git을 되돌리고 sync 정책·서명 �
 고객 영향 정상화, 에러 버짓 영향 계산, 데이터 정합성 재조정, 알림/대시보드 보정, 장애 재현 및 회귀 테스트, 원인분석과 재발방지 승인, Runbook 업데이트를 확인합니다.
 
 [관측 시스템](01-observability-platform.ko.md) · [Kubernetes 배포](../cloud-devops/ci-cd/11-zero-to-production.ko.md) · [운영 로그 명령](../troubleshooting/devops-log-commands.ko.md)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 다수 담당자가 동시에 변경해 원인 추적 실패
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | incident commander·변경 승인·타임라인·소통 채널 정의 |
+| 개발/통합·운영 진단 | 변경 전후 SLI와 작업 ID·원인 가설 기록 |
+| 장애 시 완화·복구 | 한 번에 가역 변경; 실패 시 중단하고 escalation |
+| 종료 및 검수 | 사업 기능·데이터 대사 및 postmortem action owner 검증 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)

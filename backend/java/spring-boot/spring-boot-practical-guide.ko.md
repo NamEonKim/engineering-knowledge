@@ -288,3 +288,17 @@ TLS 종료 위치를 애플리케이션과 edge 양쪽에서 임의로 설정하
 - IETF [RFC 9525: TLS 서비스 신원](https://www.rfc-editor.org/rfc/rfc9525.html); pgJDBC [연결 및 SSL 파라미터](https://jdbc.postgresql.org/documentation/use/#ssl)
 
 Spring Boot, Java, Gradle/Maven, JDBC 드라이버, DB 엔진, Nexus Repository를 선택하거나 업그레이드하기 전에 공식 지원 매트릭스와 마이그레이션 안내를 다시 확인하세요.
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** Bean 생성 실패·DB 연결 풀 고갈
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | JDK·Spring Boot BOM·profile·DB migration 검토 |
+| 개발/통합·운영 진단 | startup root cause 및 pool active/pending, SQL trace 확인 |
+| 장애 시 완화·복구 | 의존성 정합화, 이전 아티팩트·호환 schema로 복귀 |
+| 종료 및 검수 | 통합 테스트·readiness·pool 회복·사업 트랜잭션 검증 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

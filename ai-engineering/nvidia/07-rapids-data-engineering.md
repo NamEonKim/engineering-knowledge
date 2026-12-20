@@ -54,3 +54,17 @@ flowchart LR
 - [cuDF pandas accelerator](https://docs.nvidia.com/cudf/26.12/cudf_pandas/index.html)
 - [RAPIDS documentation](https://docs.rapids.ai/)
 - [cuML API](https://docs.rapids.ai/api/cuml/stable/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** GPU dataframe OOM or unsupported operation
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | verify dtype, VRAM and CUDA compatibility |
+| Development/integration and diagnosis | observe partition sizes, transfers and spill |
+| Mitigation and recovery | reduce partitions or choose validated CPU fallback |
+| Exit and acceptance | compare same-data aggregates and end-to-end cost |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

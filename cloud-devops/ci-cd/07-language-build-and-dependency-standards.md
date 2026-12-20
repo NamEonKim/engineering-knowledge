@@ -40,3 +40,17 @@ For production require actual tests instead of optional test scripts; example co
 - [Jenkins shared libraries](https://www.jenkins.io/doc/book/pipeline/shared-libraries/)
 - [Docker build best practices](https://docs.docker.com/build/building/best-practices/)
 - [GitHub secure use](https://docs.github.com/en/actions/reference/security/secure-use)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** local-CI dependency drift
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | pin wrapper/runtime/lock and mirror settings |
+| Development/integration and diagnosis | compare dependency tree, checksum and compiler output in clean runner |
+| Mitigation and recovery | restore lock and separately review vulnerable versions |
+| Exit and acceptance | verify fresh build, tests and SBOM |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

@@ -155,3 +155,17 @@ Postman's built-in OAuth 2.0 authorization can request and refresh tokens intera
 - [Postman: OAuth 2.0 authentication](https://learning.postman.com/docs/use/send-requests/authorization/oauth-20/)
 - [Postman: Use scripts to send requests](https://learning.postman.com/docs/tests-and-scripts/write-scripts/postman-sandbox-reference/pm-send-request/)
 - [Postman: Test your API using the Collection Runner](https://learning.postman.com/docs/tests-and-scripts/running-collections/intro-to-collection-runs/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** 401, 403 or expired token
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check issuer, audience, scope, redirect URI and env vars |
+| Development/integration and diagnosis | inspect status, headers, expiry and auth logs without exposing tokens |
+| Mitigation and recovery | correct scope and refresh flow, no unauthorized privilege increase |
+| Exit and acceptance | verify allowed request and rejection of expired/wrong-audience tokens |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

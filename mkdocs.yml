@@ -1,0 +1,27 @@
+site_name: Engineering Knowledge
+site_description: End-to-end enterprise engineering handbook (English and Korean)
+repo_url: https://github.com/NamEonKim/engineering-knowledge
+docs_dir: .docs-src
+site_dir: .site
+theme:
+  name: material
+  features:
+    - navigation.indexes
+    - navigation.top
+    - search.highlight
+plugins:
+  - search
+markdown_extensions:
+  - fenced_code
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/name:markdown.extensions.toc.slugify_unicode
+  - pymdownx.superfences
+exclude_docs: |
+  !templates/
+  !templates/**
+validation:
+  links:
+    anchors: warn
+    not_found: warn

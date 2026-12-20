@@ -67,3 +67,17 @@ flowchart LR
 - [Prerequisites](https://docs.nvidia.com/nim/large-language-models/get-started/prerequisites)
 - [NIM Operator](https://docs.nvidia.com/nim-operator/latest/)
 - [NVIDIA AI Enterprise support](https://docs.nvidia.com/ai-enterprise/planning-resource/support-guide/overview/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** model load failure and cold start
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | verify model entitlement, cache, GPU capacity and image compatibility |
+| Development/integration and diagnosis | inspect startup logs, readiness, GPU memory and downloads |
+| Mitigation and recovery | retain warm replica and route to verified image |
+| Exit and acceptance | smoke test input and verify TTFT, p95 and errors |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

@@ -64,3 +64,17 @@ Rolling update for standard stateless workloads; blue/green requires parallel ca
 - [Argo CD automated sync](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)
 - [Helm](https://helm.sh/docs/)
 - [Kustomize](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** GitOps drift or out-of-sync
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | verify repo access, chart version and desired state |
+| Development/integration and diagnosis | inspect diff, conditions and live manifest |
+| Mitigation and recovery | constrain auto-sync and approve Git revert; record manual changes |
+| Exit and acceptance | verify desired/live digest and SLO |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

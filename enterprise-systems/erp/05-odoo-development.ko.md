@@ -308,3 +308,17 @@ docker compose run --rm odoo odoo -d erp_lab -i erp_request \
 - [Security](https://www.odoo.com/documentation/19.0/developer/reference/backend/security.html)
 - [Web framework and Owl dashboard tutorial](https://www.odoo.com/documentation/19.0/developer/tutorials/discover_js_framework.html)
 - [Official Docker image](https://hub.docker.com/_/odoo)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** module upgrade 실패·access rule 누락
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | Odoo/Python/Postgres 지원 버전·addons 의존성·백업 확인 |
+| 개발/통합·운영 진단 | sandbox upgrade 로그·ORM 오류·record rule 테스트 확인 |
+| 장애 시 완화·복구 | 이전 addon과 호환 DB snapshot 복원 계획 적용 |
+| 종료 및 검수 | 역할별 CRUD·기존 데이터·업무 workflow 회귀 테스트 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

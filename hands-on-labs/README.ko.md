@@ -1,0 +1,39 @@
+# 실행 가능한 주문 서비스 실습
+
+[English](README.md) · [아키텍처](../architecture/README.ko.md)
+
+Python 3.11 이상 표준 라이브러리만 사용한다. HTTP → 주문 유스케이스 → SQLite 재고 변경·주문·아웃박스 원자 커밋을 실습한다. 초기 재고 5개, SKU P001. 실제 DB 연결 풀·인증·TLS·이벤트 발행기는 범위 밖이다. 로컬 127.0.0.1에서만 동작하며 운영 서버로 사용하지 않는다.
+
+## 실행
+```bash
+python -m unittest discover -s hands-on-labs -p 'test_*.py' -v
+python hands-on-labs/orders.py --db orders-lab.sqlite --port 8080
+# separate terminal (PowerShell: curl.exe)
+curl http://127.0.0.1:8080/health
+curl -i -X POST http://127.0.0.1:8080/orders -H 'Content-Type: application/json' -H 'Idempotency-Key: demo-1' -d '{"sku":"P001","qty":2}'
+```
+
+새 DB에서 201과 주문 ID, 동일 요청 반복 시 200 및 동일 ID, 수량을 변경해 같은 키를 사용하면 409가 기대된다. Ctrl+C로 서버 종료. 실습 DB를 다시 사용할 경우 기존 데이터가 유지된다. 테스트 파일은 임시 DB만 사용한다.
+
+## 심화
+BEGIN IMMEDIATE가 SQLite writer를 직렬화한다. 조건부 UPDATE와 고유 키는 재고/중복 불변식을 유지한다. 아웃박스 row는 주문과 원자적으로 커밋되지만 실제 브로커 발행·재생·소비자 중복 제거는 추가 과제다. PostgreSQL 전환 시 격리·락·풀·실행 계획을 다시 시험하고 운영 플랫폼에서 보안 및 장애 복원을 검증한다.
+
+코드 파일: `hands-on-labs/orders.py`, `hands-on-labs/test_orders.py`.
+
+## Vector DB 검색 실습
+
+[제품별 쿼리와 실행법](../ai-engineering/vector-databases/02-vector-db-practical.ko.md)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 실습이 머신 상태에 의존
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | 격리 환경·고정 의존성·임시 파일 사용 |
+| 개발/통합·운영 진단 | unittest 상세 출력과 최초 traceback 확인 |
+| 장애 시 완화·복구 | 임시 환경 초기화, 실제 운영 자원 사용 금지 |
+| 종료 및 검수 | 두 번 실행해 동일 결과·자원 정리 확인 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)

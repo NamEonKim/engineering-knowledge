@@ -72,3 +72,17 @@ flowchart TD
 - [NeMo Agent Toolkit migration](https://docs.nvidia.com/nemo/agent-toolkit/latest/resources/migration-guide.html)
 - [NeMo Relay ecosystem](https://docs.nvidia.com/nemo/relay/about-nemo-relay/ecosystem)
 - [Enterprise RAG reference architecture](https://docs.nvidia.com/reference-architectures/enterprise-rag-deployment-guide/enterprise-ra-overview)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 검색 누락·도구 환각
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | 임베딩 모델·인덱스와 tool contract 고정 |
+| 개발/통합·운영 진단 | 검색 recall@k와 답변 groundedness 분리 측정, trace의 도구 인자 확인 |
+| 장애 시 완화·복구 | 검색 버전 복귀, 위험 도구 읽기 전용 전환 |
+| 종료 및 검수 | ACL 음성 테스트·근거 없는 답변 거절 검증 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

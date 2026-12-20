@@ -231,3 +231,17 @@ Kubernetes commonly captures container stdout/stderr through the node's containe
 - [Docker: View container logs](https://docs.docker.com/engine/logging/)
 - [Kubernetes: Logging architecture](https://kubernetes.io/docs/concepts/cluster-administration/logging/)
 - [Kubernetes: kubectl logs](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** logs from wrong host or timezone
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | confirm target, context, UTC window and read rights |
+| Development/integration and diagnosis | scope service and pod logs to time window |
+| Mitigation and recovery | avoid restart/delete before diagnosis; approve narrow mitigation |
+| Exit and acceptance | verify correlation and recovered SLI |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

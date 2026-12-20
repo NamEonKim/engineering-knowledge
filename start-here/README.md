@@ -16,3 +16,21 @@ This is the entry point for readers new to the repository. **It is documentation
 **Before making changes:** identify service owners, data classification, non-functional requirements, SLO, RTO/RPO, access boundaries, rollback path, and recovery evidence. Examples are references, not validated production deployments.
 
 A complete topic must explain **why, prerequisites, architecture and trust boundaries, version compatibility, commands and expected results, tradeoffs, security, capacity, failure modes, recovery, and verification**. Favor reproducible examples and documented caveats over lists of technologies.
+
+## Extended learning path
+
+[Domain introductions, prerequisites and advanced paths](../learning-paths/README.md) · [Runnable lab](../hands-on-labs/README.md) · [Documentation standard](../templates/README.md)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** starting with overly complex distributed environment
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | establish Python, Git, HTTP, DB and sandbox |
+| Development/integration and diagnosis | first verify single-service request, DB and tests |
+| Mitigation and recovery | return to single service and add complexity incrementally |
+| Exit and acceptance | advance only after service, deploy and failure exercises pass |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

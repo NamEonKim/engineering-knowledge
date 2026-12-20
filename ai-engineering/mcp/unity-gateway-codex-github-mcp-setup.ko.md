@@ -362,3 +362,17 @@ ug mcp list --agents codex
   토큰 및 Profile 이름을 가리세요.
 - GitHub MCP의 실제 읽기/쓰기 범위는 Databricks MCP 권한 및 GitHub
   연결·승인 범위에 따라 달라집니다.
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** MCP 초기화·도구 검색 실패
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | 클라이언트와 서버 transport·프로토콜·인증 설정 비교 |
+| 개발/통합·운영 진단 | initialize 응답, tools/list, 게이트웨이 redacted 로그 확인 |
+| 장애 시 완화·복구 | 권한 최소화, 이전 서버 설정 복원, 쓰기 도구는 승인 전 비활성화 |
+| 종료 및 검수 | 읽기 도구 호출과 승인 없는 쓰기 차단을 검증 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

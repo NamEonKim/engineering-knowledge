@@ -116,3 +116,17 @@ Record choices with context, alternatives, trade-offs and consequences. Example:
 - [HANA table types](https://help.sap.com/docs/hana-cloud-database/sap-hana-cloud-sap-hana-database-performance-guide-for-developers/choosing-appropriate-table-type)
 - [HANA SQLScript plan analysis](https://help.sap.com/docs/hana-cloud-database/sap-hana-cloud-sap-hana-database-performance-guide-for-developers/explain-plan-for-call)
 - [Odoo administration](https://www.odoo.com/documentation/19.0/administration.html)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** ERP core and external service inconsistent
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define source of truth, contracts, business keys and failure boundaries |
+| Development/integration and diagnosis | inspect correlation IDs, outbox backlog and ledger |
+| Mitigation and recovery | pause integration, replay idempotently and approve compensation |
+| Exit and acceptance | verify totals, states and zero duplicates |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

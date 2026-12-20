@@ -65,3 +65,17 @@ Webhook 2xx but no job: inspect branch discovery/indexing and configured event t
 - [Multibranch](https://www.jenkins.io/doc/book/pipeline/multibranch/)
 - [SCM credential security](https://www.jenkins.io/doc/book/security/securing-org-folders-and-multibranch-pipelines/)
 - [Credentials](https://www.jenkins.io/doc/book/security/credentials/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** offline agent or workspace collision
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check supported Java, labels and connectivity |
+| Development/integration and diagnosis | inspect queue, executor, node log and credential scope |
+| Mitigation and recovery | isolate workspace or use ephemeral agent; check side effects before retry |
+| Exit and acceptance | verify concurrent build isolation and artifact provenance |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

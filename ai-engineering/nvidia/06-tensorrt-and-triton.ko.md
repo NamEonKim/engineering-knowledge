@@ -84,3 +84,17 @@ torch.onnx.export(model, dummy, "classifier.onnx",
 - [TensorRT-LLM quickstart](https://nvidia.github.io/TensorRT-LLM/quick-start-guide.html)
 - [Triton batchers](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/batcher.html)
 - [Dynamo Triton backend](https://docs.nvidia.com/dynamo/dev/knowledge-base/modular-components/backends/triton/overview)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 엔진 비호환·dynamic shape 실패
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | 빌드/서빙 GPU·TensorRT 버전 및 model config 비교 |
+| 개발/통합·운영 진단 | Triton model readiness 및 shape·dtype·batch 오류 확인 |
+| 장애 시 완화·복구 | 타깃 환경에서 엔진 재빌드 또는 이전 model version 복귀 |
+| 종료 및 검수 | CPU/기준 모델과 수치·부하·메모리 비교 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

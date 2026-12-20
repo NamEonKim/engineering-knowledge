@@ -84,3 +84,17 @@ torch.onnx.export(model, dummy, "classifier.onnx",
 - [TensorRT-LLM quickstart](https://nvidia.github.io/TensorRT-LLM/quick-start-guide.html)
 - [Triton batchers](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/batcher.html)
 - [Dynamo Triton backend](https://docs.nvidia.com/dynamo/dev/knowledge-base/modular-components/backends/triton/overview)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** engine incompatibility and dynamic-shape failure
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | compare build/serve GPU, TensorRT and model config |
+| Development/integration and diagnosis | inspect model readiness, shape, dtype and batch errors |
+| Mitigation and recovery | rebuild for target or restore previous model version |
+| Exit and acceptance | compare numeric results, load and memory against reference |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

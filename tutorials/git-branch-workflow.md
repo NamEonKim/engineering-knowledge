@@ -261,3 +261,17 @@ Refactoring changes code structure without intentionally changing externally obs
 5. Compare the final diff with the base, check for accidental files or behavior changes, and request a focused Copilot or human review using the guidance above. Commit the verified refactor with a clear message; push the working branch and use the normal PR/MR process.
 
 If the change alters behavior, document that explicitly and add tests for the new behavior rather than presenting it as a behavior-preserving refactor. Keep rollback straightforward: small commits and a clean, reviewed diff are easier to revert than a large mixed-purpose change.
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** merge conflict or wrong branch push
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check status, current branch and remotes |
+| Development/integration and diagnosis | inspect diff, history and conflicts |
+| Mitigation and recovery | back up work before resolving or aborting; no shared force push |
+| Exit and acceptance | verify tests, PR diff, preservation and head SHA |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

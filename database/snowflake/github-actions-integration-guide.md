@@ -295,3 +295,17 @@ Codex instructions do not grant Snowflake privileges. The Snowflake role, accoun
 - [GitHub Actions OIDC reference](https://docs.github.com/en/actions/reference/security/oidc)
 
 *Documentation checked: 2026-11-14. Snowflake, GitHub, and client features change; verify the linked vendor documentation and your account policies before rollout.*
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** expired CI auth or warehouse cost spike
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define service identity, least privilege and warehouse budget |
+| Development/integration and diagnosis | inspect query/login history, usage and CI logs |
+| Mitigation and recovery | approve key rotation, pause workload, restore compatible migration state |
+| Exit and acceptance | verify scoped deploy, query results and cost budget |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

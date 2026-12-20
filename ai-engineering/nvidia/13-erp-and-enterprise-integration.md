@@ -93,3 +93,17 @@ flowchart TD
 - [Odoo external JSON-2 API](https://www.odoo.com/documentation/19.0/developer/reference/external_api.html)
 - [SAP Business Accelerator Hub](https://api.sap.com/)
 - [NVIDIA enterprise RAG](https://docs.nvidia.com/reference-architectures/enterprise-rag-deployment-guide/enterprise-ra-overview)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** duplicate ERP postings from AI
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | establish sandbox, API contract, approval and business key |
+| Development/integration and diagnosis | reconcile request, response and ERP posting via correlation ID |
+| Mitigation and recovery | stop automated writes and use approved compensating posting |
+| Exit and acceptance | reconcile ledger, stock and approval logs; test retry duplicates |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

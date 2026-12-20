@@ -49,3 +49,17 @@ GHCR integrates with GitHub; Harbor is an on-prem OCI registry option; managed c
 - [Docker multi-stage builds](https://docs.docker.com/build/building/multi-stage/)
 - [Docker build best practices](https://docs.docker.com/build/building/best-practices/)
 - [Buildx build reference](https://docs.docker.com/reference/cli/docker/buildx/build/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** image permission or architecture error
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | verify docker info, auth and target CPU |
+| Development/integration and diagnosis | inspect manifest and pull logs |
+| Mitigation and recovery | use verified digest and reissue scoped credential |
+| Exit and acceptance | pull and smoke test on target node |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

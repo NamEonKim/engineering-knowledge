@@ -72,3 +72,17 @@ Interpret: ps shows lifecycle and published ports; logs follows stdout/stderr, i
 - [Windows Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)
 - [macOS Desktop](https://docs.docker.com/desktop/setup/install/mac-install/)
 - [Compose installation](https://docs.docker.com/compose/install/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** daemon unavailable or disk full
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check OS support, context and docker info |
+| Development/integration and diagnosis | inspect disk usage and Linux service logs |
+| Mitigation and recovery | restore daemon config; backup and approve volume deletion |
+| Exit and acceptance | run smoke image and verify data volumes |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

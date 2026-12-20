@@ -52,3 +52,17 @@ Annual TCO = licenses/ingest + storage/retention/egress + compute + collector/ag
 - [Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/overview)
 - [ServiceNow Event Management setup](https://www.servicenow.com/docs/r/it-operations-management/event-management/c_EMConfiguration.html)
 - [ServiceNow event simulation](https://www.servicenow.com/docs/r/it-operations-management/event-management/simulate-event-processing.html)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** SaaS observability cost or restricted egress
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | inspect contract, data boundaries, retention and routes |
+| Development/integration and diagnosis | track bytes, cardinality, queues and monthly cost |
+| Mitigation and recovery | adjust ingest, retain internal collection fallback and review contract |
+| Exit and acceptance | verify continuity, budget and access control |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

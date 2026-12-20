@@ -83,3 +83,17 @@ Ask vendors for exact edition and scope, license metric (users, consumption or o
 - [SAP Cloud ERP Private](https://www.sap.com/products/erp/s4hana-private-edition.html)
 - [SAP Business One](https://www.sap.com/products/erp/business-one.html)
 - [ABAP Cloud FAQ](https://pages.api.community.sap.com/topics/abap/abap-cloud-faq)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** product fails localization or integration
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define required features, license, support and localization checklist |
+| Development/integration and diagnosis | execute same representative business scenarios on both |
+| Mitigation and recovery | revisit fit-gap and alternatives before customization |
+| Exit and acceptance | meet business, audit and operations acceptance |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

@@ -49,3 +49,17 @@
 인계문서에는 시스템 다이어그램, 서비스 카탈로그, 운영 담당, 배포/롤백 매뉴얼, alert routing, 장애 우선순위, 비상 연락 경로, 복구 리허설 날짜, 외부 의존성, SLO와 기술 부채 등록부가 포함되어야 합니다.
 
 [시스템 연결 구조](01-system-lifecycle.ko.md) · [관측 설계](../operations/01-observability-platform.ko.md) · [사고 대응](../operations/02-incident-response.ko.md)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 아키텍처 가정이 실제 환경과 다름
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | NFR·RTO/RPO·데이터 규모·조직 제약을 수치화 |
+| 개발/통합·운영 진단 | review에서 가정별 측정 결과·리스크·소유자 확인 |
+| 장애 시 완화·복구 | 비가역 선택 연기, PoC 및 ADR 업데이트 |
+| 종료 및 검수 | 승인 기준과 재검토 trigger 기록 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)

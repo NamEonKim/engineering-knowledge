@@ -88,3 +88,17 @@ HTTP 성공률 SLI = 성공 요청 / 전체 유효 요청. 요청 종류, 4xx �
 - [Grafana](https://grafana.com/docs/)
 - [Google SRE Workbook](https://sre.google/workbook/)
 - [Kubernetes Observability](https://kubernetes.io/docs/concepts/cluster-administration/observability/)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 수집기 장애와 실제 서비스 장애 혼동
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | 독립 synthetic probe와 telemetry pipeline SLO 정의 |
+| 개발/통합·운영 진단 | 수집 queue/drop·target up·사용자 요청 경로 분리 확인 |
+| 장애 시 완화·복구 | collector 이전 설정 복구, 서비스 변경은 별도 증거 필요 |
+| 종료 및 검수 | 독립 probe와 metrics/logs/traces 회복 확인 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)

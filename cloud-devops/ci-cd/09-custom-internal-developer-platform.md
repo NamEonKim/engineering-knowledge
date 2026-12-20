@@ -109,3 +109,17 @@ class ReleaseRequest(BaseModel):
 - [GitHub webhook validation](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries)
 - [Jenkins Pipeline](https://www.jenkins.io/doc/book/pipeline/)
 - [Argo CD CI automation](https://argo-cd.readthedocs.io/en/stable/user-guide/ci_automation/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** template drift or platform blocks teams
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define supported versions, catalog and ownership |
+| Development/integration and diagnosis | inspect template output diff and support tickets |
+| Mitigation and recovery | version template releases and provide opt-out/migration |
+| Exit and acceptance | test new service and existing-service regression |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

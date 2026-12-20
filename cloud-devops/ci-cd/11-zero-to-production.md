@@ -35,3 +35,17 @@ Commands require an actual app with Maven wrapper and Dockerfile; placeholders m
 **Critical warning:** reverting Kubernetes does not undo database migrations. Use expand/migrate/contract schema changes and plan for concurrent old/new service versions. A manual `kubectl rollout undo` may be reverted by GitOps reconciliation; update GitOps state or follow an approved emergency override.
 
 For a more detailed hands-on Kubernetes manifest, troubleshooting matrix and adoption path read the [Korean guide](11-zero-to-production.ko.md). See [Jenkins](04-jenkins-pipeline-and-agents.md), [operations](../../operations/README.md) and [official Kubernetes Deployments docs](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/).
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** artifact changes across release stages
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define commit, digest, config and evidence contract |
+| Development/integration and diagnosis | trace Git through CI, registry and pod |
+| Mitigation and recovery | stop promotion, redeploy prior digest or compatible roll-forward |
+| Exit and acceptance | verify synthetic transaction, SLO and schema |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

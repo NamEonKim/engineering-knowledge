@@ -77,3 +77,17 @@ flowchart LR
 - [MIG configuration](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-mig.html)
 - [Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
 - [AI Enterprise licensing](https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/licensing/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** GPU pod pending or device plugin failure
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check node detection, operator and allocatable GPU |
+| Development/integration and diagnosis | inspect pod/node events, operator logs and taints |
+| Mitigation and recovery | correct scheduling constraints, approve isolating affected node |
+| Exit and acceptance | test GPU computation and resource release |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

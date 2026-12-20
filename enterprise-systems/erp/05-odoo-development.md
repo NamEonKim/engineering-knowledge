@@ -286,3 +286,17 @@ For an existing installed module, use `-u erp_request` instead of `-i`. Run test
 - [Security](https://www.odoo.com/documentation/19.0/developer/reference/backend/security.html)
 - [Web framework and Owl dashboard tutorial](https://www.odoo.com/documentation/19.0/developer/tutorials/discover_js_framework.html)
 - [Official Docker image](https://hub.docker.com/_/odoo)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** module upgrade failure or missing record rule
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | verify supported versions, addon dependencies and backup |
+| Development/integration and diagnosis | inspect sandbox upgrade logs, ORM and rule tests |
+| Mitigation and recovery | restore previous addon and compatible DB snapshot under plan |
+| Exit and acceptance | verify role-specific CRUD, existing data and workflow |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

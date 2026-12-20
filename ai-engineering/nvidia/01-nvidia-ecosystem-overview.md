@@ -56,3 +56,17 @@ flowchart TD
 - [CUDA programming guide](https://docs.nvidia.com/cuda/cuda-programming-guide/)
 - [NeMo documentation](https://docs.nvidia.com/nemo/)
 - [Omniverse OpenUSD](https://docs.omniverse.nvidia.com/dev-guide/latest/dev-usd.html)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** driver/runtime incompatibility
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check supported GPU/OS/driver/container matrix |
+| Development/integration and diagnosis | compare host and container GPU detection |
+| Mitigation and recovery | return to verified digest/driver combination, avoid blind upgrade |
+| Exit and acceptance | smoke-test GPU compute and recognition after reboot |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

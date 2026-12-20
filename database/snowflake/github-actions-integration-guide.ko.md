@@ -295,3 +295,17 @@ Codex 지침은 Snowflake 권한을 부여하지 않습니다. 명령이 접근�
 - [GitHub Actions OIDC 참조](https://docs.github.com/en/actions/reference/security/oidc)
 
 *문서 확인일: 2026-11-14. Snowflake, GitHub 및 클라이언트 기능은 변경될 수 있으므로 배포 전에 연결된 벤더 문서와 계정 정책을 확인하세요.*
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** CI 인증 만료·warehouse 비용 급증
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | service identity·least privilege·warehouse budget 정의 |
+| 개발/통합·운영 진단 | query history, login history, warehouse usage 및 CI 로그 확인 |
+| 장애 시 완화·복구 | 승인된 키 회전, workload 정지·이전 migration 상태로 복구 |
+| 종료 및 검수 | 최소 권한 배포·쿼리 결과·cost budget 확인 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

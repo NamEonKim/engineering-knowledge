@@ -1,3 +1,5 @@
+> **Enterprise handbook learning paths:** [Domain introductions](learning-paths/README.md) · [Runnable labs](hands-on-labs/README.md) · [Vector DB products and queries](ai-engineering/vector-databases/02-vector-db-practical.md)
+
 # Engineering Knowledge
 
 ## New here? Start with the complete engineering lifecycle
@@ -118,3 +120,25 @@ A practical knowledge base for building, shipping, and operating software. Most 
 - English documents use `.md`; Korean editions use `.ko.md`.
 - Keep this index and the paired editions in sync when adding, moving, or renaming guides.
 - [한국어 README](README.ko.md)
+
+## Handbook v2: learning, depth and verification
+
+- [Domain introductions and prerequisites](learning-paths/README.md)
+- [Architecture and distributed systems](architecture/README.md)
+- [Runnable order service](hands-on-labs/README.md)
+- [20-section documentation standard and templates](templates/README.md)
+- [MkDocs and documentation CI](documentation.md)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** omitted prerequisites or production assumptions
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | review learning paths and supported environments |
+| Development/integration and diagnosis | record lab/production differences, versions and privileges |
+| Mitigation and recovery | pilot separately and obtain owner approval before adoption |
+| Exit and acceptance | distinguish lab evidence from production acceptance |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](reference-architectures/02-enterprise-adoption-delivery.md)

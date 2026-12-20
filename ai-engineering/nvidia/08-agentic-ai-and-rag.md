@@ -72,3 +72,17 @@ flowchart TD
 - [NeMo Agent Toolkit migration](https://docs.nvidia.com/nemo/agent-toolkit/latest/resources/migration-guide.html)
 - [NeMo Relay ecosystem](https://docs.nvidia.com/nemo/relay/about-nemo-relay/ecosystem)
 - [Enterprise RAG reference architecture](https://docs.nvidia.com/reference-architectures/enterprise-rag-deployment-guide/enterprise-ra-overview)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** retrieval miss and hallucinated tool calls
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | pin embeddings, index and tool contract |
+| Development/integration and diagnosis | measure recall and groundedness separately; inspect trace arguments |
+| Mitigation and recovery | restore retrieval version; switch risky tools to read-only |
+| Exit and acceptance | verify negative ACL tests and abstention |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

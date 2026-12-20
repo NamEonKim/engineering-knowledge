@@ -136,3 +136,17 @@ flowchart LR
 - [Odoo Payroll](https://www.odoo.com/documentation/19.0/applications/hr/payroll.html)
 - [SAP Flexible Workflow](https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/10e7e36908184328aab7d5007d9ecb13.html)
 - [SAP Help Portal](https://help.sap.com/)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 승인 우회·업무 상태 deadlock
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | 역할 분리·BPM 상태 및 예외 처리 소유권 정의 |
+| 개발/통합·운영 진단 | process instance 상태·승인 trace·대기 시간을 확인 |
+| 장애 시 완화·복구 | 업무 담당자 승인 후 재할당/보정 상태 전이 |
+| 종료 및 검수 | 정상·반려·취소·재처리 전 경로 테스트 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)
