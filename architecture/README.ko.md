@@ -25,3 +25,5 @@ C4 Context/Container/Deployment를 작성하고 의존 방향, API 버전, 테�
 모놀리스와 MSA를 독립 배포·팀 인지부하·장애 격리·계약 호환성·운영 비용으로 비교한다. [ADR](../templates/README.ko.md)에 대안과 재검토 수치를 남긴다. 장애 전파 범위를 모델링하고 RPO/RTO 기준 복원 훈련을 실시하며, HTTP 가용성과 실제 업무 정합성을 따로 추적한다.
 
 [트랜잭션 실습](../hands-on-labs/README.ko.md)과 [아키텍처 리뷰](../start-here/03-architecture-review.ko.md)로 진행한다.
+
+- [복원력·용량 심화](02-resilience-capacity.ko.md)
