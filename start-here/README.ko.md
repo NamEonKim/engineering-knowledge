@@ -72,3 +72,7 @@ flowchart LR
 - 기술 결정 기록(ADR), 운영 체크리스트, 미해결 위험 목록.
 
 **권장 학습법:** 각 문서의 명령을 복사하기 전에 역할·네트워크·권한·데이터 손실 가능성을 먼저 확인하십시오. 운영·상용 시스템에서 변경 명령을 바로 실행하지 마십시오.
+
+## 2차 학습 경로
+
+[분야별 Intro·선수 지식·심화](../learning-paths/README.ko.md) · [실행 실습](../hands-on-labs/README.ko.md) · [문서 표준](../templates/README.ko.md)
