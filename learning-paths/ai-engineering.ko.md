@@ -39,3 +39,7 @@ Python·데이터 계약·API·ML 평가. [기초](../foundations/README.ko.md),
 - [Vector DB 선택·개발·연동 가이드](../ai-engineering/vector-databases/vector-database-guide.ko.md)
 
 다음: [테스트](../testing/README.ko.md), [실습](../hands-on-labs/README.ko.md), [표준 템플릿](../templates/README.ko.md).
+
+## 추가 Vector DB 실무
+
+[RDBMS 차이·제품별 쿼리·검증 실습](../ai-engineering/vector-databases/02-vector-db-practical.ko.md)
