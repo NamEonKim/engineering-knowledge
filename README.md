@@ -8,6 +8,8 @@ A practical knowledge base for building, shipping, and operating software. Most 
   - [Senior Backend Interview Guide](backend/go/senior-backend-interview-guide.md) · [한국어](backend/go/senior-backend-interview-guide.ko.md)
 - **Java**
   - [Senior Backend Interview Guide](backend/java/senior-backend-interview-guide.md) · [한국어](backend/java/senior-backend-interview-guide.ko.md)
+  - [Spring Boot guide index](backend/java/spring-boot/README.md) · [한국어](backend/java/spring-boot/README.ko.md)
+    - [Project Structure, Configuration, and Operations](backend/java/spring-boot/spring-boot-practical-guide.md) · [한국어](backend/java/spring-boot/spring-boot-practical-guide.ko.md)
 - **Python**
   - [Practical Python Guide for Backend and AI Engineering](backend/python/python-practical-guide.md) · [한국어](backend/python/python-practical-guide.ko.md)
 
