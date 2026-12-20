@@ -219,3 +219,7 @@ This sample omits provider-specific metadata filter syntax. In a multi-tenant sy
 - [LangChain Qdrant integration](https://docs.langchain.com/oss/python/integrations/vectorstores/qdrant)
 
 Product features and client APIs evolve. Confirm deployment security, limits, licensing, and version compatibility against current vendor documentation.
+
+## Additional deep dive and example correction
+
+[RDBMS comparison and product queries](02-vector-db-practical.md). Qdrant point IDs must be integers or UUIDs; replace the arbitrary string in earlier examples. The original content is retained and the follow-up includes a runnable filtered query.
