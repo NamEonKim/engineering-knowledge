@@ -18,3 +18,11 @@ A practical guide for connecting GitHub, Jenkins, Docker, Kubernetes and GitOps,
 
 ## Before applying
 Code and architecture are reference examples, not runtime-tested in a live Jenkins/Kubernetes environment. Replace fictional registries/apps, action SHAs and image digests with approved values. Validate supported versions, network, identities and policy locally. See also [Git branching](../../tutorials/git-branch-workflow.md), [DevOps logs](../../troubleshooting/devops-log-commands.md), and [NVIDIA GPU/Kubernetes](../../ai-engineering/nvidia/03-gpu-infrastructure-and-kubernetes.md).
+
+## Environment installation and operations labs
+
+- [Docker installation by environment, Desktop menus and CLI](11-docker-installation-and-cli.md)
+- [Jenkins and GitHub environment setup, console and CLI](12-jenkins-github-installation-and-console.md)
+- [Kubernetes, Helm and Argo CD installation and operating console](13-kubernetes-helm-argocd-install-and-cli.md)
+
+[Monitoring, NOC and AIOps handbook](../observability/README.md)
