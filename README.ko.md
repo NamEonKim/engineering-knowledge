@@ -119,3 +119,11 @@
 - 영어 문서는 `.md`, 한국어판은 `.ko.md` 확장자를 사용합니다.
 - 가이드를 추가, 이동, 변경하면 색인과 대응 언어판 링크도 함께 갱신합니다.
 - [English README](README.md)
+
+## 2차 개편: 분야별 학습·심화·검증
+
+- [분야별 Intro 및 선수 학습](learning-paths/README.ko.md)
+- [아키텍처와 분산 시스템](architecture/README.ko.md)
+- [실행 가능한 주문 서비스](hands-on-labs/README.ko.md)
+- [20개 항목 문서 표준·템플릿](templates/README.ko.md)
+- [MkDocs 및 문서 CI/CD](documentation.ko.md)
