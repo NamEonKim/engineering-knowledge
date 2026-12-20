@@ -20,3 +20,7 @@ Service transaction → database → WAL/replica → CDC/analytics.
 - [Snowflake, GitHub, OpenAI Codex, and GitHub Actions](../database/snowflake/github-actions-integration-guide.md)
 
 Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templates](../templates/README.md).
+
+## Additional advanced guide
+
+- [Query plans and concurrency](../database/02-query-plans-and-concurrency.md)
