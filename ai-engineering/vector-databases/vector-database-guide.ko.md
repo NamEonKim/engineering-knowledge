@@ -219,3 +219,7 @@ matches = vector_store.similarity_search("How does this work?", k=5)
 - [LangChain Qdrant 연동](https://docs.langchain.com/oss/python/integrations/vectorstores/qdrant)
 
 제품 기능과 클라이언트 API는 계속 바뀝니다. 현재 공급자 문서로 배포 보안, 한도, 라이선스, 버전 호환성을 확인하세요.
+
+## 추가 심화 및 예제 정정
+
+[RDBMS 비교 및 제품별 쿼리](02-vector-db-practical.ko.md). Qdrant 예제의 임의 문자열 point ID는 정수 또는 UUID로 변경해야 한다. 기존 예제는 보존하고 후속 가이드에 실행 가능한 필터 예시를 추가했다.
