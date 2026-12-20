@@ -16,7 +16,6 @@ Python·데이터 계약·API·ML 평가. [기초](../foundations/README.ko.md),
 - Enterprise Architect: 업무 KPI/SLO·보안 승인·전환 전략·담당자와 투자 효과를 연결한다.
 
 ## 전체 기존 문서 (기준 커밋)
-- [Cleaning with Dee AI 도입 및 CRM 아키텍처](../ai-engineering/agent-orchestration/cleaning-with-dee-ai-adoption-guide.ko.md)
 - [멀티 에이전트 소프트웨어 개발 가이드](../ai-engineering/agent-orchestration/multi-agent-development-guide.ko.md)
 - [AI 솔루션 도입 및 LLM 엔지니어링 가이드](../ai-engineering/llm/ai-solution-adoption-and-llm-engineering-guide.ko.md)
 - [Unity Gateway를 통해 Codex와 GitHub MCP 연결하기 (Windows)](../ai-engineering/mcp/unity-gateway-codex-github-mcp-setup.ko.md)
