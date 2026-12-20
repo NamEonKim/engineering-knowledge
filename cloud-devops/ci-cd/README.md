@@ -1,0 +1,20 @@
+# Enterprise DevOps and CI/CD handbook
+
+[한국어](README.ko.md)
+
+A practical guide for connecting GitHub, Jenkins, Docker, Kubernetes and GitOps, including greenfield adoption and internal platform development.
+
+## Contents
+- [CI/CD reference architecture and tool selection](01-cicd-reference-architecture.md)
+- [GitHub repository management, webhooks and Actions](02-github-repository-and-webhooks.md)
+- [Docker, OCI images and registry management](03-docker-and-container-registry.md)
+- [Jenkins installation, agents and Pipeline as Code](04-jenkins-pipeline-and-agents.md)
+- [Kubernetes deployment, networking and rollback](05-kubernetes-deployment-and-rollback.md)
+- [Release promotion, approvals and GitOps](06-release-promotion-and-gitops.md)
+- [Language-specific build, testing and dependency governance](07-language-build-and-dependency-standards.md)
+- [Enterprise DevOps adoption without an existing platform](08-enterprise-devops-adoption-and-roi.md)
+- [Custom internal developer platform design](09-custom-internal-developer-platform.md)
+- [DevSecOps, air-gapped deployment and operations](10-devsecops-airgap-and-operations.md)
+
+## Before applying
+Code and architecture are reference examples, not runtime-tested in a live Jenkins/Kubernetes environment. Replace fictional registries/apps, action SHAs and image digests with approved values. Validate supported versions, network, identities and policy locally. See also [Git branching](../../tutorials/git-branch-workflow.md), [DevOps logs](../../troubleshooting/devops-log-commands.md), and [NVIDIA GPU/Kubernetes](../../ai-engineering/nvidia/03-gpu-infrastructure-and-kubernetes.md).

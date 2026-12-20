@@ -24,6 +24,18 @@ A practical knowledge base for building, shipping, and operating software. Brows
       - [cloud-concepts-comparison-guide.md](cloud-devops/cloud-platforms/cloud-concepts-comparison-guide.md) · [한국어](cloud-devops/cloud-platforms/cloud-concepts-comparison-guide.ko.md)
     - `networking/`
       - [enterprise-network-operations.md](cloud-devops/networking/enterprise-network-operations.md) · [한국어](cloud-devops/networking/enterprise-network-operations.ko.md)
+    - `ci-cd/`
+      - [01-cicd-reference-architecture.md](cloud-devops/ci-cd/01-cicd-reference-architecture.md) · [한국어](cloud-devops/ci-cd/01-cicd-reference-architecture.ko.md)
+      - [02-github-repository-and-webhooks.md](cloud-devops/ci-cd/02-github-repository-and-webhooks.md) · [한국어](cloud-devops/ci-cd/02-github-repository-and-webhooks.ko.md)
+      - [03-docker-and-container-registry.md](cloud-devops/ci-cd/03-docker-and-container-registry.md) · [한국어](cloud-devops/ci-cd/03-docker-and-container-registry.ko.md)
+      - [04-jenkins-pipeline-and-agents.md](cloud-devops/ci-cd/04-jenkins-pipeline-and-agents.md) · [한국어](cloud-devops/ci-cd/04-jenkins-pipeline-and-agents.ko.md)
+      - [05-kubernetes-deployment-and-rollback.md](cloud-devops/ci-cd/05-kubernetes-deployment-and-rollback.md) · [한국어](cloud-devops/ci-cd/05-kubernetes-deployment-and-rollback.ko.md)
+      - [06-release-promotion-and-gitops.md](cloud-devops/ci-cd/06-release-promotion-and-gitops.md) · [한국어](cloud-devops/ci-cd/06-release-promotion-and-gitops.ko.md)
+      - [07-language-build-and-dependency-standards.md](cloud-devops/ci-cd/07-language-build-and-dependency-standards.md) · [한국어](cloud-devops/ci-cd/07-language-build-and-dependency-standards.ko.md)
+      - [08-enterprise-devops-adoption-and-roi.md](cloud-devops/ci-cd/08-enterprise-devops-adoption-and-roi.md) · [한국어](cloud-devops/ci-cd/08-enterprise-devops-adoption-and-roi.ko.md)
+      - [09-custom-internal-developer-platform.md](cloud-devops/ci-cd/09-custom-internal-developer-platform.md) · [한국어](cloud-devops/ci-cd/09-custom-internal-developer-platform.ko.md)
+      - [10-devsecops-airgap-and-operations.md](cloud-devops/ci-cd/10-devsecops-airgap-and-operations.md) · [한국어](cloud-devops/ci-cd/10-devsecops-airgap-and-operations.ko.md)
+      - [README.md](cloud-devops/ci-cd/README.md) · [한국어](cloud-devops/ci-cd/README.ko.md)
   - `ai-engineering/`
     - `agent-orchestration/`
       - [cleaning-with-dee-ai-adoption-guide.md](ai-engineering/agent-orchestration/cleaning-with-dee-ai-adoption-guide.md) · [한국어](ai-engineering/agent-orchestration/cleaning-with-dee-ai-adoption-guide.ko.md)
