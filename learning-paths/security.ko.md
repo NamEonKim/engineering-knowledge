@@ -16,6 +16,8 @@
 - Enterprise Architect: 업무 KPI/SLO·보안 승인·전환 전략·담당자와 투자 효과를 연결한다.
 
 ## 전체 기존 문서 (기준 커밋)
+- [사이버 보안 기초](../security/01-cybersecurity-fundamentals.ko.md)
+- [사이버 보안 핸드북 목차](../security/README.ko.md)
 - [AI 보안 실무 가이드](../security/ai-security-guide.ko.md)
 
 다음: [테스트](../testing/README.ko.md), [실습](../hands-on-labs/README.ko.md), [표준 템플릿](../templates/README.ko.md).

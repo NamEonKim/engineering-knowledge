@@ -16,6 +16,8 @@ Identity and policy span edge, app, data, build and operations.
 - Enterprise Architect: connect business KPI/SLO, security approvals, transition strategy, owners and investment outcomes.
 
 ## Complete existing documents (baseline commit)
+- [Cybersecurity fundamentals](../security/01-cybersecurity-fundamentals.md)
+- [Cybersecurity handbook index](../security/README.md)
 - [Practical AI Security Guide](../security/ai-security-guide.md)
 
 Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templates](../templates/README.md).

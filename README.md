@@ -107,6 +107,9 @@ A practical knowledge base for building, shipping, and operating software. Most 
 
 ## Security
 
+- [Cybersecurity handbook](security/README.md) · [한국어](security/README.ko.md)
+- [Cybersecurity fundamentals](security/01-cybersecurity-fundamentals.md) · [한국어](security/01-cybersecurity-fundamentals.ko.md)
+- [Identity, authorization and trust boundaries](security/02-identity-and-trust.md) · [한국어](security/02-identity-and-trust.ko.md)
 - [Practical AI Security Guide](security/ai-security-guide.md) · [한국어](security/ai-security-guide.ko.md)
 
 ## Tutorials

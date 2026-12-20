@@ -107,6 +107,9 @@
 
 ## 보안
 
+- [사이버 보안 핸드북](security/README.ko.md) · [English](security/README.md)
+- [사이버 보안 기초](security/01-cybersecurity-fundamentals.ko.md) · [English](security/01-cybersecurity-fundamentals.md)
+- [인증·인가·신뢰 경계](security/02-identity-and-trust.ko.md) · [English](security/02-identity-and-trust.md)
 - [AI 보안 실무 가이드](security/ai-security-guide.ko.md) · [English](security/ai-security-guide.md)
 
 ## 튜토리얼
