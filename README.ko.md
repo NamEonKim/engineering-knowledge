@@ -157,3 +157,8 @@
 - [Shell·PowerShell·CMD 배치 프로그램](os-engineering/02-shell-batch.ko.md)
 - [Vim 편집기와 단축키](os-engineering/03-vim.ko.md)
 - [Node.js 백엔드 엔지니어링](backend/nodejs/README.ko.md)
+
+
+## 기업 협업 및 문서 관리
+
+- [Jira, Confluence, Microsoft 365, ServiceNow, 문서 관리·도입](enterprise-systems/collaboration/README.ko.md)

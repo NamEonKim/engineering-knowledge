@@ -45,3 +45,8 @@ ERP 마스터 데이터 → workflow → 회계 → 분석/AI 통합.
 | 종료 및 검수 | 업무 owner 대사 승인 |
 
 상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)
+
+
+## 기업 협업 및 문서 관리
+
+- [Jira, Confluence, Microsoft 365, ServiceNow, 문서 관리·도입](../enterprise-systems/collaboration/README.ko.md)
