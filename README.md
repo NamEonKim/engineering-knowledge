@@ -83,6 +83,17 @@ A practical knowledge base for building, shipping, and operating software. Most 
   - [Enterprise DevOps adoption without an existing platform](cloud-devops/ci-cd/08-enterprise-devops-adoption-and-roi.md) · [한국어](cloud-devops/ci-cd/08-enterprise-devops-adoption-and-roi.ko.md)
   - [Custom internal developer platform design](cloud-devops/ci-cd/09-custom-internal-developer-platform.md) · [한국어](cloud-devops/ci-cd/09-custom-internal-developer-platform.ko.md)
   - [DevSecOps, air-gapped deployment and operations](cloud-devops/ci-cd/10-devsecops-airgap-and-operations.md) · [한국어](cloud-devops/ci-cd/10-devsecops-airgap-and-operations.ko.md)
+  - [Docker installation by environment, Desktop menus and CLI](cloud-devops/ci-cd/11-docker-installation-and-cli.md) · [한국어](cloud-devops/ci-cd/11-docker-installation-and-cli.ko.md)
+  - [Jenkins and GitHub environment setup, console and CLI](cloud-devops/ci-cd/12-jenkins-github-installation-and-console.md) · [한국어](cloud-devops/ci-cd/12-jenkins-github-installation-and-console.ko.md)
+  - [Kubernetes, Helm and Argo CD installation and operating console](cloud-devops/ci-cd/13-kubernetes-helm-argocd-install-and-cli.md) · [한국어](cloud-devops/ci-cd/13-kubernetes-helm-argocd-install-and-cli.ko.md)
+- **Enterprise monitoring, NOC and AIOps**
+  - [Enterprise monitoring, observability and AIOps handbook](cloud-devops/observability/README.md) · [한국어](cloud-devops/observability/README.ko.md)
+  - [Enterprise monitoring history, NOC and technology landscape](cloud-devops/observability/01-enterprise-monitoring-history-and-landscape.md) · [한국어](cloud-devops/observability/01-enterprise-monitoring-history-and-landscape.ko.md)
+  - [Prometheus, Grafana and Alertmanager installation and usage](cloud-devops/observability/02-prometheus-grafana-alertmanager.md) · [한국어](cloud-devops/observability/02-prometheus-grafana-alertmanager.ko.md)
+  - [Central logs, OpenTelemetry and APM](cloud-devops/observability/03-logging-tracing-and-apm.md) · [한국어](cloud-devops/observability/03-logging-tracing-and-apm.ko.md)
+  - [AIOps architecture, AI incident triage and safe remediation](cloud-devops/observability/04-aiops-architecture-and-governed-automation.md) · [한국어](cloud-devops/observability/04-aiops-architecture-and-governed-automation.ko.md)
+  - [Incident response, troubleshooting runbooks and disaster recovery](cloud-devops/observability/05-incident-response-runbooks-and-dr.md) · [한국어](cloud-devops/observability/05-incident-response-runbooks-and-dr.ko.md)
+  - [Enterprise monitoring adoption: commercial, open-source and hybrid](cloud-devops/observability/06-enterprise-adoption-commercial-and-hybrid.md) · [한국어](cloud-devops/observability/06-enterprise-adoption-commercial-and-hybrid.ko.md)
 
 ## Security
 

@@ -18,3 +18,11 @@ GitHub, Jenkins, Docker, Kubernetes 및 GitOps를 연결하는 기업형 기술 
 
 ## 적용 전 주의
 코드와 아키텍처는 참조 예제이며 실제 Jenkins/Kubernetes에서 실행 검증하지 않았다. 가상의 레지스트리, 앱, SHA, 다이제스트 등을 실제 승인된 값으로 교체해야 한다. 지원 버전과 네트워크·권한·정책은 환경별 검증이 필요하다. 기존 문서의 [Git 브랜치](../../tutorials/git-branch-workflow.md), [운영 로그](../../troubleshooting/devops-log-commands.ko.md), [NVIDIA GPU/Kubernetes](../../ai-engineering/nvidia/03-gpu-infrastructure-and-kubernetes.ko.md)를 함께 참고한다.
+
+## 환경별 설치 및 운영 실습
+
+- [환경별 Docker 설치·Desktop 메뉴·명령어](11-docker-installation-and-cli.ko.md)
+- [Jenkins·GitHub 환경별 설치·메뉴·명령어](12-jenkins-github-installation-and-console.ko.md)
+- [Kubernetes·Helm·Argo CD 설치·메뉴·명령어](13-kubernetes-helm-argocd-install-and-cli.ko.md)
+
+[모니터링·관제·AIOps 핸드북](../observability/README.ko.md)

@@ -83,6 +83,17 @@
   - [DevOps 플랫폼 미사용 기업의 단계별 도입과 ROI](cloud-devops/ci-cd/08-enterprise-devops-adoption-and-roi.ko.md) · [English](cloud-devops/ci-cd/08-enterprise-devops-adoption-and-roi.md)
   - [기업용 커스텀 DevOps 플랫폼 설계 및 개발](cloud-devops/ci-cd/09-custom-internal-developer-platform.ko.md) · [English](cloud-devops/ci-cd/09-custom-internal-developer-platform.md)
   - [DevSecOps·폐쇄망·운영 관리](cloud-devops/ci-cd/10-devsecops-airgap-and-operations.ko.md) · [English](cloud-devops/ci-cd/10-devsecops-airgap-and-operations.md)
+  - [환경별 Docker 설치·Desktop 메뉴·명령어](cloud-devops/ci-cd/11-docker-installation-and-cli.ko.md) · [English](cloud-devops/ci-cd/11-docker-installation-and-cli.md)
+  - [Jenkins·GitHub 환경별 설치·메뉴·명령어](cloud-devops/ci-cd/12-jenkins-github-installation-and-console.ko.md) · [English](cloud-devops/ci-cd/12-jenkins-github-installation-and-console.md)
+  - [Kubernetes·Helm·Argo CD 설치·메뉴·명령어](cloud-devops/ci-cd/13-kubernetes-helm-argocd-install-and-cli.ko.md) · [English](cloud-devops/ci-cd/13-kubernetes-helm-argocd-install-and-cli.md)
+- **기업 모니터링·관제·AIOps**
+  - [기업 모니터링·관제·AIOps 핸드북](cloud-devops/observability/README.ko.md) · [English](cloud-devops/observability/README.md)
+  - [대기업 모니터링 역사·통합관제·솔루션 종류](cloud-devops/observability/01-enterprise-monitoring-history-and-landscape.ko.md) · [English](cloud-devops/observability/01-enterprise-monitoring-history-and-landscape.md)
+  - [Prometheus·Grafana·Alertmanager 설치·메뉴·명령어](cloud-devops/observability/02-prometheus-grafana-alertmanager.ko.md) · [English](cloud-devops/observability/02-prometheus-grafana-alertmanager.md)
+  - [중앙 로그·OpenTelemetry·APM 설치 및 활용](cloud-devops/observability/03-logging-tracing-and-apm.ko.md) · [English](cloud-devops/observability/03-logging-tracing-and-apm.md)
+  - [AI 관제·AIOps 아키텍처·자동 장애 대응](cloud-devops/observability/04-aiops-architecture-and-governed-automation.ko.md) · [English](cloud-devops/observability/04-aiops-architecture-and-governed-automation.md)
+  - [장애 대응 프로세스·명령어·복구 및 DR](cloud-devops/observability/05-incident-response-runbooks-and-dr.ko.md) · [English](cloud-devops/observability/05-incident-response-runbooks-and-dr.md)
+  - [기업별 관제 구축·상용 솔루션·하이브리드 도입](cloud-devops/observability/06-enterprise-adoption-commercial-and-hybrid.ko.md) · [English](cloud-devops/observability/06-enterprise-adoption-commercial-and-hybrid.md)
 
 ## 보안
 
