@@ -1,3 +1,5 @@
+> **Enterprise handbook learning paths:** [Domain introductions](learning-paths/README.md) · [Runnable labs](hands-on-labs/README.md) · [Vector DB products and queries](ai-engineering/vector-databases/02-vector-db-practical.md)
+
 # Engineering Knowledge
 
 ## New here? Start with the complete engineering lifecycle
