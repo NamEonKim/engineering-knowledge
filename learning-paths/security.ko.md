@@ -1,0 +1,21 @@
+# 보안: 학습 및 실무 진입점
+
+[English](security.md) · [전체 경로](README.ko.md)
+
+## Intro / 선수 지식
+네트워크·신원·위협 모델링. [기초](../foundations/README.ko.md), [시스템 연결 구조](../start-here/01-system-lifecycle.ko.md)에서 시작한다.
+
+## 시스템과 연결
+신원과 정책은 edge·앱·데이터·빌드·운영 계층 전체에 적용된다.
+
+## 단계별 목표
+- Foundation: 도구 준비 및 읽기 전용 확인, 기본 개념 설명.
+- Professional: 대상 기술로 작은 기능을 만들고 빌드/테스트/실행 증거 확보. 아래 문서에서 설치/구조를 찾는다.
+- Senior: 서버에서 객체/테넌트 인가, 토큰 대상/만료 검증, 비밀 회전, 도구 실행 제한, 감사/사고 대응 검증.
+- Staff/Principal: 대안·장애 범위·비용·팀 소유권을 ADR로 비교하고 복구 및 호환성 시험 결과를 남긴다.
+- Enterprise Architect: 업무 KPI/SLO·보안 승인·전환 전략·담당자와 투자 효과를 연결한다.
+
+## 전체 기존 문서 (기준 커밋)
+- [AI 보안 실무 가이드](../security/ai-security-guide.ko.md)
+
+다음: [테스트](../testing/README.ko.md), [실습](../hands-on-labs/README.ko.md), [표준 템플릿](../templates/README.ko.md).
