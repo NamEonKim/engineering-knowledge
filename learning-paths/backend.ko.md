@@ -1,0 +1,25 @@
+# 백엔드: 학습 및 실무 진입점
+
+[English](backend.md) · [전체 경로](README.ko.md)
+
+## Intro / 선수 지식
+HTTP·SQL·OS 프로세스·언어 도구체인. [기초](../foundations/README.ko.md), [시스템 연결 구조](../start-here/01-system-lifecycle.ko.md)에서 시작한다.
+
+## 시스템과 연결
+API → 도메인 → 거래 → 이벤트 → 관측; 업무·팀·런타임에 맞춰 Java/Go/Python을 선택한다.
+
+## 단계별 목표
+- Foundation: 도구 준비 및 읽기 전용 확인, 기본 개념 설명.
+- Professional: 대상 기술로 작은 기능을 만들고 빌드/테스트/실행 증거 확보. 아래 문서에서 설치/구조를 찾는다.
+- Senior: JVM GC/p99, Go goroutine/heap profile, Python 이벤트 루프 지연을 측정하고 풀과 동시성 멱등성을 검증한다.
+- Staff/Principal: 대안·장애 범위·비용·팀 소유권을 ADR로 비교하고 복구 및 호환성 시험 결과를 남긴다.
+- Enterprise Architect: 업무 KPI/SLO·보안 승인·전환 전략·담당자와 투자 효과를 연결한다.
+
+## 전체 기존 문서 (기준 커밋)
+- [Go 백엔드 시니어 엔지니어 면접 가이드](../backend/go/senior-backend-interview-guide.ko.md)
+- [Java 백엔드 시니어 엔지니어 면접 가이드](../backend/java/senior-backend-interview-guide.ko.md)
+- [Spring Boot 실무 가이드](../backend/java/spring-boot/README.ko.md)
+- [Spring Boot 프로젝트 구조·설정·운영](../backend/java/spring-boot/spring-boot-practical-guide.ko.md)
+- [백엔드 및 AI 엔지니어링을 위한 Python 실무 가이드](../backend/python/python-practical-guide.ko.md)
+
+다음: [테스트](../testing/README.ko.md), [실습](../hands-on-labs/README.ko.md), [표준 템플릿](../templates/README.ko.md).
