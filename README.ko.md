@@ -1,5 +1,12 @@
 # 엔지니어링 지식
 
+## 처음 오셨나요? — 전체 시스템부터 시작하세요
+
+> **권장 첫 경로:** [처음부터 시작하는 엔터프라이즈 엔지니어링](start-here/README.ko.md) → [시스템 전체 연결 구조](start-here/01-system-lifecycle.ko.md) → [첫 서비스 실습](start-here/02-first-service-lab.ko.md) → [아키텍처 리뷰](start-here/03-architecture-review.ko.md) → [CI/CD 실전 구축](cloud-devops/ci-cd/11-zero-to-production.ko.md) → [운영·관측·AI 관제](operations/README.ko.md) → [장애 대응](operations/02-incident-response.ko.md).
+>
+> 이 저장소는 문서 저장소이며 완성된 실행용 애플리케이션이 아닙니다. 실습 코드의 실행 여부, 요구 버전, 보안 정책은 환경별로 검증해야 합니다.
+
+
 소프트웨어를 개발하고, 배포하고, 운영하기 위한 실무 지식 저장소입니다. 대부분의 가이드는 한국어와 영어로 제공되며 편한 언어판을 선택할 수 있습니다.
 
 ## 백엔드
