@@ -34,7 +34,6 @@ A practical knowledge base for building, shipping, and operating software. Most 
 - **AI adoption and LLMs**
   - [AI Solution Adoption and LLM Engineering Guide](ai-engineering/llm/ai-solution-adoption-and-llm-engineering-guide.md) · [한국어](ai-engineering/llm/ai-solution-adoption-and-llm-engineering-guide.ko.md)
 - **Agent orchestration**
-  - [Cleaning with Dee AI Adoption Guide](ai-engineering/agent-orchestration/cleaning-with-dee-ai-adoption-guide.md) · [한국어](ai-engineering/agent-orchestration/cleaning-with-dee-ai-adoption-guide.ko.md)
   - [Multi-Agent Development Guide](ai-engineering/agent-orchestration/multi-agent-development-guide.md) · [한국어](ai-engineering/agent-orchestration/multi-agent-development-guide.ko.md)
 - **MCP**
   - [Unity Gateway, Codex, and GitHub MCP Setup](ai-engineering/mcp/unity-gateway-codex-github-mcp-setup.md) · [한국어](ai-engineering/mcp/unity-gateway-codex-github-mcp-setup.ko.md)
