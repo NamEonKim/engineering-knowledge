@@ -19,3 +19,7 @@ Identity and policy span edge, app, data, build and operations.
 - [Practical AI Security Guide](../security/ai-security-guide.md)
 
 Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templates](../templates/README.md).
+
+## Additional advanced guide
+
+- [Identity and authorization](../security/02-identity-and-trust.md)
