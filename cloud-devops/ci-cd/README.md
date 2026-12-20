@@ -1,5 +1,10 @@
 # Enterprise DevOps and CI/CD handbook
 
+## New to the complete delivery system?
+
+Read [GitHub → CI → Registry → Kubernetes/GitOps: Zero to Production](11-zero-to-production.md) for prerequisites, trust boundaries, diagnostic commands, deployment and rollback. Also follow [Start Here](../../start-here/README.md) and [Operations](../../operations/README.md).
+
+
 [한국어](README.ko.md)
 
 A practical guide for connecting GitHub, Jenkins, Docker, Kubernetes and GitOps, including greenfield adoption and internal platform development.

@@ -1,5 +1,10 @@
 # 기업 DevOps 및 CI/CD 기술 핸드북
 
+## 처음부터 실제 배포 흐름 이해하기
+
+**먼저 읽기:** [GitHub → CI → Registry → Kubernetes/GitOps 전체 경로](11-zero-to-production.ko.md). 이 문서는 각 개별 기술을 처음 만나는 사람을 위해 개념·권한 경계·사전 준비·명령어·기대 결과·오류 진단·롤백의 순서로 연결합니다. [전체 엔지니어링 입문](../../start-here/README.ko.md), [운영·관제 가이드](../../operations/README.ko.md)도 참고하십시오.
+
+
 [English](README.md)
 
 GitHub, Jenkins, Docker, Kubernetes 및 GitOps를 연결하는 기업형 기술 문서. 기존 도구가 없는 조직과 사내 플랫폼을 구축하려는 조직을 대상으로 한다.
