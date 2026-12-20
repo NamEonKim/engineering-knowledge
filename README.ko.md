@@ -34,7 +34,6 @@
 - **AI 도입 및 LLM**
   - [AI 솔루션 도입 및 LLM 엔지니어링 가이드](ai-engineering/llm/ai-solution-adoption-and-llm-engineering-guide.ko.md) · [English](ai-engineering/llm/ai-solution-adoption-and-llm-engineering-guide.md)
 - **에이전트 오케스트레이션**
-  - [Dee AI 도입 가이드로 업무 정리하기](ai-engineering/agent-orchestration/cleaning-with-dee-ai-adoption-guide.ko.md) · [English](ai-engineering/agent-orchestration/cleaning-with-dee-ai-adoption-guide.md)
   - [멀티 에이전트 개발 가이드](ai-engineering/agent-orchestration/multi-agent-development-guide.ko.md) · [English](ai-engineering/agent-orchestration/multi-agent-development-guide.md)
 - **MCP**
   - [Unity Gateway, Codex, GitHub MCP 설정](ai-engineering/mcp/unity-gateway-codex-github-mcp-setup.ko.md) · [English](ai-engineering/mcp/unity-gateway-codex-github-mcp-setup.md)
