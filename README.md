@@ -1,80 +1,89 @@
 # Engineering Knowledge
 
-A practical knowledge base for building, shipping, and operating software. Browse by engineering discipline, or use the paired English and Korean editions where available.
+A practical knowledge base for building, shipping, and operating software. Most guides are available in English and Korean; choose the edition that works best for you.
 
-## Repository tree
+## Backend
 
-- `engineering-knowledge/`
-  - `programming/`
-    - `go/`
-      - [senior-backend-interview-guide.md](programming/go/senior-backend-interview-guide.md)
-    - `java/`
-      - [senior-backend-interview-guide.md](programming/java/senior-backend-interview-guide.md)
-  - `frontend/`
-    - `angular/`
-      - [senior-frontend-interview-guide.md](frontend/angular/senior-frontend-interview-guide.md)
-    - `flutter/`
-      - [senior-app-engineer-interview-guide.md](frontend/flutter/senior-app-engineer-interview-guide.md)
-    - `react/`
-      - [senior-frontend-interview-guide.md](frontend/react/senior-frontend-interview-guide.md)
-    - `vue/`
-      - [senior-frontend-interview-guide.md](frontend/vue/senior-frontend-interview-guide.md)
-  - `cloud-devops/`
-    - `cloud-platforms/`
-      - [cloud-concepts-comparison-guide.md](cloud-devops/cloud-platforms/cloud-concepts-comparison-guide.md) · [한국어](cloud-devops/cloud-platforms/cloud-concepts-comparison-guide.ko.md)
-    - `networking/`
-      - [enterprise-network-operations.md](cloud-devops/networking/enterprise-network-operations.md) · [한국어](cloud-devops/networking/enterprise-network-operations.ko.md)
-  - `ai-engineering/`
-    - `agent-orchestration/`
-      - [cleaning-with-dee-ai-adoption-guide.md](ai-engineering/agent-orchestration/cleaning-with-dee-ai-adoption-guide.md) · [한국어](ai-engineering/agent-orchestration/cleaning-with-dee-ai-adoption-guide.ko.md)
-      - [multi-agent-development-guide.md](ai-engineering/agent-orchestration/multi-agent-development-guide.md) · [한국어](ai-engineering/agent-orchestration/multi-agent-development-guide.ko.md)
-    - `llm/`
-      - [ai-solution-adoption-and-llm-engineering-guide.md](ai-engineering/llm/ai-solution-adoption-and-llm-engineering-guide.md) · [한국어](ai-engineering/llm/ai-solution-adoption-and-llm-engineering-guide.ko.md)
-    - `mcp/`
-      - [unity-gateway-codex-github-mcp-setup.md](ai-engineering/mcp/unity-gateway-codex-github-mcp-setup.md) · [한국어](ai-engineering/mcp/unity-gateway-codex-github-mcp-setup.ko.md)
-    - `nvidia/`
-      - [01-nvidia-ecosystem-overview.md](ai-engineering/nvidia/01-nvidia-ecosystem-overview.md) · [한국어](ai-engineering/nvidia/01-nvidia-ecosystem-overview.ko.md)
-      - [02-cuda-and-gpu-programming.md](ai-engineering/nvidia/02-cuda-and-gpu-programming.md) · [한국어](ai-engineering/nvidia/02-cuda-and-gpu-programming.ko.md)
-      - [03-gpu-infrastructure-and-kubernetes.md](ai-engineering/nvidia/03-gpu-infrastructure-and-kubernetes.md) · [한국어](ai-engineering/nvidia/03-gpu-infrastructure-and-kubernetes.ko.md)
-      - [04-ai-model-training-and-nemo.md](ai-engineering/nvidia/04-ai-model-training-and-nemo.md) · [한국어](ai-engineering/nvidia/04-ai-model-training-and-nemo.ko.md)
-      - [05-nim-and-llm-deployment.md](ai-engineering/nvidia/05-nim-and-llm-deployment.md) · [한국어](ai-engineering/nvidia/05-nim-and-llm-deployment.ko.md)
-      - [06-tensorrt-and-triton.md](ai-engineering/nvidia/06-tensorrt-and-triton.md) · [한국어](ai-engineering/nvidia/06-tensorrt-and-triton.ko.md)
-      - [07-rapids-data-engineering.md](ai-engineering/nvidia/07-rapids-data-engineering.md) · [한국어](ai-engineering/nvidia/07-rapids-data-engineering.ko.md)
-      - [08-agentic-ai-and-rag.md](ai-engineering/nvidia/08-agentic-ai-and-rag.md) · [한국어](ai-engineering/nvidia/08-agentic-ai-and-rag.ko.md)
-      - [09-omniverse-and-digital-twin.md](ai-engineering/nvidia/09-omniverse-and-digital-twin.md) · [한국어](ai-engineering/nvidia/09-omniverse-and-digital-twin.ko.md)
-      - [10-isaac-robotics-and-physical-ai.md](ai-engineering/nvidia/10-isaac-robotics-and-physical-ai.md) · [한국어](ai-engineering/nvidia/10-isaac-robotics-and-physical-ai.ko.md)
-      - [11-industry-use-cases.md](ai-engineering/nvidia/11-industry-use-cases.md) · [한국어](ai-engineering/nvidia/11-industry-use-cases.ko.md)
-      - [12-enterprise-adoption-strategy.md](ai-engineering/nvidia/12-enterprise-adoption-strategy.md) · [한국어](ai-engineering/nvidia/12-enterprise-adoption-strategy.ko.md)
-      - [13-erp-and-enterprise-integration.md](ai-engineering/nvidia/13-erp-and-enterprise-integration.md) · [한국어](ai-engineering/nvidia/13-erp-and-enterprise-integration.ko.md)
-      - [14-tco-roi-security-and-governance.md](ai-engineering/nvidia/14-tco-roi-security-and-governance.md) · [한국어](ai-engineering/nvidia/14-tco-roi-security-and-governance.ko.md)
-      - [README.md](ai-engineering/nvidia/README.md) · [한국어](ai-engineering/nvidia/README.ko.md)
-  - `database/`
-    - `snowflake/`
-      - [github-actions-integration-guide.md](database/snowflake/github-actions-integration-guide.md) · [한국어](database/snowflake/github-actions-integration-guide.ko.md)
-  - `enterprise-systems/`
-    - `erp/`
-      - [01-erp-fundamentals.md](enterprise-systems/erp/01-erp-fundamentals.md) · [한국어](enterprise-systems/erp/01-erp-fundamentals.ko.md)
-      - [02-odoo-vs-sap.md](enterprise-systems/erp/02-odoo-vs-sap.md) · [한국어](enterprise-systems/erp/02-odoo-vs-sap.ko.md)
-      - [03-business-process-management.md](enterprise-systems/erp/03-business-process-management.md) · [한국어](enterprise-systems/erp/03-business-process-management.ko.md)
-      - [04-erp-dashboard-and-analytics.md](enterprise-systems/erp/04-erp-dashboard-and-analytics.md) · [한국어](enterprise-systems/erp/04-erp-dashboard-and-analytics.ko.md)
-      - [05-odoo-development.md](enterprise-systems/erp/05-odoo-development.md) · [한국어](enterprise-systems/erp/05-odoo-development.ko.md)
-      - [06-sap-abap-development.md](enterprise-systems/erp/06-sap-abap-development.md) · [한국어](enterprise-systems/erp/06-sap-abap-development.ko.md)
-      - [07-erp-system-architecture.md](enterprise-systems/erp/07-erp-system-architecture.md) · [한국어](enterprise-systems/erp/07-erp-system-architecture.ko.md)
-      - [08-erp-implementation-strategy.md](enterprise-systems/erp/08-erp-implementation-strategy.md) · [한국어](enterprise-systems/erp/08-erp-implementation-strategy.ko.md)
-      - [09-erp-cost-optimization-and-roi.md](enterprise-systems/erp/09-erp-cost-optimization-and-roi.md) · [한국어](enterprise-systems/erp/09-erp-cost-optimization-and-roi.ko.md)
-      - [10-erp-security-and-governance.md](enterprise-systems/erp/10-erp-security-and-governance.md) · [한국어](enterprise-systems/erp/10-erp-security-and-governance.ko.md)
-      - [11-erp-integration-and-automation.md](enterprise-systems/erp/11-erp-integration-and-automation.md) · [한국어](enterprise-systems/erp/11-erp-integration-and-automation.ko.md)
-      - [12-enterprise-case-studies.md](enterprise-systems/erp/12-enterprise-case-studies.md) · [한국어](enterprise-systems/erp/12-enterprise-case-studies.ko.md)
-      - [README.md](enterprise-systems/erp/README.md) · [한국어](enterprise-systems/erp/README.ko.md)
-  - `tutorials/`
-    - [git-branch-workflow.md](tutorials/git-branch-workflow.md)
-    - `api-testing/`
-      - [postman-api-testing-oauth-token-guide.md](tutorials/api-testing/postman-api-testing-oauth-token-guide.md) · [한국어](tutorials/api-testing/postman-api-testing-oauth-token-guide.ko.md)
-  - `troubleshooting/`
-    - [devops-log-commands.md](troubleshooting/devops-log-commands.md) · [한국어](troubleshooting/devops-log-commands.ko.md)
+- **Go**
+  - [Senior Backend Interview Guide](backend/go/senior-backend-interview-guide.md) · [한국어](backend/go/senior-backend-interview-guide.ko.md)
+- **Java**
+  - [Senior Backend Interview Guide](backend/java/senior-backend-interview-guide.md) · [한국어](backend/java/senior-backend-interview-guide.ko.md)
+- **Python**
+  - [Practical Python Guide for Backend and AI Engineering](backend/python/python-practical-guide.md) · [한국어](backend/python/python-practical-guide.ko.md)
+
+## Frontend
+
+- [Angular Senior Frontend Interview Guide](frontend/angular/senior-frontend-interview-guide.md) · [한국어](frontend/angular/senior-frontend-interview-guide.ko.md)
+- [Flutter Senior App Engineer Interview Guide](frontend/flutter/senior-app-engineer-interview-guide.md) · [한국어](frontend/flutter/senior-app-engineer-interview-guide.ko.md)
+- [React Senior Frontend Interview Guide](frontend/react/senior-frontend-interview-guide.md) · [한국어](frontend/react/senior-frontend-interview-guide.ko.md)
+- [Vue Senior Frontend Interview Guide](frontend/vue/senior-frontend-interview-guide.md) · [한국어](frontend/vue/senior-frontend-interview-guide.ko.md)
+
+## AI Engineering
+
+- **AI adoption and LLMs**
+  - [AI Solution Adoption and LLM Engineering Guide](ai-engineering/llm/ai-solution-adoption-and-llm-engineering-guide.md) · [한국어](ai-engineering/llm/ai-solution-adoption-and-llm-engineering-guide.ko.md)
+- **Agent orchestration**
+  - [Cleaning with Dee AI Adoption Guide](ai-engineering/agent-orchestration/cleaning-with-dee-ai-adoption-guide.md) · [한국어](ai-engineering/agent-orchestration/cleaning-with-dee-ai-adoption-guide.ko.md)
+  - [Multi-Agent Development Guide](ai-engineering/agent-orchestration/multi-agent-development-guide.md) · [한국어](ai-engineering/agent-orchestration/multi-agent-development-guide.ko.md)
+- **MCP**
+  - [Unity Gateway, Codex, and GitHub MCP Setup](ai-engineering/mcp/unity-gateway-codex-github-mcp-setup.md) · [한국어](ai-engineering/mcp/unity-gateway-codex-github-mcp-setup.ko.md)
+- **NVIDIA**
+  - [NVIDIA handbook index](ai-engineering/nvidia/README.md) · [한국어](ai-engineering/nvidia/README.ko.md)
+  - [NVIDIA Ecosystem Overview](ai-engineering/nvidia/01-nvidia-ecosystem-overview.md) · [한국어](ai-engineering/nvidia/01-nvidia-ecosystem-overview.ko.md)
+  - [CUDA and GPU Programming](ai-engineering/nvidia/02-cuda-and-gpu-programming.md) · [한국어](ai-engineering/nvidia/02-cuda-and-gpu-programming.ko.md)
+  - [GPU Infrastructure, Kubernetes, and CI/CD](ai-engineering/nvidia/03-gpu-infrastructure-and-kubernetes.md) · [한국어](ai-engineering/nvidia/03-gpu-infrastructure-and-kubernetes.ko.md)
+  - [AI Model Training and NeMo](ai-engineering/nvidia/04-ai-model-training-and-nemo.md) · [한국어](ai-engineering/nvidia/04-ai-model-training-and-nemo.ko.md)
+  - [NIM and LLM Deployment](ai-engineering/nvidia/05-nim-and-llm-deployment.md) · [한국어](ai-engineering/nvidia/05-nim-and-llm-deployment.ko.md)
+  - [TensorRT and Triton](ai-engineering/nvidia/06-tensorrt-and-triton.md) · [한국어](ai-engineering/nvidia/06-tensorrt-and-triton.ko.md)
+  - [RAPIDS Data Engineering](ai-engineering/nvidia/07-rapids-data-engineering.md) · [한국어](ai-engineering/nvidia/07-rapids-data-engineering.ko.md)
+  - [Agentic AI and RAG](ai-engineering/nvidia/08-agentic-ai-and-rag.md) · [한국어](ai-engineering/nvidia/08-agentic-ai-and-rag.ko.md)
+  - [Omniverse and Digital Twins](ai-engineering/nvidia/09-omniverse-and-digital-twin.md) · [한국어](ai-engineering/nvidia/09-omniverse-and-digital-twin.ko.md)
+  - [Isaac Robotics and Physical AI](ai-engineering/nvidia/10-isaac-robotics-and-physical-ai.md) · [한국어](ai-engineering/nvidia/10-isaac-robotics-and-physical-ai.ko.md)
+  - [NVIDIA Industry Use Cases](ai-engineering/nvidia/11-industry-use-cases.md) · [한국어](ai-engineering/nvidia/11-industry-use-cases.ko.md)
+  - [Enterprise Adoption Strategy](ai-engineering/nvidia/12-enterprise-adoption-strategy.md) · [한국어](ai-engineering/nvidia/12-enterprise-adoption-strategy.ko.md)
+  - [ERP and Enterprise Integration](ai-engineering/nvidia/13-erp-and-enterprise-integration.md) · [한국어](ai-engineering/nvidia/13-erp-and-enterprise-integration.ko.md)
+  - [TCO, ROI, Security, and Governance](ai-engineering/nvidia/14-tco-roi-security-and-governance.md) · [한국어](ai-engineering/nvidia/14-tco-roi-security-and-governance.ko.md)
+- **RAG and vector databases**
+  - [RAG Architecture and Evaluation](ai-engineering/rag/rag-architecture-and-evaluation.md) · [한국어](ai-engineering/rag/rag-architecture-and-evaluation.ko.md)
+  - [Vector Database Guide](ai-engineering/vector-databases/vector-database-guide.md) · [한국어](ai-engineering/vector-databases/vector-database-guide.ko.md)
+
+## Databases and Enterprise Systems
+
+- [Practical Database Guide](database/database-practical-guide.md) · [한국어](database/database-practical-guide.ko.md)
+- [Snowflake GitHub Actions Integration Guide](database/snowflake/github-actions-integration-guide.md) · [한국어](database/snowflake/github-actions-integration-guide.ko.md)
+- **ERP**
+  - [ERP guide index](enterprise-systems/erp/README.md) · [한국어](enterprise-systems/erp/README.ko.md)
+  - [ERP Fundamentals](enterprise-systems/erp/01-erp-fundamentals.md) · [한국어](enterprise-systems/erp/01-erp-fundamentals.ko.md)
+  - [Odoo vs SAP](enterprise-systems/erp/02-odoo-vs-sap.md) · [한국어](enterprise-systems/erp/02-odoo-vs-sap.ko.md)
+  - [Business Process Management](enterprise-systems/erp/03-business-process-management.md) · [한국어](enterprise-systems/erp/03-business-process-management.ko.md)
+  - [ERP Dashboard and Analytics](enterprise-systems/erp/04-erp-dashboard-and-analytics.md) · [한국어](enterprise-systems/erp/04-erp-dashboard-and-analytics.ko.md)
+  - [Odoo Development](enterprise-systems/erp/05-odoo-development.md) · [한국어](enterprise-systems/erp/05-odoo-development.ko.md)
+  - [SAP ABAP Development](enterprise-systems/erp/06-sap-abap-development.md) · [한국어](enterprise-systems/erp/06-sap-abap-development.ko.md)
+  - [ERP System Architecture](enterprise-systems/erp/07-erp-system-architecture.md) · [한국어](enterprise-systems/erp/07-erp-system-architecture.ko.md)
+  - [ERP Implementation Strategy](enterprise-systems/erp/08-erp-implementation-strategy.md) · [한국어](enterprise-systems/erp/08-erp-implementation-strategy.ko.md)
+  - [ERP Cost Optimization and ROI](enterprise-systems/erp/09-erp-cost-optimization-and-roi.md) · [한국어](enterprise-systems/erp/09-erp-cost-optimization-and-roi.ko.md)
+  - [ERP Security and Governance](enterprise-systems/erp/10-erp-security-and-governance.md) · [한국어](enterprise-systems/erp/10-erp-security-and-governance.ko.md)
+  - [ERP Integration and Automation](enterprise-systems/erp/11-erp-integration-and-automation.md) · [한국어](enterprise-systems/erp/11-erp-integration-and-automation.ko.md)
+  - [Enterprise Case Studies](enterprise-systems/erp/12-enterprise-case-studies.md) · [한국어](enterprise-systems/erp/12-enterprise-case-studies.ko.md)
+
+## Cloud and DevOps
+
+- [Cloud Concepts Comparison Guide](cloud-devops/cloud-platforms/cloud-concepts-comparison-guide.md) · [한국어](cloud-devops/cloud-platforms/cloud-concepts-comparison-guide.ko.md)
+- [Enterprise Network Operations](cloud-devops/networking/enterprise-network-operations.md) · [한국어](cloud-devops/networking/enterprise-network-operations.ko.md)
+- [DevOps Log Commands](troubleshooting/devops-log-commands.md) · [한국어](troubleshooting/devops-log-commands.ko.md)
+
+## Security
+
+- [Practical AI Security Guide](security/ai-security-guide.md) · [한국어](security/ai-security-guide.ko.md)
+
+## Tutorials
+
+- [Git Branch Workflow](tutorials/git-branch-workflow.md) · [한국어](tutorials/git-branch-workflow.ko.md)
+- [Postman API Testing and OAuth Token Guide](tutorials/api-testing/postman-api-testing-oauth-token-guide.md) · [한국어](tutorials/api-testing/postman-api-testing-oauth-token-guide.ko.md)
 
 ## Conventions
 
 - Topic folders group related material; filenames use lowercase kebab-case.
 - English documents use `.md`; Korean editions use `.ko.md`.
-- Keep this index in sync when adding, moving, or renaming guides.
+- Keep this index and the paired editions in sync when adding, moving, or renaming guides.
+- [한국어 README](README.ko.md)

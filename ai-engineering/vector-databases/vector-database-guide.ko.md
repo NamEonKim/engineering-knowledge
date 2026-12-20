@@ -1,0 +1,221 @@
+# Vector DB 선택·개발·연동 가이드
+
+이 가이드는 의미 검색과 AI 애플리케이션을 위해 Vector DB를 선택하고 연결·운영하는 방법을 설명합니다. Vector DB는 벡터와 관련 레코드를 저장하고 유사도 기준으로 후보를 검색합니다. 임베딩을 생성하거나 사실성을 보장하거나 인가를 대체하지는 않습니다.
+
+## 1. 검색 구성 요소 이해
+
+- **Embedding 모델:** 텍스트, 이미지 등 입력을 벡터로 변환합니다. DB는 벡터를 저장/검색하고 의미적 유사성은 모델이 결정합니다.
+- **Collection/인덱스:** 벡터 차원, metric, 인덱스, 스키마를 설정한 논리 그룹입니다.
+- **Point/document:** 안정된 ID, 선택적 payload/메타데이터, 원본, 텍스트가 붙은 벡터입니다.
+- **유사도 metric:** cosine 거리/유사도, dot product, Euclidean(L2) 거리가 일반적입니다. 임베딩 모델과 DB 동작에 metric과 벡터 정규화를 맞춥니다.
+- **ANN 인덱스:** HNSW, IVF 같은 근사 최근접 이웃 인덱스는 정확도, 메모리, 빌드 시간, 검색 지연을 절충합니다. 실제 데이터에서 recall과 지연을 측정합니다.
+- **필터/하이브리드 검색:** 메타데이터 필터로 검색 범위를 제한하고 dense 의미 검색과 sparse/키워드 검색을 결합할 수 있습니다.
+
+Vector DB는 검색 시스템이며 보통 원본 데이터의 파생 복사본으로 취급해야 합니다. 진실 공급원, 갱신, 삭제, 재구축 동작을 정의하세요.
+
+## 2. 제품 선택
+
+| 선택지 | 고려할 상황 | 검토할 절충점 |
+|---|---|---|
+| PostgreSQL + pgvector | 이미 PostgreSQL을 쓰며 관계형 데이터/SQL 트랜잭션과 벡터를 함께 다뤄야 함 | 확장/버전 지원, ANN 인덱스 동작, 필터/쿼리 계획, 공유 DB 워크로드 영향 |
+| Qdrant | payload 필터링과 직접 API가 있는 전용 Vector DB 서비스가 필요하며 자체 호스팅/관리형 선택이 필요함 | 운영, 영속성, 백업, 네트워크 보안, payload/인덱스 크기, 관리형 비용 |
+| Weaviate | 스키마 중심 collection과 통합 hybrid/RAG 기능이 필요함 | 배포 방식, module/provider 설정, 필터 의미, 자원 사용, 버전별 API |
+| Milvus | 대규모 벡터 워크로드에 분산 아키텍처와 배포 선택지가 필요함 | 구성요소와 운영 복잡성 증가. 용량, 일관성, 백업, 업그레이드 절차 검증 |
+| Pinecone | DB를 직접 운영하기보다 관리형 벡터 서비스를 선호함 | 공급자/데이터 레지던시 정책, 가격, 할당량, 리전, API 한도, 데이터 반출/이탈 전략 |
+| Chroma | 로컬 개발, 실험, 소규모 검색 프로젝트에 간단한 개발 워크플로가 필요함 | 프로덕션 규모, 다중 사용자 격리, 영속성, 가용성, 운영에 다른 배포가 필요할 수 있음 |
+| OpenSearch / Elasticsearch | 키워드 검색, 필터, 벡터/하이브리드 검색을 기존 검색 플랫폼과 공유해야 함 | 벡터 기능/버전 지원, 인덱스 설계, 쿼리 비용, 기존 검색 워크로드 운영 영향 |
+
+제품은 서로 대체 가능하지 않습니다. 마케팅 분류가 아니라 대표 데이터와 애플리케이션 흐름으로 비교하세요.
+
+### 선택 체크리스트
+
+1. **데이터/워크로드:** 벡터 수와 차원, 메타데이터 크기, 갱신/삭제율, 조회율, 배치 수집, 예상 성장
+2. **검색 품질:** 지원 metric, exact/ANN 선택, hybrid 검색, 메타데이터 필터, 재순위화 연동, 실측 recall
+3. **정확성:** 일관성, 쓰기 후 읽기, 중복 제거/upsert 의미, 삭제, 백업, 재구축
+4. **보안:** 인증, TLS, 암호화, 네트워크 경계, 테넌트 격리, 감사, 데이터 레지던시, 삭제 보장
+5. **운영:** 가용성, 확장, 백업/복구, 업그레이드, 모니터링, 한도, 온콜 책임
+6. **비용/이식성:** 컴퓨팅/저장/네트워크 총비용, 라이선스, 관리형 요금, 내보내기 형식, 마이그레이션 노력
+7. **연동:** 지원 SDK, 언어 클라이언트, 프레임워크 어댑터, 선택한 임베딩 모델과의 호환성
+
+프로덕션과 같은 chunking, 메타데이터 필터, 질문 분포, 워크로드로 프로토타입을 만듭니다. 검색 품질, p95/p99 지연, 쓰기 처리량, 인덱스 빌드 시간, 메모리, 비용을 측정합니다.
+
+## 3. 데이터 모델과 수집 파이프라인
+
+### 안정된 레코드 설계
+
+각 chunk에 다음 정보를 저장하거나 조회할 수 있게 합니다.
+
+- 안정된 point/chunk ID와 원본 문서 ID/버전
+- 텍스트 또는 원본 콘텐츠의 안전한 참조
+- 벡터와 임베딩 모델/버전/차원
+- 테넌트, 접근 제어 레이블, 콘텐츠 유형, 시각 및 필터 가능한 메타데이터
+- 멱등 갱신에 유용하면 수집 상태와 원본 체크섬
+
+벡터 유사도 점수를 인가 판단에 사용하지 않습니다. 애플리케이션/모델에 콘텐츠를 반환하기 전에 테넌트/접근 제어 필터를 적용합니다. 일부 코드 경로에서 필터가 빠지지 않는지 확인합니다.
+
+### 수집 단계
+
+1. 원본에 인증하고 접근 권한을 확인합니다.
+2. 지원 형식을 파싱하고 잘못되거나 신뢰할 수 없는 입력을 거부/격리하며 파일/크기 제한을 적용합니다.
+3. 유용한 구조와 출처 참조를 보존하면서 콘텐츠를 정규화합니다.
+4. 문서 구조와 예상 검색 단위에 맞게 분할합니다. 맥락을 없애는 임의 분할을 피합니다.
+5. 고정된 모델/버전으로 임베딩하고 정확한 차원/metric 계약을 저장합니다.
+6. 결정적인 ID와 메타데이터를 upsert하고 재시도는 멱등하게 만듭니다.
+7. 건수, 샘플 콘텐츠, 필터 동작, 검색 품질을 검증합니다.
+8. 원본 변경/삭제를 추적해 폐기/삭제가 모든 인덱스와 캐시에 전파되도록 합니다.
+
+임베딩 모델, 차원, chunking, 거리 metric을 바꿀 때는 버전을 가진 collection/인덱스를 사용하고 통제된 backfill/cutover를 수행합니다. DB 스키마와 검색 로직이 명시적으로 지원하지 않는 한 호환되지 않는 임베딩 공간을 하나의 인덱스에 섞지 않습니다.
+
+## 4. Python에서 연결
+
+### 연결 패턴
+
+- **로컬 개발:** loopback에만 바인딩된 로컬 서비스를 실행하고 민감하지 않은 샘플 데이터를 쓰며 테스트 데이터 영속성을 의도적으로 선택합니다. 로컬 개발 endpoint를 신뢰할 수 없는 네트워크에 노출하지 않습니다.
+- **관리형 서비스:** 승인된 시크릿 저장소에서 endpoint, 리전/프로젝트, API key 또는 workload identity를 받습니다. TLS와 최소 권한 자격 증명을 사용합니다.
+- **자체 호스팅:** 사설 네트워크에 배치하고 인증/TLS, 인그레스/이그레스 제한, 영속 저장소/백업을 설정하며 관리자 API를 공개 인터페이스에 열지 않습니다.
+- **PostgreSQL + pgvector:** 보호된 애플리케이션 연결 풀을 사용하고 확장/테이블/인덱스 마이그레이션을 적용하며 벡터/필터에 SQL 매개변수를 사용합니다.
+
+아래 Qdrant Python 예제는 collection 설정, upsert, query 흐름을 보여줍니다. 임베딩 벡터는 별도 임베딩 모델이 생성합니다. 배포하는 서버/클라이언트 버전의 API 호환성을 확인하세요.
+
+```python
+import os
+
+from qdrant_client import QdrantClient, models
+
+client = QdrantClient(
+    url=os.environ["VECTOR_DB_URL"],
+    api_key=os.environ.get("VECTOR_DB_API_KEY"),
+)
+
+collection = "knowledge-v1"
+client.create_collection(
+    collection_name=collection,
+    vectors_config=models.VectorParams(
+        size=1536,
+        distance=models.Distance.COSINE,
+    ),
+)
+
+client.upsert(
+    collection_name=collection,
+    points=[
+        models.PointStruct(
+            id="doc-42#chunk-0",
+            vector=embedding,  # 임베딩 모델이 반환한 list[float]
+            payload={
+                "tenant_id": "tenant-7",
+                "source_id": "doc-42",
+                "text": "Example chunk text",
+            },
+        )
+    ],
+)
+
+result = client.query_points(
+    collection_name=collection,
+    query=query_embedding,  # 동일 모델/버전 및 벡터 차원
+    limit=5,
+).points
+```
+
+프로덕션에서는 모든 검색 경로에 DB가 지원하는 테넌트/ACL 필터를 추가하고 collection 중복 생성 오류를 안전하게 처리하며 timeout/재시도를 의도적으로 설정하고 SDK 수명에 맞춰 클라이언트를 닫습니다. API key를 소스 코드에 두거나 `.env` 파일을 커밋하지 않습니다.
+
+### PostgreSQL과 pgvector
+
+pgvector는 PostgreSQL에 벡터를 저장하고 exact 및 approximate 최근접 이웃 검색을 제공합니다. 대상 서버에 확장을 설치/활성화하려면 권한 있는 관리자가 필요합니다.
+
+```sql
+CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE document_chunk (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    source_id TEXT NOT NULL,
+    content TEXT NOT NULL,
+    embedding VECTOR(3) NOT NULL
+);
+
+-- cosine distance 예시. 실제 모델 차원을 사용하고 값을 바인드합니다.
+SELECT id, source_id, content
+FROM document_chunk
+WHERE tenant_id = $1
+ORDER BY embedding <=> $2
+LIMIT 5;
+
+-- 근사 인덱스 예시. workload에 맞는 operator class/파라미터를 선택합니다.
+CREATE INDEX document_chunk_embedding_hnsw
+ON document_chunk USING hnsw (embedding vector_cosine_ops);
+```
+
+`VECTOR(3)`은 설명용으로 작은 차원일 뿐 프로덕션 권장값이 아닙니다. 임베딩 모델의 실제 차원을 사용하고 값을 매개변수화하며 실행 계획을 보고 recall/지연을 측정합니다. 확장 및 인덱스 옵션은 PostgreSQL/pgvector 버전과 관리형 서비스 정책에 따라 다릅니다.
+
+## 5. LangChain 연동
+
+LangChain은 오케스트레이션/통합 프레임워크입니다. 문서 로더, 임베딩 모델, vector store, retriever, chain/agent를 연결할 수 있지만 자체가 Vector DB나 임베딩 모델은 아닙니다. 공급자 어댑터는 별도 패키지로 배포되는 경우가 많고 API 이름은 릴리스에 따라 바뀔 수 있습니다.
+
+LangChain Python 패키지를 사용하는 Qdrant 연동 예시:
+
+```python
+import os
+
+from langchain_core.documents import Document
+from langchain_qdrant import QdrantVectorStore
+
+# 승인된 제공자의 Embeddings 구현을 설정합니다.
+vector_store = QdrantVectorStore.from_existing_collection(
+    embedding=embeddings,
+    collection_name="knowledge-v1",
+    url=os.environ["VECTOR_DB_URL"],
+    api_key=os.environ.get("VECTOR_DB_API_KEY"),
+)
+
+vector_store.add_documents(
+    [
+        Document(
+            page_content="Example source text",
+            metadata={"tenant_id": "tenant-7", "source_id": "doc-42"},
+        )
+    ],
+    ids=["doc-42#chunk-0"],
+)
+
+matches = vector_store.similarity_search("How does this work?", k=5)
+```
+
+이 예제는 공급자별 메타데이터 필터 문법을 생략합니다. 다중 테넌트 시스템은 모든 검색에 지원되는 접근 필터를 전달하고 권한 없는 레코드가 나오지 않는지 테스트해야 합니다. 호환 가능한 `langchain-*`, DB 클라이언트, 서버 버전을 고정합니다. 마이그레이션/테스트가 쉬우도록 가능한 한 핵심 수집/검색 계약을 프레임워크 객체에서 분리합니다.
+
+## 6. 검색 품질과 성능
+
+- exact 최근접 검색과 ANN을 비교해 recall 손실을 측정합니다.
+- 레이블이 있는 질문 세트와 관련도 판단을 사용하고 `k`, metric, 인덱스 파라미터, 필터, 재순위화를 함께 조정합니다.
+- 특히 식별자, 정확한 이름, 희귀 용어에서 dense 검색을 keyword/BM25와 하이브리드 검색에 비교합니다.
+- 필터/비필터 조회를 분리해 측정합니다. 메타데이터 필터가 인덱스 동작과 recall을 바꿀 수 있습니다.
+- 점수 의미를 확인합니다. 거리는 낮을수록 좋고 유사도는 높을수록 좋을 수 있습니다. 모델/metric이 다르면 raw 점수를 비교하지 않습니다.
+- 복잡한 인덱스 파라미터 추가 전에 chunking과 임베딩 모델을 조정합니다.
+- 공급자 한도에 맞춰 임베딩/upsert를 배치 처리하고 동시성을 제한하며 일시 오류를 안전하게 재시도합니다.
+- 검색 지연, recall proxy, 빈 결과율, 수집 지연, 벡터 수, 인덱스 크기, 자원, 오류, 비용을 모니터링합니다.
+- 중요 워크플로에서 인덱스에 의존하기 전에 재구축/cutover와 백업/복구 훈련을 합니다.
+
+## 7. 보안과 운영
+
+- 인덱싱되는 콘텐츠, 메타데이터, 질문, 벡터 payload를 민감할 수 있는 정보로 취급합니다.
+- 검색 시 테넌트/문서 ACL 필터를 강제하고 원문을 반환하기 전에 권한을 재검증합니다.
+- TLS, 인증, 범위가 좁거나 수명이 짧은 자격 증명, 비밀 교체, 사설 네트워크, 최소 권한을 사용합니다.
+- 인증/암호화가 없는 로컬 또는 자체 호스팅 벡터 서비스를 네트워크에 노출하지 않습니다. 일부 로컬 quickstart는 인증/암호화 없이 시작합니다.
+- 원본, 벡터 레코드, 스냅샷, 복제본, 캐시, 파생 export 전반에 삭제 전파를 정의합니다.
+- 정책이 허용하고 접근/보존이 통제되지 않는 한 원문 질문, 문서, 임베딩, API key를 로그에 남기지 않습니다.
+- 백업/export 파일을 보호하고 복구 테스트를 운영에 포함합니다.
+- 클라이언트/서버를 패치하고 확장/프레임워크 어댑터를 검토하며 버전을 고정합니다. 공급자 한도와 지원 종료 일정을 모니터링합니다.
+- RAG에서는 검색된 텍스트를 신뢰할 수 없는 입력으로 취급합니다. 벡터 검색이 프롬프트 인젝션을 무력화하거나 인가를 부여하지 않습니다.
+
+## 참고 자료
+
+- [pgvector](https://github.com/pgvector/pgvector)
+- [Qdrant 로컬 quickstart](https://qdrant.tech/documentation/quickstart/)
+- [Weaviate quickstart](https://docs.weaviate.io/weaviate/quickstart)
+- [Milvus quickstart](https://milvus.io/docs/quickstart.md)
+- [Pinecone 개요](https://docs.pinecone.io/guides/get-started/overview)
+- [Chroma 소개](https://docs.trychroma.com/docs/overview/introduction)
+- [LangChain Qdrant 연동](https://docs.langchain.com/oss/python/integrations/vectorstores/qdrant)
+
+제품 기능과 클라이언트 API는 계속 바뀝니다. 현재 공급자 문서로 배포 보안, 한도, 라이선스, 버전 호환성을 확인하세요.
