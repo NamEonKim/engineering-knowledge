@@ -39,3 +39,7 @@ Data ingestion → retrieval/training → model server → policy and feedback.
 - [Vector Database Selection, Development, and Integration](../ai-engineering/vector-databases/vector-database-guide.md)
 
 Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templates](../templates/README.md).
+
+## New vector database practice
+
+[RDBMS difference, product queries and verified exercise](../ai-engineering/vector-databases/02-vector-db-practical.md)
