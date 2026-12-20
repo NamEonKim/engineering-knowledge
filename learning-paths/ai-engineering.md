@@ -16,7 +16,6 @@ Data ingestion → retrieval/training → model server → policy and feedback.
 - Enterprise Architect: connect business KPI/SLO, security approvals, transition strategy, owners and investment outcomes.
 
 ## Complete existing documents (baseline commit)
-- [Cleaning with Dee: AI Adoption & CRM Architecture](../ai-engineering/agent-orchestration/cleaning-with-dee-ai-adoption-guide.md)
 - [Multi-Agent Software Development Guide](../ai-engineering/agent-orchestration/multi-agent-development-guide.md)
 - [AI Solution Adoption & LLM Engineering Guide](../ai-engineering/llm/ai-solution-adoption-and-llm-engineering-guide.md)
 - [Connect Codex to GitHub MCP Through Unity Gateway (Windows)](../ai-engineering/mcp/unity-gateway-codex-github-mcp-setup.md)
