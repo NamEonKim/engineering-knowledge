@@ -41,3 +41,9 @@ API → 도메인 → 거래 → 이벤트 → 관측; 업무·팀·런타임에
 | 종료 및 검수 | 재시도와 동시성 무결성 검증 |
 
 상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)
+
+
+## 추가 실무 심화 가이드
+
+- [MyBatis/JPA 복잡한 SQL 구현](../database/06-mybatis-jpa-complex-sql.ko.md)
+- [Node.js 백엔드 엔지니어링](../backend/nodejs/README.ko.md)

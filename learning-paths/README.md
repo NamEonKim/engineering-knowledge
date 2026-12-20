@@ -37,3 +37,11 @@ New engineering disciplines:
 | Exit and acceptance | explain lab, design decision and diagnosis |
 
 This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)
+
+
+## Additional practical deep dives
+
+- [Linux/Unix/PowerShell/CMD commands](../os-engineering/01-command-reference.md)
+- [Shell, PowerShell and CMD batch programs](../os-engineering/02-shell-batch.md)
+- [Vim editor and shortcuts](../os-engineering/03-vim.md)
+- [Node.js backend engineering](../backend/nodejs/README.md)

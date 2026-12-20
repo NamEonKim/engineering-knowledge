@@ -1,0 +1,19 @@
+-- Disposable shop dataset. Monetary values are integer cents.
+CREATE TABLE customer(id INTEGER PRIMARY KEY, name VARCHAR(40) NOT NULL, region VARCHAR(10));
+CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customer(id), ordered_at TIMESTAMP NOT NULL, status VARCHAR(12) NOT NULL);
+CREATE TABLE order_item(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id), sku VARCHAR(10) NOT NULL, qty INTEGER NOT NULL CHECK(qty>0), unit_cents INTEGER NOT NULL CHECK(unit_cents>=0));
+CREATE TABLE payment(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id), amount_cents INTEGER NOT NULL CHECK(amount_cents>=0), status VARCHAR(12) NOT NULL);
+CREATE TABLE inventory(sku VARCHAR(10) PRIMARY KEY, qty INTEGER NOT NULL CHECK(qty>=0), version INTEGER NOT NULL);
+CREATE TABLE inventory_stage(event_id INTEGER PRIMARY KEY, sku VARCHAR(10) NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), version INTEGER NOT NULL);
+CREATE TABLE employee(id INTEGER PRIMARY KEY, manager_id INTEGER REFERENCES employee(id), name VARCHAR(40) NOT NULL);
+CREATE TABLE daily_sales(day DATE PRIMARY KEY, cents BIGINT NOT NULL);
+INSERT INTO customer VALUES (1,'Ada','KR'),(2,'Ben','GB'),(3,'Chen','KR'),(4,'Dee',NULL);
+INSERT INTO orders VALUES (101,1,'2026-01-01 10:00:00','PAID'),(102,1,'2026-01-02 09:00:00','PAID'),(103,2,'2026-01-02 11:00:00','OPEN'),(104,2,'2026-02-01 09:00:00','PAID');
+INSERT INTO order_item VALUES (1,101,'A',2,100),(2,101,'B',1,300),(3,102,'A',1,100),(4,103,'B',1,300),(5,104,'A',3,100);
+INSERT INTO payment VALUES (1,101,200,'SETTLED'),(2,101,300,'SETTLED'),(3,102,100,'SETTLED'),(4,104,200,'SETTLED'),(5,104,100,'FAILED');
+INSERT INTO inventory VALUES ('A',10,1),('B',5,2);
+INSERT INTO inventory_stage VALUES (1,'A',12,2),(2,'A',14,3),(3,'B',99,1),(4,'C',7,1);
+INSERT INTO employee VALUES (1,NULL,'CEO');
+INSERT INTO employee VALUES (2,1,'Lead');
+INSERT INTO employee VALUES (3,2,'Dev');
+INSERT INTO employee VALUES (4,1,'Ops');

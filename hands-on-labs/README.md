@@ -37,3 +37,25 @@ Source files: `hands-on-labs/orders.py`, `hands-on-labs/test_orders.py`.
 | Exit and acceptance | run twice and verify deterministic results and cleanup |
 
 This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)
+
+
+## Additional practical deep dives
+
+- [Advanced business SQL and MERGE](../database/03-advanced-sql-business.md)
+- [JOIN types, execution plans and tuning](../database/04-join-and-query-performance.md)
+- [Dialect dates, weekdays, arithmetic and aggregates](../database/05-sql-dialect-functions.md)
+- [Complex SQL in MyBatis/JPA](../database/06-mybatis-jpa-complex-sql.md)
+- [Linux/Unix/PowerShell/CMD commands](../os-engineering/01-command-reference.md)
+- [Shell, PowerShell and CMD batch programs](../os-engineering/02-shell-batch.md)
+- [Vim editor and shortcuts](../os-engineering/03-vim.md)
+- [Node.js backend engineering](../backend/nodejs/README.md)
+
+## Runnable SQL, Bash and Node.js exercises
+
+```bash
+python -m pip install -r requirements-sql-lab.txt
+python -m unittest discover -s hands-on-labs -p 'test_*.py' -v
+python hands-on-labs/sql_merge_lab.py
+python hands-on-labs/sql_benchmark.py
+node --test hands-on-labs/node/server.test.mjs
+```

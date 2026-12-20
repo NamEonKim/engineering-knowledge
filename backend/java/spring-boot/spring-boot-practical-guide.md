@@ -302,3 +302,8 @@ Recheck the official support matrix and migration notes before selecting or upgr
 | Exit and acceptance | verify tests, readiness, pool recovery and business transactions |
 
 This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../../reference-architectures/02-enterprise-adoption-delivery.md)
+
+
+## Additional practical deep dives
+
+- [Complex SQL in MyBatis/JPA](../../../database/06-mybatis-jpa-complex-sql.md)

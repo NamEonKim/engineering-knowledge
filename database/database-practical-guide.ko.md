@@ -452,3 +452,11 @@ DBA(Database Administrator)는 단순히 SQL을 실행하는 역할이 아니라
 | 종료 및 검수 | 업무 대사·blocking session·p95·replica lag 검증 |
 
 상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)
+
+
+## 추가 실무 심화 가이드
+
+- [복잡한 업무 SQL 및 MERGE 실습](03-advanced-sql-business.ko.md)
+- [JOIN 종류·실행 계획·성능 최적화](04-join-and-query-performance.ko.md)
+- [DB별 날짜·요일·계산·집계 함수](05-sql-dialect-functions.ko.md)
+- [MyBatis/JPA 복잡한 SQL 구현](06-mybatis-jpa-complex-sql.ko.md)

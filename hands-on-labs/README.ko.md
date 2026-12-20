@@ -37,3 +37,25 @@ BEGIN IMMEDIATE가 SQLite writer를 직렬화한다. 조건부 UPDATE와 고유 
 | 종료 및 검수 | 두 번 실행해 동일 결과·자원 정리 확인 |
 
 상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)
+
+
+## 추가 실무 심화 가이드
+
+- [복잡한 업무 SQL 및 MERGE 실습](../database/03-advanced-sql-business.ko.md)
+- [JOIN 종류·실행 계획·성능 최적화](../database/04-join-and-query-performance.ko.md)
+- [DB별 날짜·요일·계산·집계 함수](../database/05-sql-dialect-functions.ko.md)
+- [MyBatis/JPA 복잡한 SQL 구현](../database/06-mybatis-jpa-complex-sql.ko.md)
+- [Linux·Unix·PowerShell·CMD 명령어](../os-engineering/01-command-reference.ko.md)
+- [Shell·PowerShell·CMD 배치 프로그램](../os-engineering/02-shell-batch.ko.md)
+- [Vim 편집기와 단축키](../os-engineering/03-vim.ko.md)
+- [Node.js 백엔드 엔지니어링](../backend/nodejs/README.ko.md)
+
+## 실행 가능한 SQL·Bash·Node.js 실습
+
+```bash
+python -m pip install -r requirements-sql-lab.txt
+python -m unittest discover -s hands-on-labs -p 'test_*.py' -v
+python hands-on-labs/sql_merge_lab.py
+python hands-on-labs/sql_benchmark.py
+node --test hands-on-labs/node/server.test.mjs
+```
