@@ -1,3 +1,5 @@
+> **엔터프라이즈 핸드북 학습 경로:** [분야별 Intro](learning-paths/README.ko.md) · [실행 실습](hands-on-labs/README.ko.md) · [Vector DB 제품·쿼리](ai-engineering/vector-databases/02-vector-db-practical.ko.md)
+
 # 엔지니어링 지식
 
 ## 처음 오셨나요? — 전체 시스템부터 시작하세요
