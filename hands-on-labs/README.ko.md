@@ -59,3 +59,11 @@ python hands-on-labs/sql_merge_lab.py
 python hands-on-labs/sql_benchmark.py
 node --test hands-on-labs/node/server.test.mjs
 ```
+
+
+## 기업 협업 및 문서 관리
+
+- [Jira, Confluence, Microsoft 365, ServiceNow, 문서 관리·도입](../enterprise-systems/collaboration/README.ko.md)
+
+
+실습: `python -m unittest discover -s hands-on-labs -p "test_itsm_workflow.py" -v` (저장소 루트; 합성 데이터, 실제 ServiceNow 아님).

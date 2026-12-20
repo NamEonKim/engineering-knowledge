@@ -59,3 +59,11 @@ python hands-on-labs/sql_merge_lab.py
 python hands-on-labs/sql_benchmark.py
 node --test hands-on-labs/node/server.test.mjs
 ```
+
+
+## Enterprise collaboration and document management
+
+- [Jira, Confluence, Microsoft 365, ServiceNow, governance and adoption](../enterprise-systems/collaboration/README.md)
+
+
+Lab: `python -m unittest discover -s hands-on-labs -p "test_itsm_workflow.py" -v` from root (synthetic data; not live ServiceNow).
