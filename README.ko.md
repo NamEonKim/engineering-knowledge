@@ -8,6 +8,8 @@
   - [시니어 백엔드 면접 가이드](backend/go/senior-backend-interview-guide.ko.md) · [English](backend/go/senior-backend-interview-guide.md)
 - **Java**
   - [시니어 백엔드 면접 가이드](backend/java/senior-backend-interview-guide.ko.md) · [English](backend/java/senior-backend-interview-guide.md)
+  - [Spring Boot 실무 가이드 색인](backend/java/spring-boot/README.ko.md) · [English](backend/java/spring-boot/README.md)
+    - [프로젝트 구조·설정·운영](backend/java/spring-boot/spring-boot-practical-guide.ko.md) · [English](backend/java/spring-boot/spring-boot-practical-guide.md)
 - **Python**
   - [백엔드 및 AI 엔지니어링을 위한 Python 실무 가이드](backend/python/python-practical-guide.ko.md) · [English](backend/python/python-practical-guide.md)
 
