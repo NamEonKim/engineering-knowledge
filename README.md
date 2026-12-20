@@ -27,6 +27,22 @@ A practical knowledge base for building, shipping, and operating software. Most 
   - [Multi-Agent Development Guide](ai-engineering/agent-orchestration/multi-agent-development-guide.md) · [한국어](ai-engineering/agent-orchestration/multi-agent-development-guide.ko.md)
 - **MCP**
   - [Unity Gateway, Codex, and GitHub MCP Setup](ai-engineering/mcp/unity-gateway-codex-github-mcp-setup.md) · [한국어](ai-engineering/mcp/unity-gateway-codex-github-mcp-setup.ko.md)
+- **NVIDIA**
+  - [NVIDIA handbook index](ai-engineering/nvidia/README.md) · [한국어](ai-engineering/nvidia/README.ko.md)
+  - [NVIDIA Ecosystem Overview](ai-engineering/nvidia/01-nvidia-ecosystem-overview.md) · [한국어](ai-engineering/nvidia/01-nvidia-ecosystem-overview.ko.md)
+  - [CUDA and GPU Programming](ai-engineering/nvidia/02-cuda-and-gpu-programming.md) · [한국어](ai-engineering/nvidia/02-cuda-and-gpu-programming.ko.md)
+  - [GPU Infrastructure, Kubernetes, and CI/CD](ai-engineering/nvidia/03-gpu-infrastructure-and-kubernetes.md) · [한국어](ai-engineering/nvidia/03-gpu-infrastructure-and-kubernetes.ko.md)
+  - [AI Model Training and NeMo](ai-engineering/nvidia/04-ai-model-training-and-nemo.md) · [한국어](ai-engineering/nvidia/04-ai-model-training-and-nemo.ko.md)
+  - [NIM and LLM Deployment](ai-engineering/nvidia/05-nim-and-llm-deployment.md) · [한국어](ai-engineering/nvidia/05-nim-and-llm-deployment.ko.md)
+  - [TensorRT and Triton](ai-engineering/nvidia/06-tensorrt-and-triton.md) · [한국어](ai-engineering/nvidia/06-tensorrt-and-triton.ko.md)
+  - [RAPIDS Data Engineering](ai-engineering/nvidia/07-rapids-data-engineering.md) · [한국어](ai-engineering/nvidia/07-rapids-data-engineering.ko.md)
+  - [Agentic AI and RAG](ai-engineering/nvidia/08-agentic-ai-and-rag.md) · [한국어](ai-engineering/nvidia/08-agentic-ai-and-rag.ko.md)
+  - [Omniverse and Digital Twins](ai-engineering/nvidia/09-omniverse-and-digital-twin.md) · [한국어](ai-engineering/nvidia/09-omniverse-and-digital-twin.ko.md)
+  - [Isaac Robotics and Physical AI](ai-engineering/nvidia/10-isaac-robotics-and-physical-ai.md) · [한국어](ai-engineering/nvidia/10-isaac-robotics-and-physical-ai.ko.md)
+  - [NVIDIA Industry Use Cases](ai-engineering/nvidia/11-industry-use-cases.md) · [한국어](ai-engineering/nvidia/11-industry-use-cases.ko.md)
+  - [Enterprise Adoption Strategy](ai-engineering/nvidia/12-enterprise-adoption-strategy.md) · [한국어](ai-engineering/nvidia/12-enterprise-adoption-strategy.ko.md)
+  - [ERP and Enterprise Integration](ai-engineering/nvidia/13-erp-and-enterprise-integration.md) · [한국어](ai-engineering/nvidia/13-erp-and-enterprise-integration.ko.md)
+  - [TCO, ROI, Security, and Governance](ai-engineering/nvidia/14-tco-roi-security-and-governance.md) · [한국어](ai-engineering/nvidia/14-tco-roi-security-and-governance.ko.md)
 - **RAG and vector databases**
   - [RAG Architecture and Evaluation](ai-engineering/rag/rag-architecture-and-evaluation.md) · [한국어](ai-engineering/rag/rag-architecture-and-evaluation.ko.md)
   - [Vector Database Guide](ai-engineering/vector-databases/vector-database-guide.md) · [한국어](ai-engineering/vector-databases/vector-database-guide.ko.md)
