@@ -1,4 +1,4 @@
-> **엔터프라이즈 핸드북 학습 경로:** [분야별 Intro](learning-paths/README.ko.md) · [실행 실습](hands-on-labs/README.ko.md) · [Vector DB 제품·쿼리](ai-engineering/vector-databases/02-vector-db-practical.ko.md)
+> **엔터프라이즈 핸드북 학습 경로:** [분야별 Intro](learning-paths/README.ko.md) · [실행 실습](hands-on-labs/README.ko.md) · [Vector DB 제품·쿼리](ai-engineering/vector-databases/vector-database-guide.ko.md)
 
 # 엔지니어링 지식
 
@@ -14,20 +14,33 @@
 ## 백엔드
 
 - **Go**
-  - [시니어 백엔드 면접 가이드](backend/go/senior-backend-interview-guide.ko.md) · [English](backend/go/senior-backend-interview-guide.md)
+  - [백엔드 통합 실무 가이드](backend/go/go-backend-professional.ko.md) · [English](backend/go/go-backend-professional.md)
 - **Java**
-  - [시니어 백엔드 면접 가이드](backend/java/senior-backend-interview-guide.ko.md) · [English](backend/java/senior-backend-interview-guide.md)
-  - [Spring Boot 실무 가이드 색인](backend/java/spring-boot/README.ko.md) · [English](backend/java/spring-boot/README.md)
-    - [프로젝트 구조·설정·운영](backend/java/spring-boot/spring-boot-practical-guide.ko.md) · [English](backend/java/spring-boot/spring-boot-practical-guide.md)
+  - [백엔드 통합 실무 가이드](backend/java/java-backend-professional.ko.md) · [English](backend/java/java-backend-professional.md)
+  - [Spring Boot 통합 실무 가이드](backend/java/spring-boot/spring-boot-practical-guide.ko.md) · [English](backend/java/spring-boot/spring-boot-practical-guide.md)
 - **Python**
   - [백엔드 및 AI 엔지니어링을 위한 Python 실무 가이드](backend/python/python-practical-guide.ko.md) · [English](backend/python/python-practical-guide.md)
 
+- [C](backend/c/README.ko.md) · [English](backend/c/README.md)
+- [C++](backend/cpp/README.ko.md) · [English](backend/cpp/README.md)
+- [C#](backend/csharp/README.ko.md) · [English](backend/csharp/README.md)
+- [Node.js 백엔드 엔지니어링](backend/nodejs/README.ko.md) · [English](backend/nodejs/README.md)
+- [JavaScript 언어](backend/nodejs/01-javascript-language.ko.md) · [English](backend/nodejs/01-javascript-language.md)
+- [TypeScript 언어](backend/nodejs/02-typescript-language.ko.md) · [English](backend/nodejs/02-typescript-language.md)
+
 ## 프론트엔드
 
-- [Angular 시니어 프론트엔드 면접 가이드](frontend/angular/senior-frontend-interview-guide.ko.md) · [English](frontend/angular/senior-frontend-interview-guide.md)
-- [Flutter 시니어 앱 엔지니어 면접 가이드](frontend/flutter/senior-app-engineer-interview-guide.ko.md) · [English](frontend/flutter/senior-app-engineer-interview-guide.md)
-- [React 시니어 프론트엔드 면접 가이드](frontend/react/senior-frontend-interview-guide.ko.md) · [English](frontend/react/senior-frontend-interview-guide.md)
-- [Vue 시니어 프론트엔드 면접 가이드](frontend/vue/senior-frontend-interview-guide.ko.md) · [English](frontend/vue/senior-frontend-interview-guide.md)
+- [Angular 통합 실무 가이드](frontend/angular/angular-frontend-professional.ko.md) · [English](frontend/angular/angular-frontend-professional.md)
+- [Flutter 통합 실무 가이드](frontend/flutter/flutter-frontend-professional.ko.md) · [English](frontend/flutter/flutter-frontend-professional.md)
+- [React 통합 실무 가이드](frontend/react/react-frontend-professional.ko.md) · [English](frontend/react/react-frontend-professional.md)
+- [Vue 통합 실무 가이드](frontend/vue/vue-frontend-professional.ko.md) · [English](frontend/vue/vue-frontend-professional.md)
+
+- [Dart 언어](frontend/flutter/01-dart-language.ko.md) · [English](frontend/flutter/01-dart-language.md)
+- [jQuery 실무](frontend/jquery/jquery-frontend-professional.ko.md) · [English](frontend/jquery/jquery-frontend-professional.md)
+- [AJAX / Axios](frontend/01-ajax-http-client.ko.md) · [English](frontend/01-ajax-http-client.md)
+- [그리드·차트·UI 라이브러리](frontend/02-grid-chart-ui.ko.md) · [English](frontend/02-grid-chart-ui.md)
+- [파일·리포트·API·DB 연동](frontend/03-document-report-api.ko.md) · [English](frontend/03-document-report-api.md)
+- [TypeScript 프론트엔드 실무](frontend/typescript-frontend-professional.ko.md) · [English](frontend/typescript-frontend-professional.md)
 
 ## AI 엔지니어링
 
@@ -76,6 +89,11 @@
   - [ERP 연동과 자동화](enterprise-systems/erp/11-erp-integration-and-automation.ko.md) · [English](enterprise-systems/erp/11-erp-integration-and-automation.md)
   - [엔터프라이즈 사례 연구](enterprise-systems/erp/12-enterprise-case-studies.ko.md) · [English](enterprise-systems/erp/12-enterprise-case-studies.md)
 
+- [복잡한 업무 SQL 및 MERGE 실습](database/03-advanced-sql-business.ko.md) · [English](database/03-advanced-sql-business.md)
+- [DB별 날짜·요일·계산·집계 함수](database/05-sql-dialect-functions.ko.md) · [English](database/05-sql-dialect-functions.md)
+- [MyBatis/JPA 복잡한 SQL 구현](database/06-mybatis-jpa-complex-sql.ko.md) · [English](database/06-mybatis-jpa-complex-sql.md)
+- [기업 협업 및 문서 관리](enterprise-systems/collaboration/README.ko.md) · [English](enterprise-systems/collaboration/README.md)
+
 ## 클라우드와 DevOps
 
 - [클라우드 개념 비교 가이드](cloud-devops/cloud-platforms/cloud-concepts-comparison-guide.ko.md) · [English](cloud-devops/cloud-platforms/cloud-concepts-comparison-guide.md)
@@ -105,6 +123,10 @@
   - [장애 대응 프로세스·명령어·복구 및 DR](cloud-devops/observability/05-incident-response-runbooks-and-dr.ko.md) · [English](cloud-devops/observability/05-incident-response-runbooks-and-dr.md)
   - [기업별 관제 구축·상용 솔루션·하이브리드 도입](cloud-devops/observability/06-enterprise-adoption-commercial-and-hybrid.ko.md) · [English](cloud-devops/observability/06-enterprise-adoption-commercial-and-hybrid.md)
 
+- [Linux·Unix·PowerShell·CMD 명령어](os-engineering/01-command-reference.ko.md) · [English](os-engineering/01-command-reference.md)
+- [Shell·PowerShell·CMD 배치 프로그램](os-engineering/02-shell-batch.ko.md) · [English](os-engineering/02-shell-batch.md)
+- [Vim 편집기와 단축키](os-engineering/03-vim.ko.md) · [English](os-engineering/03-vim.md)
+
 ## 보안
 
 - [사이버 보안 핸드북](security/README.ko.md) · [English](security/README.md)
@@ -132,7 +154,6 @@
 - [20개 항목 문서 표준·템플릿](templates/README.ko.md)
 - [MkDocs 및 문서 CI/CD](documentation.ko.md)
 
-
 ## 설치·개발·도입·운영 특이사항 및 장애 대응
 
 **대표 실패 모드:** 학습 순서 누락·운영 적용 전제 혼동
@@ -145,48 +166,3 @@
 | 종료 및 검수 | 실습 증거와 운영 검수 문서 구분 확인 |
 
 상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](reference-architectures/02-enterprise-adoption-delivery.ko.md)
-
-
-## 추가 실무 심화 가이드
-
-- [복잡한 업무 SQL 및 MERGE 실습](database/03-advanced-sql-business.ko.md)
-- [JOIN 종류·실행 계획·성능 최적화](database/04-join-and-query-performance.ko.md)
-- [DB별 날짜·요일·계산·집계 함수](database/05-sql-dialect-functions.ko.md)
-- [MyBatis/JPA 복잡한 SQL 구현](database/06-mybatis-jpa-complex-sql.ko.md)
-- [Linux·Unix·PowerShell·CMD 명령어](os-engineering/01-command-reference.ko.md)
-- [Shell·PowerShell·CMD 배치 프로그램](os-engineering/02-shell-batch.ko.md)
-- [Vim 편집기와 단축키](os-engineering/03-vim.ko.md)
-- [Node.js 백엔드 엔지니어링](backend/nodejs/README.ko.md)
-
-
-## 기업 협업 및 문서 관리
-
-- [Jira, Confluence, Microsoft 365, ServiceNow, 문서 관리·도입](enterprise-systems/collaboration/README.ko.md)
-
-
-## 언어별 전문 개발 및 화면 구현
-
-- [C](backend/c/README.ko.md)
-- [C++](backend/cpp/README.ko.md)
-- [C#](backend/csharp/README.ko.md)
-- [Java](backend/java/01-language-reference.ko.md)
-- [Go](backend/go/01-language-reference.ko.md)
-- [Python](backend/python/01-language-reference.ko.md)
-- [JavaScript](backend/nodejs/01-javascript-language.ko.md)
-- [TypeScript](backend/nodejs/02-typescript-language.ko.md)
-- [Dart](frontend/flutter/01-dart-language.ko.md)
-- [jQuery](frontend/jquery/jquery-frontend-professional.ko.md)
-- [AJAX / Axios](frontend/01-ajax-http-client.ko.md)
-- [그리드·차트·UI 라이브러리](frontend/02-grid-chart-ui.ko.md)
-- [파일·리포트·API·DB 연동](frontend/03-document-report-api.ko.md)
-- [Vue·Vuetify](frontend/vue/02-screen-implementation.ko.md)
-- [React](frontend/react/02-screen-implementation.ko.md)
-- [Angular](frontend/angular/02-screen-implementation.ko.md)
-- [Flutter](frontend/flutter/02-screen-implementation.ko.md)
-- [Java backend Professional](backend/java/java-backend-professional.ko.md)
-- [Go backend Professional](backend/go/go-backend-professional.ko.md)
-- [Vue frontend Professional](frontend/vue/vue-frontend-professional.ko.md)
-- [React frontend Professional](frontend/react/react-frontend-professional.ko.md)
-- [Angular frontend Professional](frontend/angular/angular-frontend-professional.ko.md)
-- [Flutter frontend Professional](frontend/flutter/flutter-frontend-professional.ko.md)
-- [TypeScript Frontend Professional](frontend/typescript-frontend-professional.ko.md)

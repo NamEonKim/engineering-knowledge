@@ -15,7 +15,8 @@ Python·데이터 계약·API·ML 평가. [기초](../foundations/README.ko.md),
 - Staff/Principal: 대안·장애 범위·비용·팀 소유권을 ADR로 비교하고 복구 및 호환성 시험 결과를 남긴다.
 - Enterprise Architect: 업무 KPI/SLO·보안 승인·전환 전략·담당자와 투자 효과를 연결한다.
 
-## 전체 기존 문서 (기준 커밋)
+## 통합 실무 문서
+
 - [멀티 에이전트 소프트웨어 개발 가이드](../ai-engineering/agent-orchestration/multi-agent-development-guide.ko.md)
 - [AI 솔루션 도입 및 LLM 엔지니어링 가이드](../ai-engineering/llm/ai-solution-adoption-and-llm-engineering-guide.ko.md)
 - [Unity Gateway를 통해 Codex와 GitHub MCP 연결하기 (Windows)](../ai-engineering/mcp/unity-gateway-codex-github-mcp-setup.ko.md)
@@ -39,11 +40,6 @@ Python·데이터 계약·API·ML 평가. [기초](../foundations/README.ko.md),
 
 다음: [테스트](../testing/README.ko.md), [실습](../hands-on-labs/README.ko.md), [표준 템플릿](../templates/README.ko.md).
 
-## 추가 Vector DB 실무
-
-[RDBMS 차이·제품별 쿼리·검증 실습](../ai-engineering/vector-databases/02-vector-db-practical.ko.md)
-
-
 ## 설치·개발·도입·운영 특이사항 및 장애 대응
 
 **대표 실패 모드:** LLM 품질과 검색 품질 혼동
@@ -55,4 +51,4 @@ Python·데이터 계약·API·ML 평가. [기초](../foundations/README.ko.md),
 | 장애 시 완화·복구 | 원인 계층만 변경하고 canary 평가 |
 | 종료 및 검수 | ACL·relevance·cost 동시 검증 |
 
-상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md) · [Vector DB 제품별 장애와 검수](../ai-engineering/vector-databases/03-vector-failure-modes.ko.md)
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md) · [Vector DB 제품별 장애와 검수](../ai-engineering/vector-databases/vector-database-guide.ko.md)

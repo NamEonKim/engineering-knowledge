@@ -15,19 +15,21 @@ API → 도메인 → 거래 → 이벤트 → 관측; 업무·팀·런타임에
 - Staff/Principal: 대안·장애 범위·비용·팀 소유권을 ADR로 비교하고 복구 및 호환성 시험 결과를 남긴다.
 - Enterprise Architect: 업무 KPI/SLO·보안 승인·전환 전략·담당자와 투자 효과를 연결한다.
 
-## 전체 기존 문서 (기준 커밋)
-- [Go 백엔드 시니어 엔지니어 면접 가이드](../backend/go/senior-backend-interview-guide.ko.md)
-- [Java 백엔드 시니어 엔지니어 면접 가이드](../backend/java/senior-backend-interview-guide.ko.md)
-- [Spring Boot 실무 가이드](../backend/java/spring-boot/README.ko.md)
-- [Spring Boot 프로젝트 구조·설정·운영](../backend/java/spring-boot/spring-boot-practical-guide.ko.md)
+## 통합 실무 문서
+
+- [Go Professional](../backend/go/go-backend-professional.ko.md)
+- [Java Professional](../backend/java/java-backend-professional.ko.md)
+- [Spring Boot 실무 가이드](../backend/java/spring-boot/spring-boot-practical-guide.ko.md)
 - [백엔드 및 AI 엔지니어링을 위한 Python 실무 가이드](../backend/python/python-practical-guide.ko.md)
+- [MyBatis/JPA 복잡한 SQL 구현](../database/06-mybatis-jpa-complex-sql.ko.md)
+- [Node.js 백엔드 엔지니어링](../backend/nodejs/README.ko.md)
+- [C](../backend/c/README.ko.md)
+- [C++](../backend/cpp/README.ko.md)
+- [C#](../backend/csharp/README.ko.md)
+- [JavaScript](../backend/nodejs/01-javascript-language.ko.md)
+- [TypeScript](../backend/nodejs/02-typescript-language.ko.md)
 
 다음: [테스트](../testing/README.ko.md), [실습](../hands-on-labs/README.ko.md), [표준 템플릿](../templates/README.ko.md).
-
-## 추가 심화 가이드
-
-- [Java 런타임 진단](../backend/java/advanced-runtime-and-transactions.ko.md)
-
 
 ## 설치·개발·도입·운영 특이사항 및 장애 대응
 
@@ -41,23 +43,3 @@ API → 도메인 → 거래 → 이벤트 → 관측; 업무·팀·런타임에
 | 종료 및 검수 | 재시도와 동시성 무결성 검증 |
 
 상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)
-
-
-## 추가 실무 심화 가이드
-
-- [MyBatis/JPA 복잡한 SQL 구현](../database/06-mybatis-jpa-complex-sql.ko.md)
-- [Node.js 백엔드 엔지니어링](../backend/nodejs/README.ko.md)
-
-
-## 언어별 전문 개발 및 화면 구현
-
-- [C](../backend/c/README.ko.md)
-- [C++](../backend/cpp/README.ko.md)
-- [C#](../backend/csharp/README.ko.md)
-- [Java](../backend/java/01-language-reference.ko.md)
-- [Go](../backend/go/01-language-reference.ko.md)
-- [Python](../backend/python/01-language-reference.ko.md)
-- [JavaScript](../backend/nodejs/01-javascript-language.ko.md)
-- [TypeScript](../backend/nodejs/02-typescript-language.ko.md)
-- [Java backend Professional](../backend/java/java-backend-professional.ko.md)
-- [Go backend Professional](../backend/go/go-backend-professional.ko.md)

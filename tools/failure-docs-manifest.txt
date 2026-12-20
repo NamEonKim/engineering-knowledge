@@ -38,8 +38,6 @@ ai-engineering/nvidia/README.ko.md
 ai-engineering/nvidia/README.md
 ai-engineering/rag/rag-architecture-and-evaluation.ko.md
 ai-engineering/rag/rag-architecture-and-evaluation.md
-ai-engineering/vector-databases/02-vector-db-practical.ko.md
-ai-engineering/vector-databases/02-vector-db-practical.md
 ai-engineering/vector-databases/vector-database-guide.ko.md
 ai-engineering/vector-databases/vector-database-guide.md
 architecture/02-resilience-capacity.ko.md
@@ -48,12 +46,8 @@ architecture/README.ko.md
 architecture/README.md
 backend/go/go-backend-professional.ko.md
 backend/go/go-backend-professional.md
-backend/java/advanced-runtime-and-transactions.ko.md
-backend/java/advanced-runtime-and-transactions.md
 backend/java/java-backend-professional.ko.md
 backend/java/java-backend-professional.md
-backend/java/spring-boot/README.ko.md
-backend/java/spring-boot/README.md
 backend/java/spring-boot/spring-boot-practical-guide.ko.md
 backend/java/spring-boot/spring-boot-practical-guide.md
 backend/python/python-practical-guide.ko.md
@@ -108,8 +102,6 @@ cloud-devops/observability/README.ko.md
 cloud-devops/observability/README.md
 data-engineering/README.ko.md
 data-engineering/README.md
-database/02-query-plans-and-concurrency.ko.md
-database/02-query-plans-and-concurrency.md
 database/database-practical-guide.ko.md
 database/database-practical-guide.md
 database/snowflake/github-actions-integration-guide.ko.md

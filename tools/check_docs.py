@@ -5,6 +5,7 @@ import argparse
 import re
 import json
 import subprocess
+from document_consolidation import canonical, load, missing_content, validate_routes
 
 ROOT = Path(__file__).resolve().parents[1]
 LINK = re.compile(r"!?\[[^\]\n]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
@@ -15,6 +16,8 @@ def docs():
 def validate():
     errors = []
     paths = docs()
+    config, routes = load()
+    errors.extend(validate_routes(config, routes))
     for path in paths:
         peer = path.with_name(path.name[:-6]+".md") if path.name.endswith(".ko.md") else path.with_name(path.stem+".ko.md")
         if not peer.exists():
@@ -46,6 +49,8 @@ def preservation(base):
     errors = []
     mapping_path = ROOT / "tools/document-relocations.json"
     relocations = json.loads(mapping_path.read_text()) if mapping_path.exists() else {}
+    config, routes = load()
+    consolidated = set(config["routes"]) | set(config["routes"].values())
     for name in git("ls-tree", "-r", "--name-only", "-z", base).decode().split("\0"):
         if not name or not name.endswith(".md"):
             continue
@@ -62,6 +67,21 @@ def preservation(base):
                     and dest.name in target.read_text()
                     and name.endswith(".ko.md") == moved.endswith(".ko.md")
                     and old in dest.read_bytes()):
+                continue
+        # Explicit consolidation only: compare every original content block,
+        # with navigation and heading depth normalized. Catalogs may rearrange
+        # link-only rows but must retain all destinations and non-link content.
+        if name in consolidated or name in config["indexes"]:
+            new_name = canonical(name, routes)
+            dest = ROOT / new_name
+            if dest.is_file():
+                missing, refs = missing_content(
+                    old.decode("utf-8"), name, dest.read_text(), new_name, routes,
+                    index=name in config["indexes"],
+                )
+                if not missing and not refs:
+                    continue
+                errors.append(f"Consolidation lost {len(missing)} content blocks / {len(refs)} links: {name}")
                 continue
         errors.append(f"Original not retained verbatim: {name}")
     return errors

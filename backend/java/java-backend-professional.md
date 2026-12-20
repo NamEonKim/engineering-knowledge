@@ -1,10 +1,10 @@
 # Java Backend Professional
 
-[한국어](java-backend-professional.ko.md) · [Language or screen implementation](01-language-reference.md)
+[한국어](java-backend-professional.ko.md)
 
 ## Preserved full advanced guide
 
-# Java Backend Senior Engineer Interview Guide
+## Java Backend Senior Engineer Interview Guide
 
 > A deep, interview-oriented guide to Java backend engineering: language and JVM fundamentals, concurrency, performance, reliability, architecture, trade-offs, and comparison with Go.
 
@@ -267,7 +267,6 @@ Do not claim either language is universally faster. Benchmark representative wor
 
 *Prepared as a senior interview study guide. Use the official documentation for the specific JDK and framework versions deployed in a real system.*
 
-
 ## Installation, development, adoption and operational failure modes
 
 **Representative failure mode:** GC pauses or thread-pool exhaustion
@@ -280,3 +279,80 @@ Do not claim either language is universally faster. Benchmark representative wor
 | Exit and acceptance | validate p99, pauses, queue and errors under load |
 
 This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)
+
+## Java — language, APIs and enterprise coding
+
+### Getting started and prerequisites
+
+JDK 21 or later; save as Orders.java, `java Orders.java`. Expected 12.50. Learn JVM, JDK, build tools and JDBC.
+
+### Syntax and standard API reference
+
+| Syntax/API (parameters and return types) | Purpose and pitfalls |
+|---|---|
+| `int, long, double, boolean, Integer, String, BigDecimal` | Primitive vs boxed reference; BigDecimal from string for money. |
+| `static final int LIMIT=10; static int count;` | Class-level immutable constant vs shared mutable state; final reference not deep immutable. |
+| `private int id; int getId(); void setId(int id); record Order(...)` | Bean getter/setter; records expose id() and are shallow immutable. |
+| `Integer.parseInt(String) -> int; Long.parseLong(String); String.valueOf(Object)` | Handle NumberFormatException; check range before cast. |
+| `int[]; List<T>; ArrayList<T>.add(T) -> boolean; get(int) -> T` | Arrays fixed size, ArrayList amortized O(1) append and random access. |
+| `Map<K,V>; HashMap<K,V>.put(K,V) -> V; getOrDefault(K,V)` | HashMap unordered with nullable values; ConcurrentHashMap for concurrent use, no null keys/values. |
+| `Set<T>; HashSet<T>; TreeMap<K,V>; ArrayDeque<T>` | Unique values; ordered map O(log n); queue/deque. No built-in general tuple; record. |
+| `Stream<T>.filter(Predicate<T>); map(Function<T,R>); reduce(...)` | Lazy pipeline, single use; do not mutate shared state in parallel stream. |
+| `Optional<T>.orElseGet(Supplier<T>) -> T` | Explicit absence, lazy fallback; not entity field default. |
+| `if, switch, for, enhanced for, while, do while` | Switch expression uses yield/arrow; enhanced loop avoids index errors. |
+| `try/catch/finally; try (var resource=...)` | Checked vs unchecked exceptions; AutoCloseable resources. |
+| `CompletableFuture<T>; ExecutorService` | Bound concurrency and context; timeout/cancellation need underlying operation support. |
+
+### Coding exercise
+
+```java
+import java.util.*;
+import java.math.BigDecimal;
+class Orders {
+  record Order(int id, BigDecimal amount) {}
+  public static void main(String[] args) {
+    int id = Integer.parseInt("42");
+    List<Order> rows = new ArrayList<>();
+    rows.add(new Order(id, new BigDecimal("12.50")));
+    Map<Integer, Order> index = new HashMap<>();
+    for (Order o : rows) index.put(o.id(), o);
+    BigDecimal total = rows.stream().map(Order::amount)
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
+    if (index.containsKey(id)) System.out.println(total);
+  }
+}
+```
+
+### Advanced implementation and failure handling
+
+Use JDBC PreparedStatement, explicit transaction boundaries, Spring transaction proxy rules and DTOs. Select lazy relationships deliberately, avoid N+1 with projection/entity graphs. Diagnose deadlocks with thread dumps, latency with JFR, heap retention via allocation profiling; cap executor and connection pool independently.
+
+### Official references
+
+- https://dev.java/learn/
+- https://docs.oracle.com/en/java/javase/21/docs/api/
+
+## Java advanced runtime and transaction diagnostics
+
+[한국어](java-backend-professional.ko.md) · [Spring Boot](spring-boot/spring-boot-practical-guide.md)
+
+Prerequisites: JDK, Spring transactions, SQL and [capacity](../../architecture/02-resilience-capacity.md). On an authorized test JVM, start with `jcmd -l` then use `jcmd PID VM.flags`, `jcmd PID GC.heap_info`, `jcmd PID Thread.print`; replace PID. A JFR recording on a test process: `jcmd PID JFR.start name=lab settings=profile duration=30s filename=lab.jfr`. Profiling has overhead and recording data can be sensitive. Evidence: compare allocation rate, pauses, thread runnable/blocked state and external pool waits; a high heap alone is not proof of a leak. Check retained size and repeated live set after GC; use heap dumps only under explicit approval because they can expose secrets and consume storage.
+
+### Concurrency
+
+A DB pool of 20 with average connection-held time 100 ms has an ideal upper bound ~200 transactions/sec before overhead and contention. Virtual threads do not create more connections. Use bounded concurrency at DB/service boundary. Spring transactional proxies normally intercept external calls, not direct self-invocation; transaction rollback behavior depends on exception rules and configuration. Keep remote API calls outside long DB transactions and use durable idempotency/outbox for side effects. Test race and rollback using actual target database version.
+
+### Staff/Principal
+
+Tune with baseline and workload; compare GC pause objectives with CPU and memory, and classify p99 by route and version. Do not choose reactive or virtual threads solely by trend. Define service boundaries and compatible migrations, measurable performance gates, dependency BOM and patch policy. Set owner, audit access and recovery tests. See [order lab](../../hands-on-labs/README.md) for a language-neutral transaction exercise.
+
+### Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** transaction proxy bypass or long locks
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | inspect transaction boundaries, propagation, isolation and pool |
+| Development/integration and diagnosis | inspect thread dump, transaction age, rollback and self-call test |
+| Mitigation and recovery | separate boundaries, shorten transactions and restore compatible artifact |
+| Exit and acceptance | verify rollback, concurrent requests and outbox atomicity |
