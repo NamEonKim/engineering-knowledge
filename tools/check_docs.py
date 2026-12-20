@@ -3,6 +3,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 import argparse
 import re
+import json
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,13 +44,26 @@ def preservation(base):
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=ROOT)
     errors = []
+    mapping_path = ROOT / "tools/document-relocations.json"
+    relocations = json.loads(mapping_path.read_text()) if mapping_path.exists() else {}
     for name in git("ls-tree", "-r", "--name-only", "-z", base).decode().split("\0"):
         if not name or not name.endswith(".md"):
             continue
         old = git("show", f"{base}:{name}")
         target = ROOT / name
-        if not target.exists() or old not in target.read_bytes():
-            errors.append(f"Original not retained verbatim: {name}")
+        if target.exists() and old in target.read_bytes():
+            continue
+        # Explicit rename only: the historical page remains and links to its
+        # new same-language path, and every original byte must occur there.
+        moved = relocations.get(name)
+        if moved and target.exists():
+            dest = (ROOT / moved).resolve()
+            if (dest.is_relative_to(ROOT) and dest.is_file()
+                    and dest.name in target.read_text()
+                    and name.endswith(".ko.md") == moved.endswith(".ko.md")
+                    and old in dest.read_bytes()):
+                continue
+        errors.append(f"Original not retained verbatim: {name}")
     return errors
 
 if __name__ == "__main__":

@@ -47,3 +47,17 @@ This scenario is an anticipated risk and reference diagnostic, not evidence of a
 
 - [Complex SQL in MyBatis/JPA](../database/06-mybatis-jpa-complex-sql.md)
 - [Node.js backend engineering](../backend/nodejs/README.md)
+
+
+## Professional languages and screen engineering
+
+- [C](../backend/c/README.md)
+- [C++](../backend/cpp/README.md)
+- [C#](../backend/csharp/README.md)
+- [Java](../backend/java/01-language-reference.md)
+- [Go](../backend/go/01-language-reference.md)
+- [Python](../backend/python/01-language-reference.md)
+- [JavaScript](../backend/nodejs/01-javascript-language.md)
+- [TypeScript](../backend/nodejs/02-typescript-language.md)
+- [Java backend professional](../backend/java/java-backend-professional.md)
+- [Go backend professional](../backend/go/go-backend-professional.md)

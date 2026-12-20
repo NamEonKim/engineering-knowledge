@@ -1,0 +1,14 @@
+{
+  "backend/java/senior-backend-interview-guide.md": "backend/java/java-backend-professional.md",
+  "backend/java/senior-backend-interview-guide.ko.md": "backend/java/java-backend-professional.ko.md",
+  "backend/go/senior-backend-interview-guide.md": "backend/go/go-backend-professional.md",
+  "backend/go/senior-backend-interview-guide.ko.md": "backend/go/go-backend-professional.ko.md",
+  "frontend/vue/senior-frontend-interview-guide.md": "frontend/vue/vue-frontend-professional.md",
+  "frontend/vue/senior-frontend-interview-guide.ko.md": "frontend/vue/vue-frontend-professional.ko.md",
+  "frontend/react/senior-frontend-interview-guide.md": "frontend/react/react-frontend-professional.md",
+  "frontend/react/senior-frontend-interview-guide.ko.md": "frontend/react/react-frontend-professional.ko.md",
+  "frontend/angular/senior-frontend-interview-guide.md": "frontend/angular/angular-frontend-professional.md",
+  "frontend/angular/senior-frontend-interview-guide.ko.md": "frontend/angular/angular-frontend-professional.ko.md",
+  "frontend/flutter/senior-app-engineer-interview-guide.md": "frontend/flutter/flutter-frontend-professional.md",
+  "frontend/flutter/senior-app-engineer-interview-guide.ko.md": "frontend/flutter/flutter-frontend-professional.ko.md"
+}

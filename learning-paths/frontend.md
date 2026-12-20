@@ -36,3 +36,23 @@ Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templ
 | Exit and acceptance | verify browser matrix, accessibility and error UI |
 
 This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)
+
+
+## Professional languages and screen engineering
+
+- [JavaScript](../backend/nodejs/01-javascript-language.md)
+- [TypeScript](../backend/nodejs/02-typescript-language.md)
+- [Dart](../frontend/flutter/01-dart-language.md)
+- [jQuery](../frontend/jquery/jquery-frontend-professional.md)
+- [AJAX / Axios](../frontend/01-ajax-http-client.md)
+- [Grid, chart and UI libraries](../frontend/02-grid-chart-ui.md)
+- [File, report, API and database integration](../frontend/03-document-report-api.md)
+- [Vue and Vuetify](../frontend/vue/02-screen-implementation.md)
+- [React](../frontend/react/02-screen-implementation.md)
+- [Angular](../frontend/angular/02-screen-implementation.md)
+- [Flutter](../frontend/flutter/02-screen-implementation.md)
+- [Vue frontend professional](../frontend/vue/vue-frontend-professional.md)
+- [React frontend professional](../frontend/react/react-frontend-professional.md)
+- [Angular frontend professional](../frontend/angular/angular-frontend-professional.md)
+- [Flutter frontend professional](../frontend/flutter/flutter-frontend-professional.md)
+- [TypeScript Frontend Professional](../frontend/typescript-frontend-professional.md)

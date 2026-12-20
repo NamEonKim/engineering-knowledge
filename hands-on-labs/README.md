@@ -67,3 +67,20 @@ node --test hands-on-labs/node/server.test.mjs
 
 
 Lab: `python -m unittest discover -s hands-on-labs -p "test_itsm_workflow.py" -v` from root (synthetic data; not live ServiceNow).
+
+
+## Language and enterprise screen database labs
+
+Run from repository root. Synthetic SQLite and small BLOB only; no real scanning, SaaS or HTTP deployment. C#/Dart require SDK. Node TS execution is not type checking.
+
+```sh
+python -m unittest discover -s hands-on-labs -p 'test_screen_store.py' -v
+cd hands-on-labs/languages
+cc -std=c17 -Wall -Wextra -Werror c.c -o /tmp/lang-c && /tmp/lang-c
+c++ -std=c++20 -Wall -Wextra -Werror cpp.cpp -o /tmp/lang-cpp && /tmp/lang-cpp
+java Orders.java
+python orders.py
+node orders.mjs
+node orders.ts
+go run main.go
+```

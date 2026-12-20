@@ -36,3 +36,23 @@ UI → 브라우저/모바일 런타임 → BFF/API → 데이터; 제품과 팀
 | 종료 및 검수 | 브라우저 매트릭스·접근성·API 오류 UI 확인 |
 
 상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)
+
+
+## 언어별 전문 개발 및 화면 구현
+
+- [JavaScript](../backend/nodejs/01-javascript-language.ko.md)
+- [TypeScript](../backend/nodejs/02-typescript-language.ko.md)
+- [Dart](../frontend/flutter/01-dart-language.ko.md)
+- [jQuery](../frontend/jquery/jquery-frontend-professional.ko.md)
+- [AJAX / Axios](../frontend/01-ajax-http-client.ko.md)
+- [그리드·차트·UI 라이브러리](../frontend/02-grid-chart-ui.ko.md)
+- [파일·리포트·API·DB 연동](../frontend/03-document-report-api.ko.md)
+- [Vue·Vuetify](../frontend/vue/02-screen-implementation.ko.md)
+- [React](../frontend/react/02-screen-implementation.ko.md)
+- [Angular](../frontend/angular/02-screen-implementation.ko.md)
+- [Flutter](../frontend/flutter/02-screen-implementation.ko.md)
+- [Vue frontend Professional](../frontend/vue/vue-frontend-professional.ko.md)
+- [React frontend Professional](../frontend/react/react-frontend-professional.ko.md)
+- [Angular frontend Professional](../frontend/angular/angular-frontend-professional.ko.md)
+- [Flutter frontend Professional](../frontend/flutter/flutter-frontend-professional.ko.md)
+- [TypeScript Frontend Professional](../frontend/typescript-frontend-professional.ko.md)

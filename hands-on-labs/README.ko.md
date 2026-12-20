@@ -67,3 +67,20 @@ node --test hands-on-labs/node/server.test.mjs
 
 
 실습: `python -m unittest discover -s hands-on-labs -p "test_itsm_workflow.py" -v` (저장소 루트; 합성 데이터, 실제 ServiceNow 아님).
+
+
+## 언어·업무 화면 DB 실습
+
+저장소 루트에서 실행. SQLite 합성 데이터/작은 BLOB이며 실제 스캔 및 SaaS/HTTP 배포가 아니다. C#/Dart 예제는 SDK 설치 후 별도 실행. TypeScript Node 실행은 타입 검사 아님.
+
+```sh
+python -m unittest discover -s hands-on-labs -p 'test_screen_store.py' -v
+cd hands-on-labs/languages
+cc -std=c17 -Wall -Wextra -Werror c.c -o /tmp/lang-c && /tmp/lang-c
+c++ -std=c++20 -Wall -Wextra -Werror cpp.cpp -o /tmp/lang-cpp && /tmp/lang-cpp
+java Orders.java
+python orders.py
+node orders.mjs
+node orders.ts
+go run main.go
+```
