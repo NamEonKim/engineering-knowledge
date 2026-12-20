@@ -20,3 +20,7 @@ SQL·데이터 모델·저장 및 무결성. [기초](../foundations/README.ko.m
 - [Snowflake, GitHub, OpenAI Codex 및 GitHub Actions 연동 가이드](../database/snowflake/github-actions-integration-guide.ko.md)
 
 다음: [테스트](../testing/README.ko.md), [실습](../hands-on-labs/README.ko.md), [표준 템플릿](../templates/README.ko.md).
+
+## 추가 심화 가이드
+
+- [쿼리 계획·동시성](../database/02-query-plans-and-concurrency.ko.md)
