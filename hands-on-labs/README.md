@@ -19,3 +19,7 @@ On a fresh DB expect 201 and an order ID, repeat for 200 and the same ID, or cha
 BEGIN IMMEDIATE serializes SQLite writers. Conditional UPDATE plus a unique key protect stock and idempotency. The outbox row commits atomically but broker delivery, replay and consumer deduplication remain exercises. Revalidate isolation, locks, pools and query plans when moving to PostgreSQL; test security and recovery in the target platform.
 
 Source files: `hands-on-labs/orders.py`, `hands-on-labs/test_orders.py`.
+
+## Vector database query lab
+
+[Product queries and runnable lab](../ai-engineering/vector-databases/02-vector-db-practical.md)
