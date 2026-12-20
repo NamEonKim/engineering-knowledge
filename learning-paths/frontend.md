@@ -15,14 +15,22 @@ UI → browser/mobile runtime → BFF/API → data; choose a framework by produc
 - Staff/Principal: compare tradeoffs, blast radius, cost and team ownership in an ADR; retain recovery and compatibility test evidence.
 - Enterprise Architect: connect business KPI/SLO, security approvals, transition strategy, owners and investment outcomes.
 
-## Complete existing documents (baseline commit)
-- [Angular Senior Frontend Engineer Interview Guide](../frontend/angular/senior-frontend-interview-guide.md)
-- [Flutter Senior App Engineer Interview Guide](../frontend/flutter/senior-app-engineer-interview-guide.md)
-- [React Senior Frontend Engineer Interview Guide](../frontend/react/senior-frontend-interview-guide.md)
-- [Vue Senior Frontend Engineer Interview Guide](../frontend/vue/senior-frontend-interview-guide.md)
+## Canonical practical guides
+
+- [Angular Professional](../frontend/angular/angular-frontend-professional.md)
+- [Flutter Professional](../frontend/flutter/flutter-frontend-professional.md)
+- [React Professional](../frontend/react/react-frontend-professional.md)
+- [Vue Professional](../frontend/vue/vue-frontend-professional.md)
+- [JavaScript](../backend/nodejs/01-javascript-language.md)
+- [TypeScript](../backend/nodejs/02-typescript-language.md)
+- [Dart](../frontend/flutter/01-dart-language.md)
+- [jQuery](../frontend/jquery/jquery-frontend-professional.md)
+- [AJAX / Axios](../frontend/01-ajax-http-client.md)
+- [Grid, chart and UI libraries](../frontend/02-grid-chart-ui.md)
+- [File, report, API and database integration](../frontend/03-document-report-api.md)
+- [TypeScript Frontend Professional](../frontend/typescript-frontend-professional.md)
 
 Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templates](../templates/README.md).
-
 
 ## Installation, development, adoption and operational failure modes
 
@@ -36,23 +44,3 @@ Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templ
 | Exit and acceptance | verify browser matrix, accessibility and error UI |
 
 This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)
-
-
-## Professional languages and screen engineering
-
-- [JavaScript](../backend/nodejs/01-javascript-language.md)
-- [TypeScript](../backend/nodejs/02-typescript-language.md)
-- [Dart](../frontend/flutter/01-dart-language.md)
-- [jQuery](../frontend/jquery/jquery-frontend-professional.md)
-- [AJAX / Axios](../frontend/01-ajax-http-client.md)
-- [Grid, chart and UI libraries](../frontend/02-grid-chart-ui.md)
-- [File, report, API and database integration](../frontend/03-document-report-api.md)
-- [Vue and Vuetify](../frontend/vue/02-screen-implementation.md)
-- [React](../frontend/react/02-screen-implementation.md)
-- [Angular](../frontend/angular/02-screen-implementation.md)
-- [Flutter](../frontend/flutter/02-screen-implementation.md)
-- [Vue frontend professional](../frontend/vue/vue-frontend-professional.md)
-- [React frontend professional](../frontend/react/react-frontend-professional.md)
-- [Angular frontend professional](../frontend/angular/angular-frontend-professional.md)
-- [Flutter frontend professional](../frontend/flutter/flutter-frontend-professional.md)
-- [TypeScript Frontend Professional](../frontend/typescript-frontend-professional.md)

@@ -31,3 +31,11 @@ Documentation standard: [20-section standard](templates/README.md).
 | Exit and acceptance | verify CI, page counts and paired links |
 
 This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](reference-architectures/02-enterprise-adoption-delivery.md)
+
+## Canonical document policy
+
+- Maintain one canonical page per language, framework, or overlapping topic. Integrate implementation and advanced material as chapters in that page.
+- Preserve separate subjects (for example Dart vs Flutter UI, SQL functions vs database performance).
+- Keep old paths as short compatibility notices; write future updates in the canonical page.
+- Record explicit routes in `tools/document-consolidations.json`. CI retains verbatim checks for ordinary pages; explicit consolidations preserve prose, table and code blocks and link destinations. Catalog-only link row rearrangements may change labels and headings but must retain destinations and explanatory content.
+- Submit and verify each coherent update through a PR before merging to main. Expand the canonical topic instead of creating duplicative guides.

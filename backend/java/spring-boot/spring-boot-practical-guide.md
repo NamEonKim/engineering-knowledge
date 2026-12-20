@@ -289,7 +289,6 @@ Whether TLS terminates here or at the edge is an architecture choice; do not con
 
 Recheck the official support matrix and migration notes before selecting or upgrading Spring Boot, Java, Gradle/Maven, JDBC drivers, database engines, or Nexus Repository versions.
 
-
 ## Installation, development, adoption and operational failure modes
 
 **Representative failure mode:** bean creation failure or connection exhaustion
@@ -303,7 +302,26 @@ Recheck the official support matrix and migration notes before selecting or upgr
 
 This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../../reference-architectures/02-enterprise-adoption-delivery.md)
 
-
 ## Additional practical deep dives
 
 - [Complex SQL in MyBatis/JPA](../../../database/06-mybatis-jpa-complex-sql.md)
+
+## Spring Boot Practical Guide
+
+This guide covers the structure, delivery, security, and day-to-day operations of Spring Boot applications.
+
+ - [한국어](spring-boot-practical-guide.ko.md)
+- [Korean guide index](spring-boot-practical-guide.ko.md)
+
+### Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** unsupported Java/Boot combination
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check requirements, BOM and JDK versions |
+| Development/integration and diagnosis | inspect wrapper version, verification and startup errors |
+| Mitigation and recovery | restore compatible JDK/BOM and upgrade in steps |
+| Exit and acceptance | verify fresh build, health and DB integration |
+
+### Additional practical deep dives

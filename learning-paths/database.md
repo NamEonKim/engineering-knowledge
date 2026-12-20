@@ -15,16 +15,15 @@ Service transaction → database → WAL/replica → CDC/analytics.
 - Staff/Principal: compare tradeoffs, blast radius, cost and team ownership in an ADR; retain recovery and compatibility test evidence.
 - Enterprise Architect: connect business KPI/SLO, security approvals, transition strategy, owners and investment outcomes.
 
-## Complete existing documents (baseline commit)
+## Canonical practical guides
+
 - [Practical Database Guide](../database/database-practical-guide.md)
 - [Snowflake, GitHub, OpenAI Codex, and GitHub Actions](../database/snowflake/github-actions-integration-guide.md)
+- [Advanced business SQL and MERGE](../database/03-advanced-sql-business.md)
+- [Dialect dates, weekdays, arithmetic and aggregates](../database/05-sql-dialect-functions.md)
+- [Complex SQL in MyBatis/JPA](../database/06-mybatis-jpa-complex-sql.md)
 
 Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templates](../templates/README.md).
-
-## Additional advanced guide
-
-- [Query plans and concurrency](../database/02-query-plans-and-concurrency.md)
-
 
 ## Installation, development, adoption and operational failure modes
 
@@ -38,11 +37,3 @@ Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templ
 | Exit and acceptance | verify correctness, concurrency and recovery |
 
 This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)
-
-
-## Additional practical deep dives
-
-- [Advanced business SQL and MERGE](../database/03-advanced-sql-business.md)
-- [JOIN types, execution plans and tuning](../database/04-join-and-query-performance.md)
-- [Dialect dates, weekdays, arithmetic and aggregates](../database/05-sql-dialect-functions.md)
-- [Complex SQL in MyBatis/JPA](../database/06-mybatis-jpa-complex-sql.md)

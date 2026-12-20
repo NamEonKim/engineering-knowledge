@@ -1,0 +1,42 @@
+{
+  "routes": {
+    "backend/go/01-language-reference.md": "backend/go/go-backend-professional.md",
+    "backend/go/01-language-reference.ko.md": "backend/go/go-backend-professional.ko.md",
+    "backend/java/01-language-reference.md": "backend/java/java-backend-professional.md",
+    "backend/java/01-language-reference.ko.md": "backend/java/java-backend-professional.ko.md",
+    "backend/java/advanced-runtime-and-transactions.md": "backend/java/java-backend-professional.md",
+    "backend/java/advanced-runtime-and-transactions.ko.md": "backend/java/java-backend-professional.ko.md",
+    "backend/python/01-language-reference.md": "backend/python/python-practical-guide.md",
+    "backend/python/01-language-reference.ko.md": "backend/python/python-practical-guide.ko.md",
+    "backend/java/spring-boot/README.md": "backend/java/spring-boot/spring-boot-practical-guide.md",
+    "backend/java/spring-boot/README.ko.md": "backend/java/spring-boot/spring-boot-practical-guide.ko.md",
+    "frontend/angular/02-screen-implementation.md": "frontend/angular/angular-frontend-professional.md",
+    "frontend/angular/02-screen-implementation.ko.md": "frontend/angular/angular-frontend-professional.ko.md",
+    "frontend/react/02-screen-implementation.md": "frontend/react/react-frontend-professional.md",
+    "frontend/react/02-screen-implementation.ko.md": "frontend/react/react-frontend-professional.ko.md",
+    "frontend/vue/02-screen-implementation.md": "frontend/vue/vue-frontend-professional.md",
+    "frontend/vue/02-screen-implementation.ko.md": "frontend/vue/vue-frontend-professional.ko.md",
+    "frontend/flutter/02-screen-implementation.md": "frontend/flutter/flutter-frontend-professional.md",
+    "frontend/flutter/02-screen-implementation.ko.md": "frontend/flutter/flutter-frontend-professional.ko.md",
+    "database/02-query-plans-and-concurrency.md": "database/database-practical-guide.md",
+    "database/02-query-plans-and-concurrency.ko.md": "database/database-practical-guide.ko.md",
+    "database/04-join-and-query-performance.md": "database/database-practical-guide.md",
+    "database/04-join-and-query-performance.ko.md": "database/database-practical-guide.ko.md",
+    "ai-engineering/vector-databases/02-vector-db-practical.md": "ai-engineering/vector-databases/vector-database-guide.md",
+    "ai-engineering/vector-databases/02-vector-db-practical.ko.md": "ai-engineering/vector-databases/vector-database-guide.ko.md",
+    "ai-engineering/vector-databases/03-vector-failure-modes.md": "ai-engineering/vector-databases/vector-database-guide.md",
+    "ai-engineering/vector-databases/03-vector-failure-modes.ko.md": "ai-engineering/vector-databases/vector-database-guide.ko.md"
+  },
+  "indexes": [
+    "README.md",
+    "README.ko.md",
+    "learning-paths/backend.md",
+    "learning-paths/backend.ko.md",
+    "learning-paths/frontend.md",
+    "learning-paths/frontend.ko.md",
+    "learning-paths/database.md",
+    "learning-paths/database.ko.md",
+    "learning-paths/ai-engineering.md",
+    "learning-paths/ai-engineering.ko.md"
+  ]
+}

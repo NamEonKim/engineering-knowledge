@@ -1,10 +1,10 @@
 # Go Backend Professional
 
-[English](go-backend-professional.md) · [언어/구현 실습](01-language-reference.ko.md)
+[English](go-backend-professional.md)
 
 ## 보존된 기존 심화 원문
 
-# Go 백엔드 시니어 엔지니어 면접 가이드
+## Go 백엔드 시니어 엔지니어 면접 가이드
 
 > Go 백엔드 엔지니어링을 위한 심층 면접 가이드입니다. 언어/런타임 기초, 동시성, 메모리 관리, 서비스 설계, 성능, 신뢰성, 절충점, Java와의 비교를 다룹니다.
 
@@ -313,7 +313,6 @@ Go 표준 `net/http`는 서버와 클라이언트를 위한 충분한 기반을 
 
 *시니어 면접 학습 가이드입니다. 실제 시스템에 배포할 Go 버전과 의존성의 공식 문서를 확인하세요.*
 
-
 ## 설치·개발·도입·운영 특이사항 및 장애 대응
 
 **대표 실패 모드:** goroutine 누수·context 취소 미전파
@@ -326,3 +325,50 @@ Go 표준 `net/http`는 서버와 클라이언트를 위한 충분한 기반을 
 | 종료 및 검수 | 부하 종료 후 goroutine·메모리 회복 및 race 0 |
 
 상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)
+
+## Go — 언어·서비스 프로그래밍
+
+### 시작하기와 선수 지식
+
+Go 설치, main.go 저장, `go run main.go`, 결과 최소 화폐 단위 1250. 모듈·인터페이스 선수 학습.
+
+### 문법과 표준 API 상세 참조
+
+| 문법/API (인자 및 반환 타입) | 사용 이유 및 주의사항 |
+|---|---|
+| `int, int64, uint, string, bool, float64` | int 플랫폼 폭, string 불변 바이트, range rune 디코딩. |
+| `var counter int; const Limit=10; n := 2` | 패키지 변수 공유, := 함수 내부 전용; 가변 전역 지양. |
+| `func (o Order) ID() int; func (o *Order) SetID(v int)` | 값 receiver 복사, 포인터 receiver 변경. |
+| `strconv.Atoi(string) (int,error); strconv.FormatInt(int64,int) string` | 오류와 범위 확인; 명시적 변환도 잘림 가능. |
+| `[3]int; []int; append([]T,...T) []T` | 배열 값, 슬라이스 backing array 참조; append 반환 저장, 소유권 copy. |
+| `map[K]V; v,ok := m[k]; delete(m,k)` | ok 미확인 시 누락 zero; nil map 쓰기 불가; 동시 쓰기 보호. |
+| `struct; func f() (T,error); container/list.List` | tuple 대신 구조체 또는 다중 반환; 연결 리스트 드묾. |
+| `if init; condition; switch; for i:=0; i<n; i++; for k,v:=range m` | 반복 키워드 for만 존재; map 순서 미정. |
+| `defer f(); errors.Is(err,target); errors.As(...)` | 반환 시 정리, %w 래핑; 긴 반복 defer 주의. |
+| `go f(); chan T; select; context.Context` | goroutine 제한, context 취소, 채널 sender 종료. |
+
+### 코딩 실습
+
+```go
+package main
+import ("fmt"; "strconv")
+type Order struct { ID int; Amount int64 }
+func main() {
+ id, err := strconv.Atoi("42")
+ if err != nil { panic(err) }
+ rows := []Order{{ID:id, Amount:1250}}
+ index := make(map[int]Order)
+ var total int64
+ for _, row := range rows { index[row.ID] = row; total += row.Amount }
+ if _, ok := index[id]; ok { fmt.Println(total) }
+}
+```
+
+### 고급 구현 및 장애 대응
+
+database/sql QueryContext·드라이버별 매개변수, rows.Close defer, rows.Err 검사. context 기한·worker pool 제한·go test -race·pprof goroutine/힙 진단. 취소 sender 대기 누수 방지.
+
+### 공식 참조
+
+- https://go.dev/doc/
+- https://pkg.go.dev/std

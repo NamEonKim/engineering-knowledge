@@ -1,10 +1,10 @@
 # Flutter Frontend Professional
 
-[English](flutter-frontend-professional.md) · [언어/구현 실습](02-screen-implementation.ko.md)
+[English](flutter-frontend-professional.md)
 
 ## 보존된 기존 심화 원문
 
-# Flutter 시니어 앱 엔지니어 면접 가이드
+## Flutter 시니어 앱 엔지니어 면접 가이드
 
 > Flutter의 위젯/렌더링 모델, Dart 동시성, 애플리케이션 아키텍처, 백엔드 연동, 플랫폼별 차이, 장단점, 면접 질문을 다루는 시니어 수준 가이드입니다.
 
@@ -239,7 +239,6 @@ Flutter는 플러그인/플랫폼 채널로 네이티브 API를 호출하고 플
 
 *시니어 면접 학습 가이드입니다. 대상 Flutter/Dart 버전과 Android, iOS, 웹, 데스크톱 플랫폼에서 동작을 확인하세요.*
 
-
 ## 설치·개발·도입·운영 특이사항 및 장애 대응
 
 **대표 실패 모드:** plugin·signing·플랫폼 빌드 실패
@@ -252,3 +251,45 @@ Flutter는 플러그인/플랫폼 채널로 네이티브 API를 호출하고 플
 | 종료 및 검수 | 실기기 권한·offline·release smoke test |
 
 상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)
+
+## Flutter Professional — Material·Cupertino·업무 화면
+
+Flutter SDK 설치, flutter doctor, flutter create orders, flutter pub add http. MaterialApp/theme·Scaffold·TextField/TextFormField·Form validators·FilledButton·ListView.builder·DataTable/PaginatedDataTable; iOS CupertinoApp/CupertinoTextField. StatelessWidget 불변 설정, StatefulWidget State·initState·dispose·mounted. HTTP repository, 복잡도별 상태 관리, async Future 오류/로딩. 차트 fl_chart/Syncfusion 등 검토된 서드파티, core SDK 아님. 파일 picker 플러그인·multipart http, 모바일/웹 권한 차이, 승인 위치 저장. API 비밀 금지, TLS·범위 인증. 실기기 widget/integration, HTTP 실패·layout overflow 구분.
+
+### 구현 예제
+
+```dart
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+class Orders extends StatefulWidget {
+  const Orders({super.key,required this.endpoint});
+  final Uri endpoint;
+  @override State<Orders> createState()=>_OrdersState();
+}
+class _OrdersState extends State<Orders> {
+  final client=http.Client();
+  late Future<List<dynamic>> rows;
+  @override void initState(){super.initState();rows=load();}
+  Future<List<dynamic>> load() async {
+    final r=await client.get(widget.endpoint).timeout(const Duration(seconds:10));
+    if(r.statusCode!=200) throw Exception('HTTP failure');
+    return (jsonDecode(r.body) as Map<String,dynamic>)['items'] as List<dynamic>;
+  }
+  @override void dispose(){client.close();super.dispose();}
+  @override Widget build(BuildContext context)=>FutureBuilder<List<dynamic>>(
+    future:rows,builder:(context,snapshot){
+      if(snapshot.connectionState!=ConnectionState.done) return const CircularProgressIndicator();
+      if(snapshot.hasError) return FilledButton(onPressed:()=>setState(()=>rows=load()),child:const Text('Retry'));
+      final data=snapshot.data??[];
+      return ListView.builder(itemCount:data.length,itemBuilder:(context,i)=>ListTile(
+        title:Text(data[i]['id'].toString()),subtitle:Text(data[i]['amountMinor'].toString())));
+    });
+}
+```
+
+### 공식 자료
+
+- https://docs.flutter.dev/ui/widgets
+- https://api.flutter.dev/flutter/material/DataTable-class.html
+- https://api.flutter.dev/flutter/cupertino/cupertino-library.html

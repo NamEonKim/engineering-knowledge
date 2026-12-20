@@ -1,10 +1,10 @@
 # Angular Frontend Professional
 
-[English](angular-frontend-professional.md) · [언어/구현 실습](02-screen-implementation.ko.md)
+[English](angular-frontend-professional.md)
 
 ## 보존된 기존 심화 원문
 
-# Angular 시니어 프론트엔드 엔지니어 면접 가이드
+## Angular 시니어 프론트엔드 엔지니어 면접 가이드
 
 > Angular 애플리케이션 아키텍처, standalone 컴포넌트, 의존성 주입, Signals와 RxJS, 백엔드 연동, 장단점, 면접 질문을 다루는 시니어 수준 가이드입니다.
 
@@ -228,7 +228,6 @@ Angular는 클라이언트 렌더링, 서버 사이드 렌더링(SSR), 정적 �
 
 *시니어 면접 학습 가이드입니다. Angular API와 기본값은 바뀔 수 있으므로 대상 Angular 버전과 마이그레이션 상태에서 동작을 확인하세요.*
 
-
 ## 설치·개발·도입·운영 특이사항 및 장애 대응
 
 **대표 실패 모드:** dependency injection·change detection 오류
@@ -241,3 +240,39 @@ Angular는 클라이언트 렌더링, 서버 사이드 렌더링(SSR), 정적 �
 | 종료 및 검수 | route·폼·권한·성능 회귀 테스트 |
 
 상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)
+
+## Angular Professional — 폼·RxJS·데이터 화면
+
+지원 Angular CLI 설치, ng new orders, ng add @angular/material. bootstrap providers provideHttpClient, 컴포넌트 imports ReactiveFormsModule/AsyncPipe. FormControl<T> 유형, valueChanges·Validators·RxJS switchMap 이전 HTTP 구독 해제, 내부 catchError로 스트림 유지. HttpInterceptor 승인 인증/trace, 무조건 재시도 금지. MatTable/MatSort/MatPaginator 서버 연결, 원격 페이지 client 필터 금지. signal 로컬 상태, Observable 비동기 스트림. OnPush·row id 추적, async pipe/takeUntilDestroyed 구독 정리. injector/CORS/중복 구독/change detection 진단.
+
+### 구현 예제
+
+```typescript
+import {Component,inject} from "@angular/core";
+import {AsyncPipe} from "@angular/common";
+import {ReactiveFormsModule,FormControl} from "@angular/forms";
+import {HttpClient} from "@angular/common/http";
+import {debounceTime,distinctUntilChanged,switchMap,startWith,catchError,of,map} from "rxjs";
+type Row={id:number;amountMinor:number};
+@Component({selector:"app-orders",standalone:true,imports:[ReactiveFormsModule,AsyncPipe],
+ template:`<label>Search <input [formControl]="q"></label>
+ @if (state$ | async; as state) {
+  <p role="alert">{{state.error}}</p>
+  <table><tbody>@for(row of state.items; track row.id){
+   <tr><td>{{row.id}}</td><td>{{row.amountMinor}}</td></tr>
+  }</tbody></table>
+ }`})
+export class OrdersComponent {
+ private http=inject(HttpClient);
+ q=new FormControl("",{nonNullable:true});
+ state$=this.q.valueChanges.pipe(startWith(""),debounceTime(300),distinctUntilChanged(),
+   switchMap(q=>this.http.get<{items:Row[]}>("/api/orders",{params:{q}}).pipe(
+     map(res=>({items:res.items,error:""})),
+     catchError(()=>of({items:[] as Row[],error:"Request failed"})))));
+}
+```
+
+### 공식 자료
+
+- https://angular.dev/guide/http
+- https://material.angular.io/components/table/overview
