@@ -71,6 +71,14 @@ def preservation(base):
         # Explicit consolidation only: compare every original content block,
         # with navigation and heading depth normalized. Catalogs may rearrange
         # link-only rows but must retain all destinations and non-link content.
+        # A concise retained folder index can undergo link-only changes after
+        # its former body was moved. First prove its current index content;
+        # still fall back to verifying the entire older body in canonical guide.
+        if name in config.get("readme_indexes", []) and target.exists():
+            original = old.decode("utf-8")
+            missing, refs = missing_content(original, name, target.read_text(), name, routes)
+            if not missing and not refs:
+                continue
         if name in consolidated or name in config["indexes"] or name in config.get("link_updates", []):
             new_name = canonical(name, routes)
             dest = ROOT / new_name
