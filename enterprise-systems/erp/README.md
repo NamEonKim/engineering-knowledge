@@ -32,7 +32,7 @@ A practical engineering and business-transformation handbook for software engine
 
 ## Contribution and repository placement
 
-This package is designed for the existing [engineering-knowledge](https://github.com/NamEonKim/engineering-knowledge) repository. Its observed main branch groups topics into directories such as programming, frontend, cloud-devops, ai-engineering, database, tutorials and troubleshooting. Its README specifies lowercase kebab-case names and English `.md` documents (Korean counterparts use `.ko.md`).
+This package is designed for the existing [engineering-knowledge](https://github.com/NamEonKim/engineering-knowledge) repository. Its main branch groups topics into directories such as backend, frontend, cloud-devops, ai-engineering, database, tutorials and troubleshooting. Its README specifies lowercase kebab-case names and English `.md` documents (Korean counterparts use `.ko.md`).
 
 Copy the entire `enterprise-systems/erp/` directory to the repository root. Add the following entry manually to the existing root README's repository-tree section; do not replace that README.
 

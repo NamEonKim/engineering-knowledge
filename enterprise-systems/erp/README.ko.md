@@ -29,7 +29,7 @@
 
 ## 저장소 반영
 
-[engineering-knowledge](https://github.com/NamEonKim/engineering-knowledge)의 기존 main 브랜치는 기술 분야별 폴더, 소문자 kebab-case 파일명 및 영어 .md / 한국어 .ko.md 규칙을 사용합니다. enterprise-systems/erp/를 추가하고 루트 README 인덱스에 이 문서와 [영문판](README.md)을 연결합니다. 기존 문서를 덮어쓰지 않습니다.
+[engineering-knowledge](https://github.com/NamEonKim/engineering-knowledge)의 main 브랜치는 backend, frontend, cloud-devops, ai-engineering, database, tutorials, troubleshooting 등 기술 분야별 폴더와 소문자 kebab-case 파일명을 사용합니다. 영어 문서는 .md, 한국어판은 .ko.md를 사용합니다. enterprise-systems/erp/ 문서는 루트 README 인덱스에서 이 문서와 [영문판](README.md)을 함께 연결합니다. 기존 문서를 덮어쓰지 않습니다.
 
 가상의 비용·기간·KPI·기업 사례를 실제 견적이나 검증된 실적으로 해석하지 마십시오. 실습 코드는 별도 개발 환경에서 검증해야 합니다.
 
