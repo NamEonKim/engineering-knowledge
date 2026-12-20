@@ -16,4 +16,8 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+      slugify: !!python/name:markdown.extensions.toc.slugify_unicode
   - pymdownx.superfences
+exclude_docs: |
+  !templates/
+  !templates/**
