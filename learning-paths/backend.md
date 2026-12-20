@@ -23,3 +23,7 @@ API → domain → transaction → event → telemetry; select Java, Go or Pytho
 - [Practical Python Guide for Backend and AI Engineering](../backend/python/python-practical-guide.md)
 
 Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templates](../templates/README.md).
+
+## Additional advanced guide
+
+- [Java runtime diagnostics](../backend/java/advanced-runtime-and-transactions.md)
