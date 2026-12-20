@@ -26,8 +26,8 @@ API → 도메인 → 거래 → 이벤트 → 관측; 업무·팀·런타임에
 - [C](../backend/c/c_professional_guide.ko.md)
 - [C++](../backend/cpp/cpp_professional_guide.ko.md)
 - [C#](../backend/csharp/csharp_professional_guide.ko.md)
-- [JavaScript](../frontend/javascript/javascript_professional_guide.ko.md)
-- [TypeScript](../frontend/javascript/typescript_professional_guide.ko.md)
+- [JavaScript Professional Guide](../frontend/js_ts_jquery/javascript_professional_guide.ko.md)
+- [TypeScript Professional Guide](../frontend/js_ts_jquery/typescript_professional_guide.ko.md)
 
 다음: [테스트](../testing/README.ko.md), [실습](../hands-on-labs/README.ko.md), [표준 템플릿](../templates/README.ko.md).
 

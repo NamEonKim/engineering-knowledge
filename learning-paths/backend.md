@@ -26,8 +26,8 @@ API → domain → transaction → event → telemetry; select Java, Go or Pytho
 - [C](../backend/c/c_professional_guide.md)
 - [C++](../backend/cpp/cpp_professional_guide.md)
 - [C#](../backend/csharp/csharp_professional_guide.md)
-- [JavaScript](../frontend/javascript/javascript_professional_guide.md)
-- [TypeScript](../frontend/javascript/typescript_professional_guide.md)
+- [JavaScript Professional Guide](../frontend/js_ts_jquery/javascript_professional_guide.md)
+- [TypeScript Professional Guide](../frontend/js_ts_jquery/typescript_professional_guide.md)
 
 Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templates](../templates/README.md).
 

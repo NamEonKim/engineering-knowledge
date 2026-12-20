@@ -140,8 +140,8 @@ foundations/README.ko.md
 foundations/README.md
 frontend/angular/angular_professional_guide.ko.md
 frontend/angular/angular_professional_guide.md
-frontend/flutter/flutter_professional_guide.ko.md
-frontend/flutter/flutter_professional_guide.md
+frontend/flutter/flutter_dart_professional_guide.ko.md
+frontend/flutter/flutter_dart_professional_guide.md
 frontend/react/react_professional_guide.ko.md
 frontend/react/react_professional_guide.md
 frontend/vue/vue_professional_guide.ko.md

@@ -84,3 +84,20 @@ node orders.mjs
 node orders.ts
 go run main.go
 ```
+
+
+## 백엔드 계층별 전문 개발 실습
+
+실행 위치: hands-on-labs/professional-backend. C/C++/Java/Python/Go/C#/Node.js 동일한 고객 집계 및 인증 tenant 분리 실습. 실제 인증 서버가 아닌 합성 데이터.
+
+```bash
+cc -std=c17 -Wall -Wextra -Werror order_layers.c -o /tmp/c_order && /tmp/c_order
+c++ -std=c++20 -Wall -Wextra -Werror order_layers.cpp -o /tmp/cpp_order && /tmp/cpp_order
+java OrderLayers.java
+python order_layers.py
+node order-layers.mjs
+go run order_layers.go
+dotnet new console -o /tmp/professional-dotnet
+cp LayerProgram.cs /tmp/professional-dotnet/Program.cs
+dotnet run --project /tmp/professional-dotnet
+```

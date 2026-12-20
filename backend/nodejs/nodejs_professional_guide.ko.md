@@ -64,3 +64,141 @@ curl http://127.0.0.1:3000/health
 컨테이너는 non-root와 승인된 base digest, npm ci, build artifact, runtime dependency 제한; 배포 전에 lock+test+SBOM, canary 및 rollout 검수. health와 readiness 구분, SIGTERM 시 신규 요청 중단 및 정해진 시간 안에 drain, 실패 시 큐/트랜잭션 재처리 계약. 보안은 입력 검증·인증/인가·CORS/CSRF 요구·TLS·secret redaction·rate limit. 성능은 event-loop lag, pool wait, GC/heap, 처리량, 오류율 및 p95/p99를 같은 workload로 측정.
 
 공식 참고: [Node.js](https://nodejs.org/en/learn), [Express](https://expressjs.com/), [Fastify](https://fastify.dev/docs/latest/), [NestJS](https://docs.nestjs.com/).
+
+
+## 계층별 구현 규칙과 자료구조 선택
+
+Node 런타임, Express/NestJS 프레임워크; controller middleware → service 함수/클래스 → repo. JS 런타임 검증 필수, TS interface 소거, schema 검증. I/O 강점, CPU 반복 이벤트 루프 차단.
+
+| 구문 / 자료구조 | 적용 이유 및 주의점 |
+|---|---|
+| const / let / var / export / import | 블록 const/let, var 함수 스코프; ESM 명시 export/import. |
+| Array / push / map / filter / reduce | 동적 이종 배열, push 변경, map/filter 새 배열, reduce 누적. |
+| Map / Set / object | Map 모든 키 타입, Set 유일, 미신뢰 키 null-prototype 객체 또는 Map. |
+| for...of / for...in / forEach | 값·열거 키·콜백, forEach async 대기 안 됨. |
+| Number.isSafeInteger / BigInt | amount 안전정수 검증, BigInt 직접 JSON 불가. |
+| async / await / try / finally | async driver await, finally client 반환, 무제한 Promise 생성 금지. |
+
+공식 문서: https://nodejs.org/api/ · https://expressjs.com/ · https://docs.nestjs.com/
+
+
+## 실행 가능한 JavaScript async 서비스·controller
+
+node order-layers.mjs 실행. async repository fixture I/O 결과 모델, tenant·DTO 검증; 실제 인증/HTTP 아님. Node 24 또는 프로젝트 지원 런타임.
+
+```javascript
+import assert from "node:assert/strict";
+class Money {
+  #minor;
+  constructor(n){if(!Number.isSafeInteger(n)||n<0)throw new TypeError("amount");this.#minor=n;}
+  get minor(){return this.#minor;}
+}
+class ServiceImpl {
+  constructor(repo){this.repo=repo;}
+  async search(tenant,{page,size,q},signal){
+    if(!Number.isSafeInteger(page)||page<0||page>1000||!Number.isSafeInteger(size)||size<1||size>100||typeof q!=="string"||q.length>100)throw new TypeError("query");
+    const rows=await this.repo.rows(tenant,signal);
+    const totals=new Map();
+    for(const {customer,amount} of rows){
+      signal?.throwIfAborted();
+      if(!customer.includes(q))continue;
+      const next=(totals.get(customer)??0)+new Money(amount).minor;
+      if(!Number.isSafeInteger(next))throw new RangeError("sum");
+      totals.set(customer,next);
+    }
+    const ordered=Array.from(totals,([customer,amountMinor])=>({customer,amountMinor}));
+    ordered.sort((a,b)=>a.customer<b.customer?-1:a.customer>b.customer?1:0);
+    const start=page*size;
+    return {items:ordered.slice(start,start+size),total:ordered.length};
+  }
+}
+async function controller(service,principal,query,signal){return service.search(principal.tenant,query,signal);}
+const repo={async rows(tenant){return tenant==="a"?[{customer:"Kim",amount:100},{customer:"Kim",amount:200}]:[];}};
+const result=await controller(new ServiceImpl(repo),{tenant:"a"},{page:0,size:10,q:"Kim"});
+assert.deepEqual(result,{items:[{customer:"Kim",amountMinor:300}],total:1});
+console.log("Node order layers OK");
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | 내장 strict 검증, npm 의존 없음. |
+| 2 | 불변 값 객체 wrapper. |
+| 3 | 클래스 외부 접근 불가 private 필드. |
+| 4 | 안전 정수 검증 후 private 상태 대입. |
+| 5 | getter 값 반환, setter 없음. |
+| 6 | 값 클래스 종료. |
+| 7 | repo 의존 구체 서비스. |
+| 8 | 생성자 주입, repo rows 메서드 계약. |
+| 9 | 요청 DTO 구조분해·취소 signal, Promise 반환. |
+| 10 | 페이징 전 strict 인자 검증. |
+| 11 | 인증 tenant 범위 async repo await. |
+| 12 | Map prototype-key 공격 회피, 다양한 키. |
+| 13 | for...of 행 구조분해, 배열/iterable 가능. |
+| 14 | 선택 signal 취소 확인. |
+| 15 | 리터럴 검색·대소문자 구분. |
+| 16 | nullish 기본값 0 유지, VO 검증. |
+| 17 | 안전정수 밖 합계 감지. |
+| 18 | set(key,value) 삽입/갱신. |
+| 19 | 반복 종료, 기대 O(n) 집계. |
+| 20 | Map entry→새 응답 DTO 배열. |
+| 21 | 비교 음/양/0, 결정 순서, 지역 배열 변경. |
+| 22 | 검증 후 0기반 offset. |
+| 23 | slice 새 얕은 복사·전체 그룹 total. |
+| 24 | async use case 종료. |
+| 25 | 서비스 클래스 종료. |
+| 26 | 인증 principal·검증 요청 adapter, Promise 반환. |
+| 27 | tenant 필터 합성 async fixture. |
+| 28 | ESM top-level await, 계층 연결 후 호출. |
+| 29 | 정확 DTO·total 검증. |
+| 30 | 성공 출력. |
+
+Express/Nest adapter 인증 principal·엄격 query 변환; Number(" ")=0, 빈값/잘못된 형식 사전 거부. pg pool.query SQL tenant_id=$1 LIMIT $2 OFFSET $3, [tenant,size,offset] 순서 bind. 임의 sort SQL 금지·allowlist.
+
+
+## TypeScript / Express route 및 타입 인자
+
+폴더 src/modules/orders/{controller,service,repository,dto}, src/auth, infrastructure/db, config. Express 및 res.locals.tenant 설정 검증 인증 middleware 전제 부분 구현. TS 컴파일 검사와 런타임 검증 필요.
+
+```typescript
+import {Router,type Request,type Response,type NextFunction} from "express";
+type OrderQuery={page:number;size:number;q:string};
+type Item={customer:string;amountMinor:number};
+interface OrderService{search(tenant:string,q:OrderQuery):Promise<{items:Item[];total:number}>;}
+export function createOrdersRouter(service:OrderService){
+ const router=Router();
+ router.get("/api/orders",async(req:Request,res:Response,next:NextFunction)=>{
+  try{
+   const tenant:unknown=res.locals.tenant;
+   if(typeof tenant!=="string"||!tenant)return res.sendStatus(401);
+   const parse=(v:unknown,d:number)=>v===undefined?d:typeof v==="string"&&/^\d+$/.test(v)?Number(v):NaN;
+   const page=parse(req.query.page,0),size=parse(req.query.size,25),q=req.query.q??"";
+   if(!Number.isSafeInteger(page)||page<0||page>1000||!Number.isSafeInteger(size)||size<1||size>100||typeof q!=="string"||q.length>100)return res.status(400).json({error:"Invalid query"});
+   return res.json(await service.search(tenant,{page,size,q}));
+  }catch(e){next(e);}
+ });
+ return router;
+}
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | 런타임 Router 및 소거 type-only import. |
+| 2 | DTO 컴파일 타입 형태. |
+| 3 | 응답 항목 타입. |
+| 4 | 구조적 서비스 계약·async envelope. |
+| 5 | factory 서비스 주입, named export. |
+| 6 | 독립 라우터 생성. |
+| 7 | GET callback req/res/next 인자. |
+| 8 | Promise 거부 처리 및 오류 middleware 위임. |
+| 9 | 검증 middleware 출력 unknown에서 좁히기. |
+| 10 | 인증 없음 401, client tenant 불신. |
+| 11 | 엄격 단일 정수 query; 배열/객체/공백 거부, 누락만 기본값. |
+| 12 | query에서 인자 추출, q nullish 기본값. |
+| 13 | 런타임 DTO 검증 및 JSON 400. |
+| 14 | interface await 및 응답 직렬화. |
+| 15 | 오류 middleware 상태·일반 메시지·trace ID 매핑. |
+| 16 | route 등록 종료. |
+| 17 | app.use 인증 middleware와 함께 router 반환. |
+| 18 | factory 종료. |
+
+NestJS는 @Controller/@Get/@Query DTO, 인증 Guard·ValidationPipe·class-validator, @Injectable Service, repository token; 정책별 transform/whitelist/forbidNonWhitelisted. 위 adapter는 참고 프레임워크 부분 코드, 여기서 실행 검증 아님.

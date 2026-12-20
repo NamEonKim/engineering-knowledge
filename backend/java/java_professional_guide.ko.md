@@ -356,3 +356,185 @@ DB 커넥션 풀 20개, 평균 커넥션 점유 100ms면 이론 상한 약 200 �
 | 개발/통합·운영 진단 | thread dump·SQL transaction age·rollback log·self-invocation 테스트 |
 | 장애 시 완화·복구 | 경계 분리·짧은 transaction, 이전 호환 artifact 적용 |
 | 종료 및 검수 | rollback·동시 요청·outbox 원자성 검증 |
+
+
+## 계층별 구현 규칙과 자료구조 선택
+
+Controller는 HTTP 요청 DTO 검증·인증 tenant 추출, ServiceImpl은 업무 규칙·트랜잭션, Repository는 SQL 바인딩. Entity 영속 상태, VO 불변 업무 값, DTO 전송 형태. 일부 기업 VO=화면 객체이므로 규칙 명시.
+
+| 구문 / 자료구조 | 적용 이유 및 주의점 |
+|---|---|
+| public / private / final / static | 접근 범위, 참조 재대입 금지, 클래스 멤버; final 내부 객체 불변 아님. |
+| record / interface / implements | record 접근자, interface 계약, implements 구현. |
+| int[] / Order[] | 고정 길이·인덱스 접근, 기본형 배열 박싱 방지. |
+| List<T> / ArrayList<T> | 인터페이스 vs 동적 배열, add 분할상환 O(1), get O(1), 중간 삽입 O(n). |
+| Map<K,V> / HashMap<K,V> / LinkedHashMap | 기대 O(1) 조회, HashMap 순서 미보장, LinkedHashMap 삽입순서. |
+| for / enhanced for / while / stream | 인덱스·행 반복·제한 커서·순수 변환, 공유 변경 금지. |
+| BigDecimal / long / Math.addExact | 정확 소수 또는 최소 단위 정수, 오버플로 검증. |
+| Optional<T> / throws | 조회 부재 표현, controller advice 예외 변환. |
+
+공식 문서: https://dev.java/learn/ · https://docs.spring.io/spring-framework/reference/web/webmvc.html
+
+
+## 실행 가능한 주문 계층별 코드
+
+OrderLayers.java 저장 후 java OrderLayers.java. JDK 단독 Controller 경계 실습이며 Spring 서버 아님. tenant는 인증 adapter 인자. 고객별 집계 후 정렬·페이징.
+
+```java
+import java.util.*;
+class OrderLayers {
+    record Query(int page, int size, String q) {}
+    record Money(long minor) {
+        Money { if (minor < 0) throw new IllegalArgumentException("negative"); }
+    }
+    record Row(String tenant, String customer, Money amount) {}
+    record Item(String customer, long amountMinor) {}
+    record Page(List<Item> items, int total) {}
+    interface Repository { List<Row> findByTenant(String tenant); }
+    interface Service { Page search(String tenant, Query request); }
+    static final class ServiceImpl implements Service {
+        private final Repository repo;
+        ServiceImpl(Repository repo) { this.repo=Objects.requireNonNull(repo); }
+        public Page search(String tenant, Query request) {
+            if (request.page()<0 || request.page()>1000 || request.size()<1 || request.size()>100) throw new IllegalArgumentException("page");
+            String q=Objects.requireNonNull(request.q()).strip();
+            Map<String,Long> totals=new HashMap<>();
+            for (Row row:repo.findByTenant(tenant)) {
+                if (!row.tenant().equals(tenant) || !row.customer().contains(q)) continue;
+                totals.merge(row.customer(),row.amount().minor(),Math::addExact);
+            }
+            List<Item> ordered=new ArrayList<>();
+            for (var e:totals.entrySet()) ordered.add(new Item(e.getKey(),e.getValue()));
+            ordered.sort(Comparator.comparing(Item::customer));
+            int from=Math.min(ordered.size(),request.page()*request.size());
+            int to=Math.min(ordered.size(),from+request.size());
+            return new Page(List.copyOf(ordered.subList(from,to)),ordered.size());
+        }
+    }
+    record Controller(Service service) {
+        Page get(String principalTenant,int page,int size,String q) {
+            return service.search(principalTenant,new Query(page,size,q));
+        }
+    }
+    public static void main(String[] args) {
+        Repository repo=t->List.of(new Row("a","Kim",new Money(100)),new Row("a","Kim",new Money(200)),new Row("b","Kim",new Money(999)));
+        Page p=new Controller(new ServiceImpl(repo)).get("a",0,10,"Kim");
+        if(p.total()!=1||p.items().get(0).amountMinor()!=300) throw new AssertionError(p);
+        System.out.println("Java order layers OK");
+    }
+}
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | 컬렉션·Comparator·Objects import; 운영은 명시 import 권장. |
+| 2 | 소스 파일 직접 실행, 실습 기본 package. |
+| 3 | 요청 DTO: 0기반 페이지 및 검색어. |
+| 4 | VO: 화폐 최소 단위, 불변 record. |
+| 5 | compact 생성자 불변조건 검증. |
+| 6 | 값 객체 종료. |
+| 7 | tenant 범위 내부 행. |
+| 8 | 응답 DTO 내부 tenant/VO 숨김. |
+| 9 | 페이지 envelope, 페이지 전 total. |
+| 10 | 영속 계약에 인증 tenant 전달. |
+| 11 | 업무 인터페이스 응답 DTO 반환. |
+| 12 | stateless 구현, final 클래스, 계약 구현. |
+| 13 | private 생성자 주입 참조. |
+| 14 | this 필드와 매개변수 구분, null 거부. |
+| 15 | 신뢰 tenant 및 요청 DTO로 public 구현. |
+| 16 | 단락 OR 입력 검증 후 정수 연산. |
+| 17 | null 확인 및 공백 제거. |
+| 18 | 요청 지역 해시맵, 고객 키, 기대 O(1) 조회. |
+| 19 | 향상 for 단일 행 순회. |
+| 20 | 추가 tenant 검증, continue 불일치 건너뜀. |
+| 21 | merge(key,value,BiFunction) 삽입 또는 checked 합산. |
+| 22 | 기대 O(n) 집계, 그룹 k 메모리. |
+| 23 | 정렬용 동적 응답 리스트. |
+| 24 | entrySet 직접 순회 후 DTO 추가. |
+| 25 | 메서드 참조 고객 기준 결정적 정렬 O(k log k). |
+| 26 | 0기반 offset을 끝 위치로 제한. |
+| 27 | 끝 인덱스 미포함, 마지막 페이지 제한. |
+| 28 | subList view를 불변 응답 리스트로 복사, 전체 그룹 total. |
+| 29 | 검색 메서드 종료. |
+| 30 | 구현체 종료. |
+| 31 | DB 구현이 아닌 서비스 인터페이스 주입. |
+| 32 | HTTP adapter 인증 tenant와 바인딩 query 인자 전달. |
+| 33 | DTO 생성, 업무 위임. |
+| 34 | Controller 메서드 종료. |
+| 35 | Controller 종료. |
+| 36 | 진입점, 명령행 String 배열. |
+| 37 | 타 tenant 포함 fixture 람다로 방어 검증. |
+| 38 | 세 계층 연결·첫 페이지 호출. |
+| 39 | 집계 및 격리 검증. |
+| 40 | 검증 성공 출력. |
+| 41 | main 종료. |
+| 42 | 클래스 종료. |
+
+대량 데이터는 SQL GROUP BY, tenant_id=? 바인딩, 안정 ORDER BY/LIMIT/OFFSET; 그룹 count 별도. 전체 DB 행 메모리 로딩 운영 금지.
+
+
+## Spring MVC adapter·DTO·JDBC 매개변수
+
+Spring Boot 폴더: controller/OrderController.java, service/OrderService.java, service/impl/OrderServiceImpl.java, dto/OrderQuery.java, vo/Money.java, repository/OrderRepository.java, config/SecurityConfig.java. 앞선 계약을 public package 클래스로 분리. 아래는 Web/JDBC/Security 및 앱 정의 인증 TenantPrincipal·DTO·서비스 전제의 부분 코드.
+
+```java
+import org.springframework.web.bind.annotation.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Repository;
+import java.util.List;
+@RestController
+@RequestMapping("/api/orders")
+class OrderController {
+    private final OrderService service;
+    OrderController(OrderService service){this.service=service;}
+    @GetMapping
+    OrderPage list(@AuthenticationPrincipal TenantPrincipal principal,
+        @RequestParam(defaultValue="0") int page,
+        @RequestParam(defaultValue="25") int size,
+        @RequestParam(defaultValue="") String q){
+        return service.search(principal.tenantId(),new OrderQuery(page,size,q));
+    }
+}
+@Repository
+class JdbcOrders {
+    private final JdbcTemplate jdbc;
+    JdbcOrders(JdbcTemplate jdbc){this.jdbc=jdbc;}
+    List<OrderRow> find(String tenant,int limit,int offset){
+        return jdbc.query("SELECT id,amount_minor FROM orders WHERE tenant_id=? ORDER BY id LIMIT ? OFFSET ?",
+            (rs,i)->new OrderRow(rs.getLong("id"),rs.getLong("amount_minor")),tenant,limit,offset);
+    }
+}
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | 라우팅·매개변수 바인딩 annotation. |
+| 2 | prepared 인자 바인딩 및 행 매핑 도구. |
+| 3 | 보안 컨텍스트 인증 principal 주입. |
+| 4 | 영속 컴포넌트 스캔 표시. |
+| 5 | 타입 지정 리스트 반환. |
+| 6 | message converter DTO JSON 직렬화. |
+| 7 | 클래스 공통 route prefix. |
+| 8 | HTTP 경계, 업무 로직 아님. |
+| 9 | 인터페이스 의존. |
+| 10 | Spring 컨테이너 생성자 주입. |
+| 11 | GET 메서드 처리. |
+| 12 | 사용자 정의 인증 principal, 인증 설정 별도. |
+| 13 | 정수 query 기본 0, 잘못된 형식 400. |
+| 14 | 기본 25, 서비스 100 제한. |
+| 15 | 선택 리터럴 검색, 서비스 길이 검증. |
+| 16 | 인증 tenant만 사용, DTO 생성·위임. |
+| 17 | action 종료. |
+| 18 | Controller 종료. |
+| 19 | 컴포넌트 스캔 영속 bean. |
+| 20 | SQL adapter. |
+| 21 | 설정 template 주입, 연결 풀 관리. |
+| 22 | 생성자 주입. |
+| 23 | 호출 전 서비스 페이징 검증. |
+| 24 | 고정 SQL 자리표시자 바인딩(PostgreSQL 계열). |
+| 25 | RowMapper ResultSet/행 번호, 인자 순서대로 바인딩. |
+| 26 | 조회 종료. |
+| 27 | Repository 종료. |
+
+OrderQuery·OrderRow·OrderPage record, OrderService interface와 @Service 구현, 필요 @Transactional, ControllerAdvice 400. TenantPrincipal은 인증 검증 매핑, 클라이언트 tenant 헤더 불신. MyBatis #{value} 바인딩, 문자열 치환 금지.

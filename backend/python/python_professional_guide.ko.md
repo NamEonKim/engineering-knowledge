@@ -349,3 +349,180 @@ DB-API 바인딩, 요청별 연결/트랜잭션, 드라이버 스레드 안전 �
 
 - https://docs.python.org/3/tutorial/
 - https://docs.python.org/3/library/
+
+
+## 계층별 구현 규칙과 자료구조 선택
+
+Controller(FastAPI router/Django view) → service → repository. Protocol 구조 인터페이스, Impl 명명 선택; dataclass VO/Pydantic DTO. 빠른 API·AI 통합 강점.
+
+| 구문 / 자료구조 | 적용 이유 및 주의점 |
+|---|---|
+| def / self / return / class | 함수, 명시 self receiver, 반환, 클래스. |
+| list / tuple / array.array | 동적 참조 리스트, 고정 tuple, 동일 숫자 타입 압축 배열. |
+| dict / set / defaultdict | 해시 맵·유일 membership·누락 factory. |
+| for / enumerate / while | 행 순회·인덱스 값 쌍·제한 cursor. |
+| comprehension / generator | 즉시 리스트 vs 지연 iterator, 무제한 DB 데이터 메모리 적재 금지. |
+| int / Decimal / None | 임의정밀도 정수, 문자열 Decimal, 부재. |
+| async def / await / with / try | 비동기 I/O await, 동기 I/O 차단, 자원 정리. |
+
+공식 문서: https://docs.python.org/3/library/ · https://fastapi.tiangolo.com/tutorial/
+
+
+## 실행 가능한 Python Controller-Service-Repository 및 SQL
+
+python order_layers.py 실행. 메모리 SQLite, 호출자 연결 수명. 소량 검색·집계 실습이며 대량은 SQL 집계와 페이징.
+
+```python
+from dataclasses import dataclass
+from typing import Protocol
+import sqlite3
+@dataclass(frozen=True)
+class Query:
+    page: int
+    size: int
+    q: str
+@dataclass(frozen=True)
+class Money:
+    minor: int
+    def __post_init__(self):
+        if type(self.minor) is not int or self.minor<0: raise ValueError("amount")
+class Repository(Protocol):
+    def rows(self,tenant:str)->list[tuple[str,int]]: ...
+class SqlRepository:
+    def __init__(self,conn:sqlite3.Connection): self.conn=conn
+    def rows(self,tenant:str)->list[tuple[str,int]]:
+        return self.conn.execute("SELECT customer,amount_minor FROM orders WHERE tenant=?", (tenant,)).fetchall()
+@dataclass(frozen=True)
+class Item:
+    customer:str
+    amount_minor:int
+class ServiceImpl:
+    def __init__(self,repo:Repository): self.repo=repo
+    def search(self,tenant:str,query:Query)->dict:
+        if type(query.page) is not int or type(query.size) is not int or not 0<=query.page<=1000 or not 1<=query.size<=100: raise ValueError("page")
+        if not isinstance(query.q,str) or len(query.q)>100: raise ValueError("search")
+        totals:dict[str,int]={}
+        for customer,amount in self.repo.rows(tenant):
+            if query.q.strip().casefold() not in customer.casefold(): continue
+            totals[customer]=totals.get(customer,0)+Money(amount).minor
+        ordered=[Item(k,v) for k,v in sorted(totals.items())]
+        start=query.page*query.size
+        return {"items":[{"customer":x.customer,"amountMinor":x.amount_minor} for x in ordered[start:start+query.size]],"total":len(ordered)}
+def controller(service:ServiceImpl,principal_tenant:str,page:int,size:int,q:str):
+    return service.search(principal_tenant,Query(page,size,q))
+def main():
+    conn=sqlite3.connect(":memory:")
+    try:
+        conn.execute("CREATE TABLE orders(tenant TEXT,customer TEXT,amount_minor INTEGER)")
+        conn.executemany("INSERT INTO orders VALUES(?,?,?)",[("a","Kim",100),("a","Kim",200),("b","Kim",999)])
+        result=controller(ServiceImpl(SqlRepository(conn)),"a",0,10,"kim")
+        assert result=={"items":[{"customer":"Kim","amountMinor":300}],"total":1},result
+        print("Python order layers OK")
+    finally: conn.close()
+if __name__=="__main__": main()
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | 생성자·동등성 생성 decorator. |
+| 2 | 구조 인터페이스. |
+| 3 | 표준 SQL driver. |
+| 4 | 초기화 뒤 필드 변경 금지. |
+| 5 | 요청 DTO. |
+| 6 | 0기반 page 타입 힌트, 런타임 검증 아님. |
+| 7 | 서비스 size 검증. |
+| 8 | 문자열 검색. |
+| 9 | 불변 VO. |
+| 10 | 최소 단위 값, entity 식별자 아님. |
+| 11 | 최소 단위 정수. |
+| 12 | dataclass init 뒤 hook. |
+| 13 | bool/비정수 및 음수 거부. |
+| 14 | 구조 계약 구현 가능. |
+| 15 | tenant 범위 행 tuple 반환. |
+| 16 | SQL 구현체. |
+| 17 | 인스턴스 필드에 연결 주입. |
+| 18 | 타입 지정 인자·반환 힌트. |
+| 19 | 단일 tuple bind; fetchall 소량만. |
+| 20 | 불변 응답 DTO. |
+| 21 | 영속 entity 아닌 응답. |
+| 22 | 그룹 키. |
+| 23 | 집계 금액. |
+| 24 | 업무 구현체. |
+| 25 | Protocol 의존 주입. |
+| 26 | 요청 단위 집계 및 envelope 반환. |
+| 27 | 타입·범위 검증 bool 거부. |
+| 28 | 검색 입력 검증. |
+| 29 | 요청 지역 해시 map. |
+| 30 | 행 tuple unpack. |
+| 31 | 대소문자 무시 검색, 불일치 건너뜀. |
+| 32 | dict.get(key,기본값) 최초 행, VO 검증. |
+| 33 | entry tuple 정렬·comprehension 리스트 생성. |
+| 34 | 0기반 offset. |
+| 35 | 슬라이스 끝 제한, 명시 DTO 매핑. |
+| 36 | adapter 인자; tenant 인증, 나머지 미신뢰. |
+| 37 | DTO 생성·위임. |
+| 38 | main 격리 연결 생성. |
+| 39 | 임시 SQLite. |
+| 40 | 검증 실패 시도 연결 종료. |
+| 41 | 합성 스키마 생성. |
+| 42 | tuple별 bind, 타 tenant fixture. |
+| 43 | 계층 주입 후 조회. |
+| 44 | 집계·tenant 격리 검증. |
+| 45 | 검증 성공 출력. |
+| 46 | 항상 획득한 자원 닫기. |
+| 47 | 직접 실행만, import 부작용 없음. |
+
+
+
+
+## FastAPI query 바인딩·응답 DTO·controller 의존성
+
+폴더: api/orders.py, services/orders.py, domain/money.py, schemas/orders.py, repositories/sql.py, core/auth.py, tests/. 앱 정의 인증 검증·연결 의존 전제 부분 코드. 동기 sqlite3는 sync def endpoint.
+
+```python
+from typing import Annotated
+from fastapi import APIRouter,Depends,Query as Param,HTTPException
+from pydantic import BaseModel
+from .services import ServiceImpl,Query
+from .dependencies import require_tenant,get_service
+router=APIRouter(prefix="/api/orders",tags=["orders"])
+class ItemResponse(BaseModel):
+    customer:str
+    amountMinor:int
+class PageResponse(BaseModel):
+    items:list[ItemResponse]
+    total:int
+@router.get("",response_model=PageResponse)
+def list_orders(tenant:Annotated[str,Depends(require_tenant)],
+    service:Annotated[ServiceImpl,Depends(get_service)],
+    page:Annotated[int,Param(ge=0,le=1000)]=0,
+    size:Annotated[int,Param(ge=1,le=100)]=25,
+    q:Annotated[str,Param(max_length=100)]=""):
+    try: return service.search(tenant,Query(page,size,q))
+    except ValueError as exc: raise HTTPException(status_code=400,detail="Invalid query") from exc
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | 타입 및 메타데이터. |
+| 2 | 라우터·의존·쿼리 검증·예외, Param 별칭. |
+| 3 | 런타임 스키마 검증. |
+| 4 | 앱 service/DTO import. |
+| 5 | 앱 정의 인증 tenant·요청 service. |
+| 6 | 공통 prefix 및 OpenAPI 태그. |
+| 7 | 내부 필드 노출 방지 schema. |
+| 8 | 고객 그룹. |
+| 9 | 응답 camelCase. |
+| 10 | envelope schema. |
+| 11 | 타입 중첩 리스트. |
+| 12 | 그룹 수. |
+| 13 | GET 경로 및 응답 검증. |
+| 14 | 의존에서 인증 principal 및 인가. |
+| 15 | factory repo 주입·DB 수명 관리. |
+| 16 | 호출 전 범위·기본값. |
+| 17 | 페이지 크기 제한. |
+| 18 | 검색 길이 검증. |
+| 19 | use case 위임 후 응답 직렬화. |
+| 20 | 잘못된 입력 매핑, 내부 예외 노출 금지. |
+
+앱 router 등록, require_tenant는 검증 세션/토큰에서 식별, get_service 연결 yield/close. 인증 401/403, schema 검증 422, 업무 query 400.
