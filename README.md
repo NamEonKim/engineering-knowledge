@@ -35,6 +35,21 @@ A practical knowledge base for building, shipping, and operating software. Brows
   - `database/`
     - `snowflake/`
       - [github-actions-integration-guide.md](database/snowflake/github-actions-integration-guide.md) · [한국어](database/snowflake/github-actions-integration-guide.ko.md)
+  - `enterprise-systems/`
+    - `erp/`
+      - [01-erp-fundamentals.md](enterprise-systems/erp/01-erp-fundamentals.md) · [한국어](enterprise-systems/erp/01-erp-fundamentals.ko.md)
+      - [02-odoo-vs-sap.md](enterprise-systems/erp/02-odoo-vs-sap.md) · [한국어](enterprise-systems/erp/02-odoo-vs-sap.ko.md)
+      - [03-business-process-management.md](enterprise-systems/erp/03-business-process-management.md) · [한국어](enterprise-systems/erp/03-business-process-management.ko.md)
+      - [04-erp-dashboard-and-analytics.md](enterprise-systems/erp/04-erp-dashboard-and-analytics.md) · [한국어](enterprise-systems/erp/04-erp-dashboard-and-analytics.ko.md)
+      - [05-odoo-development.md](enterprise-systems/erp/05-odoo-development.md) · [한국어](enterprise-systems/erp/05-odoo-development.ko.md)
+      - [06-sap-abap-development.md](enterprise-systems/erp/06-sap-abap-development.md) · [한국어](enterprise-systems/erp/06-sap-abap-development.ko.md)
+      - [07-erp-system-architecture.md](enterprise-systems/erp/07-erp-system-architecture.md) · [한국어](enterprise-systems/erp/07-erp-system-architecture.ko.md)
+      - [08-erp-implementation-strategy.md](enterprise-systems/erp/08-erp-implementation-strategy.md) · [한국어](enterprise-systems/erp/08-erp-implementation-strategy.ko.md)
+      - [09-erp-cost-optimization-and-roi.md](enterprise-systems/erp/09-erp-cost-optimization-and-roi.md) · [한국어](enterprise-systems/erp/09-erp-cost-optimization-and-roi.ko.md)
+      - [10-erp-security-and-governance.md](enterprise-systems/erp/10-erp-security-and-governance.md) · [한국어](enterprise-systems/erp/10-erp-security-and-governance.ko.md)
+      - [11-erp-integration-and-automation.md](enterprise-systems/erp/11-erp-integration-and-automation.md) · [한국어](enterprise-systems/erp/11-erp-integration-and-automation.ko.md)
+      - [12-enterprise-case-studies.md](enterprise-systems/erp/12-enterprise-case-studies.md) · [한국어](enterprise-systems/erp/12-enterprise-case-studies.ko.md)
+      - [README.md](enterprise-systems/erp/README.md) · [한국어](enterprise-systems/erp/README.ko.md)
   - `tutorials/`
     - [git-branch-workflow.md](tutorials/git-branch-workflow.md)
     - `api-testing/`
