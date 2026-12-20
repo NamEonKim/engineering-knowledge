@@ -14,7 +14,15 @@ def prepare():
             continue
         target = DEST / rel
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, target)
+        # MkDocs Unicode slugifier collapses the two spaces surrounding '+'.
+        # Normalize two legacy GitHub-style anchors only in the staged copy.
+        content = path.read_text(encoding="utf-8")
+        if rel.as_posix() in {
+            "ai-engineering/llm/ai-solution-adoption-and-llm-engineering-guide.md",
+            "ai-engineering/llm/ai-solution-adoption-and-llm-engineering-guide.ko.md",
+        }:
+            content = content.replace("#7-illustrative-flutter--firebase-architecture", "#7-illustrative-flutter-firebase-architecture").replace("#7-flutter--firebase-예시-아키텍처", "#7-flutter-firebase-예시-아키텍처")
+        target.write_text(content, encoding="utf-8")
     # MkDocs may map README to index; explicit root index prevents ambiguity.
     # Let MkDocs handle README aliases in each directory.
     print(f"Staged {len(list(DEST.rglob('*.md')))} documents")
