@@ -1,5 +1,12 @@
 # Engineering Knowledge
 
+## New here? Start with the complete engineering lifecycle
+
+> **Recommended path:** [Start Here](start-here/README.md) → [System Lifecycle](start-here/01-system-lifecycle.md) → [First Service Lab](start-here/02-first-service-lab.md) → [Architecture Review](start-here/03-architecture-review.md) → [CI/CD Zero to Production](cloud-devops/ci-cd/11-zero-to-production.md) → [Operations & AIOps](operations/README.md) → [Incident Response](operations/02-incident-response.md).
+>
+> This is a documentation repository, not a ready-to-run application. Validate version compatibility, security, and environment-specific configuration before reuse.
+
+
 A practical knowledge base for building, shipping, and operating software. Most guides are available in English and Korean; choose the edition that works best for you.
 
 ## Backend
