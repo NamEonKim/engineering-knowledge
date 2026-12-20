@@ -63,3 +63,17 @@ flowchart LR
 - [Omniverse OpenUSD developer guide](https://docs.omniverse.nvidia.com/dev-guide/latest/dev-usd.html)
 - [Omniverse documentation](https://docs.omniverse.nvidia.com/)
 - [Foxconn digital twins](https://www.nvidia.com/en-us/case-studies/foxconn-develops-physical-ai-enabled-smart-factories-with-digital-twins/)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 좌표·단위·USD asset 참조 불일치
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | USD asset 버전·좌표계·metersPerUnit 검토 |
+| 개발/통합·운영 진단 | 대표 장면에서 실제 측정값과 변환 계층, asset resolver 로그 비교 |
+| 장애 시 완화·복구 | 검증된 stage snapshot으로 복귀, 원격 참조 변경 분리 |
+| 종료 및 검수 | 치수·센서 타임스탬프·재현성 검증 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

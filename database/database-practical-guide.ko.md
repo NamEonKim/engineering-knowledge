@@ -438,3 +438,17 @@ DBA(Database Administrator)는 단순히 SQL을 실행하는 역할이 아니라
 - [Quest Toad 제품군](https://www.quest.com/toad/)
 
 설치와 운영 절차는 반드시 대상 버전·에디션의 최신 공식 안내를 확인하세요. 커뮤니티 Q&A와 블로그는 실무 팁을 찾는 데 유용하지만, 운영 명령의 권한·복구·라이선스 기준은 제품 공식 문서와 조직 표준으로 검증해야 합니다.
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** lock wait·connection pool·복제 지연
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | DB 버전·driver·migration·백업 복원 확인 |
+| 개발/통합·운영 진단 | Postgres pg_stat_activity/pg_locks 또는 DB별 동등 view 및 실행 계획 확인 |
+| 장애 시 완화·복구 | 긴 transaction 원인 제거, 승인된 rollback/roll-forward; 무작정 kill 금지 |
+| 종료 및 검수 | 업무 대사·blocking session·p95·replica lag 검증 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)

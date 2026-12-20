@@ -42,3 +42,17 @@ Progress from normalized telemetry and topology → evidence-linked alert enrich
 ## Validation
 
 Confirm dashboard SLIs, alert routing, trace IDs, service version labels, retention and security controls. Verify observability tooling also has health monitoring and escalation. See [Incident response](02-incident-response.md), [OpenTelemetry docs](https://opentelemetry.io/docs/), [Prometheus docs](https://prometheus.io/docs/introduction/overview/) and [Google SRE](https://sre.google/workbook/).
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** collector outage confused with service outage
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define independent probe and pipeline SLO |
+| Development/integration and diagnosis | inspect queue, drops, targets and user path separately |
+| Mitigation and recovery | restore collector config; require evidence for service changes |
+| Exit and acceptance | verify independent probe and telemetry recovery |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

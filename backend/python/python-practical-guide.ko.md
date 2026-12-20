@@ -284,3 +284,17 @@ Python에서는 각 Vector DB의 지원 클라이언트, HTTP API, 프레임워�
 - [OWASP Machine Learning Security Top 10](https://owasp.org/www-project-machine-learning-security-top-10/)
 
 Python 패키지 API는 빠르게 바뀝니다. 대상 런타임/라이브러리 버전의 설치, 보안 지침, 라이선스, 동작을 확인하세요.
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 패키지 ABI 충돌·event loop 차단
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | python -VV, virtual environment, python -m pip check 및 lock 확인 |
+| 개발/통합·운영 진단 | traceback 최초 원인, event-loop lag, blocking I/O 추적 |
+| 장애 시 완화·복구 | 환경 재생성, 검증된 lock 배포; blocking 작업 분리 |
+| 종료 및 검수 | 깨끗한 환경 설치·테스트·부하 지연 검증 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

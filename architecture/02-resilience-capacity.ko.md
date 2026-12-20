@@ -13,3 +13,17 @@
 
 ## 검증
 [동시성 실습](../hands-on-labs/README.ko.md) 뒤 비운영 부하 시험을 실시한다: 일정 도착률, 대표 payload, warm-up, 정상, 급증, 복구. RPS, p50/p95/p99, 업무 성공률, DB 풀 대기, 큐 깊이, CPU throttling, DB I/O, 재시도·발생기 포화를 함께 기록한다. 한 번에 변수 하나만 바꾼다. Principal은 병목이 독립 확장 가능한 경우에만 scale-out을 승인한다. DB 포화 상황에서 API Pod 증가로 장애가 확대될 수 있다.
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** retry storm·queue runaway
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | 부하 모델·timeouts·retry budget·queue 상한 설정 |
+| 개발/통합·운영 진단 | arrival/service rate·queue age·error budget·downstream saturation 확인 |
+| 장애 시 완화·복구 | 부하 제한·circuit breaker·retry jitter, degraded mode 승인 |
+| 종료 및 검수 | 포화 해소와 정상화 후 backlog 처리 검증 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)

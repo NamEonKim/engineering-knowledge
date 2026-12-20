@@ -69,3 +69,17 @@ CPU load와 코어 수·가용 메모리·디스크/inode·리스닝 포트·서
 - [Google SRE monitoring](https://sre.google/sre-book/monitoring-distributed-systems/)
 - [Kubernetes debug](https://kubernetes.io/docs/tasks/debug/)
 - [Prometheus Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 복구했으나 데이터 손실·RTO 초과
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | RPO/RTO·백업 복원 시험·incident commander 역할 정의 |
+| 개발/통합·운영 진단 | synthetic probe와 사업 대사·복구 지점·타임라인 비교 |
+| 장애 시 완화·복구 | 승인된 DR 절차, 쓰기 재개 전 무결성 검증 |
+| 종료 및 검수 | 실측 RPO/RTO와 데이터 정확성 기록 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

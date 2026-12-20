@@ -9,3 +9,17 @@
 
 ## Staff/Principal
 풀 대기, 거래 시간, 락, dead tuple, 복제 지연, WAL/IO를 측정한다. 제한 백필과 하위 호환 migration으로 배포 실패를 줄인다. 복원 증적과 데이터 담당자를 지정한다. 내구성 커밋/페일오버 정책 검토 없이 복제 lag를 RPO와 동일시하지 않는다. 대표 데이터 및 성장률로 인덱스·파티션을 비교하고 조기 샤딩을 피한다. [용량 설계](../architecture/02-resilience-capacity.ko.md).
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** plan regression·deadlock
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | 대표 데이터 분포·통계·인덱스 및 isolation baseline |
+| 개발/통합·운영 진단 | EXPLAIN (without ANALYZE in production unless approved), pg_locks·deadlock logs |
+| 장애 시 완화·복구 | 쿼리/인덱스 변경 검증, transaction lock 순서 정렬·bounded retry |
+| 종료 및 검수 | row correctness·p95·deadlock retry·복제 영향 검증 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)

@@ -23,3 +23,17 @@ Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templ
 ## Additional advanced guide
 
 - [Identity and authorization](../security/02-identity-and-trust.md)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** authentication mistaken for authorization
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define identity, role/resource and tenant boundaries |
+| Development/integration and diagnosis | compare allow/deny matrix and audit logs |
+| Mitigation and recovery | revoke overbroad privileges and apply deny by default |
+| Exit and acceptance | verify negative tests, expiration and tenant isolation |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

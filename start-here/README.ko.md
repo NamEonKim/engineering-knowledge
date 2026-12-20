@@ -76,3 +76,17 @@ flowchart LR
 ## 2차 학습 경로
 
 [분야별 Intro·선수 지식·심화](../learning-paths/README.ko.md) · [실행 실습](../hands-on-labs/README.ko.md) · [문서 표준](../templates/README.ko.md)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 처음부터 복잡한 분산 환경 구축 실패
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | Python·Git·HTTP·DB 기초 및 실습 환경 확보 |
+| 개발/통합·운영 진단 | 단일 서비스 요청·DB·테스트 결과 우선 확인 |
+| 장애 시 완화·복구 | 작은 단일 서비스로 돌아가 계층별 복잡성 추가 |
+| 종료 및 검수 | 단일 서비스 통과 후 배포와 장애 실습 진행 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)

@@ -60,3 +60,17 @@ Code: files/branches/tags; Pull requests: review and required checks; Actions: w
 - [Windows](https://www.jenkins.io/doc/book/installing/windows/)
 - [Docker](https://www.jenkins.io/doc/book/installing/docker/)
 - [GitHub CLI manual](https://cli.github.com/manual/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** login, checkout or agent connection failure
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | review supported JDK, plugins, TLS and service auth |
+| Development/integration and diagnosis | inspect system log, nodes, plugins and first build error |
+| Mitigation and recovery | restore verified config backup, update plugins in stages |
+| Exit and acceptance | test checkout, agent build and restart |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

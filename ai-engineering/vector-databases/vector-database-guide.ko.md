@@ -223,3 +223,17 @@ matches = vector_store.similarity_search("How does this work?", k=5)
 ## 추가 심화 및 예제 정정
 
 [RDBMS 비교 및 제품별 쿼리](02-vector-db-practical.ko.md). Qdrant 예제의 임의 문자열 point ID는 정수 또는 UUID로 변경해야 한다. 기존 예제는 보존하고 후속 가이드에 실행 가능한 필터 예시를 추가했다.
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 벡터 차원·거리 함수·필터 불일치
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | embedding model revision·dimension·distance·payload index 확인 |
+| 개발/통합·운영 진단 | known vectors로 exact top-k 비교, 필터 전후 recall·p95 측정 |
+| 장애 시 완화·복구 | 새 collection에서 재색인, 검증 후 alias 전환; 혼합 차원 삽입 금지 |
+| 종료 및 검수 | 정확도·테넌트 격리·삭제·복구 실습 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md) · [Vector DB 제품별 장애와 검수](03-vector-failure-modes.ko.md)

@@ -49,3 +49,17 @@ GHCR은 GitHub 연동, Harbor는 자체 구축 OCI 레지스트리, 클라우드
 - [Docker multi-stage builds](https://docs.docker.com/build/building/multi-stage/)
 - [Docker build best practices](https://docs.docker.com/build/building/best-practices/)
 - [Buildx build reference](https://docs.docker.com/reference/cli/docker/buildx/build/)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 이미지 push/pull 권한·아키텍처 오류
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | docker info, registry 인증, 대상 CPU 확인 |
+| 개발/통합·운영 진단 | docker buildx imagetools inspect IMAGE 및 pull 로그 확인 |
+| 장애 시 완화·복구 | 태그 대신 검증 digest, 제한된 자격증명 재발행 |
+| 종료 및 검수 | 대상 노드에서 pull 및 smoke test |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

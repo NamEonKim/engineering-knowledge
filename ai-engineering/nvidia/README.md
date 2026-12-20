@@ -37,3 +37,17 @@ A December 2026 reference handbook for engineers, architects, platform/SRE teams
 - [NVIDIA Developer](https://developer.nvidia.com/)
 - [NGC Catalog](https://catalog.ngc.nvidia.com/)
 - [NVIDIA AI Enterprise](https://docs.nvidia.com/ai-enterprise/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** wrong GPU product selection
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | review workload, driver compatibility, GPU memory and support |
+| Development/integration and diagnosis | measure bottleneck and cost with small end-to-end benchmark |
+| Mitigation and recovery | redesign scope and use verified container/hardware combo |
+| Exit and acceptance | validate representative data, power and support limits |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

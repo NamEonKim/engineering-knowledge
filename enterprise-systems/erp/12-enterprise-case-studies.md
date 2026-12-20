@@ -83,3 +83,17 @@ HR system owns employee and attendance data; Korean payroll provider calculates 
 - [National Tax Service](https://www.nts.go.kr/english/main.do)
 - [Four Social Insurance Information Center](https://www.4insure.or.kr/)
 - [Korea Personal Information Protection Commission](https://www.pipc.go.kr/eng/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** case-study KPI not reproduced
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | record scale, regulation, legacy and data-quality differences |
+| Development/integration and diagnosis | compare local pilot using same denominator, period and control |
+| Mitigation and recovery | revise scope/hypothesis; do not scale failed pilot |
+| Exit and acceptance | measure against local baseline and obtain sign-off |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

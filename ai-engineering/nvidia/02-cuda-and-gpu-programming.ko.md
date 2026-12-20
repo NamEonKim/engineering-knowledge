@@ -80,3 +80,17 @@ np.testing.assert_allclose(cp.asnumpy(y), x * 2)
 - [CUDA Python introduction](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/intro-to-cuda-python.html)
 - [Multi-GPU systems](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/multi-gpu-systems.html)
 - [NCCL docs](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** CUDA OOM·잘못된 커널 결과
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | nvidia-smi, nvcc --version 및 compute capability 확인 |
+| 개발/통합·운영 진단 | CPU 기준값과 비교; 동기화 위치, peak allocated memory와 sanitizer 결과 확인 |
+| 장애 시 완화·복구 | 배치·청크 축소, 오류 커널 이전 버전 복원 |
+| 종료 및 검수 | 허용 오차·메모리·동기화 포함 latency 측정 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

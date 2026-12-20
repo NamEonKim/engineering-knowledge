@@ -358,3 +358,17 @@ ug mcp list --agents codex
   from screenshots or error logs before sharing them.
 - The GitHub MCP server's actual read/write scope depends on Databricks MCP
   permissions and the scope of the GitHub connection and authorization.
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** MCP initialization and discovery
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | compare transport, protocol and authentication |
+| Development/integration and diagnosis | inspect initialize, tools/list and redacted gateway logs |
+| Mitigation and recovery | restore known config, minimize permission, disable writes until approved |
+| Exit and acceptance | test read tool and rejection of unapproved writes |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

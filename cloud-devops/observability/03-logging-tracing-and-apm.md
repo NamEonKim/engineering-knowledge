@@ -79,3 +79,17 @@ APM investigation: compare slow endpoint p95/p99, open trace timeline, identify 
 - [Loki data source](https://grafana.com/docs/grafana/latest/datasources/loki/)
 - [Elastic APM](https://www.elastic.co/docs/solutions/observability/apm)
 - [Elastic logs](https://www.elastic.co/docs/solutions/observability/logs)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** broken trace or excessive logging cost
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | verify telemetry contract, propagation, redaction and sampling |
+| Development/integration and diagnosis | inspect trace propagation, exporter errors, queue and ingestion |
+| Mitigation and recovery | redact sensitive fields, tune sampling and restore config |
+| Exit and acceptance | verify end-to-end trace and absence of secrets |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

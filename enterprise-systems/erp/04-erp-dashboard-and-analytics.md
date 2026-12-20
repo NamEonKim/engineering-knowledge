@@ -90,3 +90,17 @@ Use posted facts for financial reporting and operational facts for pipeline/fulf
 - [Inventory dashboards](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/warehouses_storage/reporting/dashboards.html)
 - [SAP Fiori](https://www.sap.com/products/technology-platform/fiori.html)
 - [SAP Analytics Cloud](https://www.sap.com/products/data-cloud/cloud-analytics/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** dashboard disagrees with ledger
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | agree KPI, period, timezone, FX and ACL |
+| Development/integration and diagnosis | reconcile source totals with ETL watermark, duplicates and missing records |
+| Mitigation and recovery | isolate and rerun batch, unpublish incorrect metrics |
+| Exit and acceptance | verify totals, access and freshness |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

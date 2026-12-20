@@ -260,3 +260,17 @@ Do not claim either language is universally faster. Benchmark representative wor
 ---
 
 *Prepared as a senior interview study guide. Use the official documentation for the specific JDK and framework versions deployed in a real system.*
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** GC pauses or thread-pool exhaustion
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | verify JDK, toolchain and container memory limits |
+| Development/integration and diagnosis | inspect thread dump and JFR/GC logs |
+| Mitigation and recovery | bound concurrency and apply backpressure; investigate leaks before resizing heap |
+| Exit and acceptance | validate p99, pauses, queue and errors under load |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

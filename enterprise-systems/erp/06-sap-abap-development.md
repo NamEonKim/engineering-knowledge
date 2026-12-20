@@ -167,3 +167,17 @@ Return only relevant columns, use sensible filters, verify execution plans, avoi
 - [Learning ABAP and RAP](https://learning.sap.com/courses/learning-the-basics-of-abap-programming/building-an-abap-restful-application_a261627e-555b-4628-aabe-2a6c5134e1a5)
 - [Creating an OData V4 RAP service](https://learning.sap.com/courses/getting-started-with-creating-an-sap-fiori-elements-app-based-on-an-odata-v4-rap-service/creating-an-odata-v4-service)
 - [SAP HANA Master Guide](https://help.sap.com/docs/SAP_HANA_PLATFORM/eb3777d5495d46c5b2fa773206bbfb46)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** transport ordering or authorization failure
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | review transport order and roles |
+| Development/integration and diagnosis | inspect dumps, system logs, auth failure and transport logs |
+| Mitigation and recovery | use corrective transport or approved recovery, no direct prod edit |
+| Exit and acceptance | verify QAS regression, access and transaction correctness |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

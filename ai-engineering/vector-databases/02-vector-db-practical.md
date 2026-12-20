@@ -139,3 +139,17 @@ Production gates: deletion propagation, tenant isolation, rebuild, restore RPO/R
 - [pgvector](https://github.com/pgvector/pgvector)
 - [Qdrant points](https://qdrant.tech/documentation/concepts/points/)
 - [Qdrant local quickstart](https://qdrant.tech/documentation/quickstart/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** ANN recall loss and filtered latency
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | establish model ID, size, distance, filter index and exact baseline |
+| Development/integration and diagnosis | compare recall, p95/p99, memory and per-tenant results |
+| Mitigation and recovery | validate parameters offline then canary with separate index and alias rollback |
+| Exit and acceptance | verify exact-relative recall, ACL negative tests and restore |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md) · [Vector DB product failures and acceptance](03-vector-failure-modes.md)

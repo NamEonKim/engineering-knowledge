@@ -18,3 +18,17 @@ curl -i http://localhost:8080/actuator/health
 Confirm successful and invalid order requests, database persistence, tests, logs and correlation IDs. Debug port conflicts, connection failures, migration permissions and duplicate requests. Never run destructive volume cleanup on valuable data. Do not treat these commands as production-ready or independently verified.
 
 For a fuller walkthrough including example Compose configuration and sample API payload, read the [Korean edition](02-first-service-lab.ko.md). Continue with [architecture review](03-architecture-review.md) and [zero-to-production delivery](../cloud-devops/ci-cd/11-zero-to-production.md).
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** port conflict or SQLite file permissions
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | verify Python, temp DB write access and port |
+| Development/integration and diagnosis | inspect stderr, HTTP status and SQLite errors |
+| Mitigation and recovery | use new temp port/DB; never use production data |
+| Exit and acceptance | verify health, create and idempotent retry |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

@@ -266,3 +266,17 @@ Before deciding, test representative queries and pipelines, identify where data 
 ---
 
 *Document date: 2026-11-12. Vendor products and terminology can change. Check current official documentation for availability and configuration requirements before designing or implementing a solution.*
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** quota, IAM or region provisioning failure
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check region, quotas, org policy and cost plan |
+| Development/integration and diagnosis | distinguish denied actions from quotas in audit logs |
+| Mitigation and recovery | request quota or approved alternative; no policy bypass |
+| Exit and acceptance | review plan, test create/delete and track cost |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

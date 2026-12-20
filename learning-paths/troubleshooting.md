@@ -19,3 +19,17 @@ Symptom → evidence → hypothesis → reversible mitigation → recovery.
 - [DevOps Log Commands Guide](../troubleshooting/devops-log-commands.md)
 
 Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templates](../templates/README.md).
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** restart based only on logs
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check target, time, permissions and recoverability |
+| Development/integration and diagnosis | correlate metrics, traces and logs |
+| Mitigation and recovery | preserve evidence and approve reversible mitigation |
+| Exit and acceptance | verify causal hypothesis and recovery |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

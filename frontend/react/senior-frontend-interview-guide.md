@@ -215,3 +215,17 @@ Senior concerns include hydration consistency, serializable boundaries, request-
 ---
 
 *Prepared as a senior interview study guide. Confirm current behavior against the React version and application framework used by the target team.*
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** hydration mismatch or repeated effects
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check versions and environment contract |
+| Development/integration and diagnosis | inspect warning, profiler and duplicate network requests |
+| Mitigation and recovery | align rendering, clean up effects and make requests idempotent |
+| Exit and acceptance | verify SSR, navigation, StrictMode and production build |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

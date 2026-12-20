@@ -288,3 +288,17 @@ Whether TLS terminates here or at the edge is an architecture choice; do not con
 - IETF [RFC 9525: Service Identity in TLS](https://www.rfc-editor.org/rfc/rfc9525.html); pgJDBC [connection and SSL parameters](https://jdbc.postgresql.org/documentation/use/#ssl)
 
 Recheck the official support matrix and migration notes before selecting or upgrading Spring Boot, Java, Gradle/Maven, JDBC drivers, database engines, or Nexus Repository versions.
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** bean creation failure or connection exhaustion
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | review JDK, BOM, profile and migrations |
+| Development/integration and diagnosis | inspect startup cause, pool metrics and SQL traces |
+| Mitigation and recovery | align dependencies, restore prior artifact with compatible schema |
+| Exit and acceptance | verify tests, readiness, pool recovery and business transactions |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../../reference-architectures/02-enterprise-adoption-delivery.md)

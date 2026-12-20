@@ -9,3 +9,17 @@ A DB pool of 20 with average connection-held time 100 ms has an ideal upper boun
 
 ## Staff/Principal
 Tune with baseline and workload; compare GC pause objectives with CPU and memory, and classify p99 by route and version. Do not choose reactive or virtual threads solely by trend. Define service boundaries and compatible migrations, measurable performance gates, dependency BOM and patch policy. Set owner, audit access and recovery tests. See [order lab](../../hands-on-labs/README.md) for a language-neutral transaction exercise.
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** transaction proxy bypass or long locks
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | inspect transaction boundaries, propagation, isolation and pool |
+| Development/integration and diagnosis | inspect thread dump, transaction age, rollback and self-call test |
+| Mitigation and recovery | separate boundaries, shorten transactions and restore compatible artifact |
+| Exit and acceptance | verify rollback, concurrent requests and outbox atomicity |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

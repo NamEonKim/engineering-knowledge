@@ -128,3 +128,17 @@ A practical knowledge base for building, shipping, and operating software. Most 
 - [Runnable order service](hands-on-labs/README.md)
 - [20-section documentation standard and templates](templates/README.md)
 - [MkDocs and documentation CI](documentation.md)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** omitted prerequisites or production assumptions
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | review learning paths and supported environments |
+| Development/integration and diagnosis | record lab/production differences, versions and privileges |
+| Mitigation and recovery | pilot separately and obtain owner approval before adoption |
+| Exit and acceptance | distinguish lab evidence from production acceptance |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](reference-architectures/02-enterprise-adoption-delivery.md)

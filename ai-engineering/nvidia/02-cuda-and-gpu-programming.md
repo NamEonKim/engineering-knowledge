@@ -80,3 +80,17 @@ np.testing.assert_allclose(cp.asnumpy(y), x * 2)
 - [CUDA Python introduction](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/intro-to-cuda-python.html)
 - [Multi-GPU systems](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/multi-gpu-systems.html)
 - [NCCL docs](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** CUDA OOM or incorrect kernel result
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check nvidia-smi, nvcc and compute capability |
+| Development/integration and diagnosis | compare CPU oracle, synchronization, peak memory and sanitizer output |
+| Mitigation and recovery | reduce batch/chunk size, restore previous kernel |
+| Exit and acceptance | validate tolerance, memory and synchronized latency |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

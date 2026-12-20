@@ -31,3 +31,17 @@ Code and architecture are reference examples, not runtime-tested in a live Jenki
 - [Kubernetes, Helm and Argo CD installation and operating console](13-kubernetes-helm-argocd-install-and-cli.md)
 
 [Monitoring, NOC and AIOps handbook](../observability/README.md)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** CI and CD privileges mixed
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | separate PR and deployment identities, approvals and environments |
+| Development/integration and diagnosis | inspect untrusted PR secret access and provenance |
+| Mitigation and recovery | revoke deployment privileges and separate trusted stage |
+| Exit and acceptance | verify PR cannot deploy and approved release can |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

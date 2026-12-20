@@ -78,3 +78,17 @@ flowchart LR
 - [Inventory dashboards](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/warehouses_storage/reporting/dashboards.html)
 - [SAP Fiori](https://www.sap.com/products/technology-platform/fiori.html)
 - [SAP Analytics Cloud](https://www.sap.com/products/data-cloud/cloud-analytics/)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 대시보드 집계가 원장과 다름
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | 지표 정의·회계기간·타임존·환율·권한 기준 확정 |
+| 개발/통합·운영 진단 | 원천 합계와 ETL watermark·중복·누락 대조 |
+| 장애 시 완화·복구 | 오류 배치 격리 및 재실행; 잘못된 지표 공개 중단 |
+| 종료 및 검수 | 원장 합계·사용자 권한·freshness 검증 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

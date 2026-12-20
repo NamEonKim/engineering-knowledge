@@ -93,3 +93,17 @@ A successful ERP program measures the process outcome, rather than merely instal
 - [Odoo accounting and invoicing](https://www.odoo.com/documentation/19.0/applications/finance/accounting.html)
 - [Odoo sales](https://www.odoo.com/documentation/19.0/applications/sales/sales.html)
 - [SAP Cloud ERP](https://www.sap.com/products/erp/s4hana.html)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** master data mismatch or duplicates
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | agree on terms, org/item/customer keys and owners |
+| Development/integration and diagnosis | reconcile transaction keys, counts and totals |
+| Mitigation and recovery | use governed master updates and approved correcting entries |
+| Exit and acceptance | verify purchase, inventory and ledger consistency |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

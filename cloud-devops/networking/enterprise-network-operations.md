@@ -63,3 +63,17 @@ Follow internal procedures for test authorization and diagnostics. Do not scan u
 
 - [IETF RFC 5737: IPv4 Address Blocks Reserved for Documentation](https://www.rfc-editor.org/rfc/rfc5737)
 - [IETF RFC 1034: Domain Names — Concepts and Facilities](https://www.rfc-editor.org/rfc/rfc1034)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** DNS, TLS, routing or firewall failure
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | confirm addressing, routes, certs and approved ACLs |
+| Development/integration and diagnosis | inspect DNS, routes and HTTPS without logging secrets |
+| Mitigation and recovery | revert last changed route, ACL or certificate individually |
+| Exit and acceptance | test permitted flows and denied paths |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

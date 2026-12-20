@@ -84,3 +84,17 @@ Check rollout status, pod events, readiness, logs and metrics. ImagePullBackOff:
 - [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
 - [Probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
 - [RBAC good practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** crash loop or readiness failure
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check namespace, RBAC, digest and probes |
+| Development/integration and diagnosis | inspect pod events and previous container logs |
+| Mitigation and recovery | fix cause or restore approved manifest after schema compatibility check |
+| Exit and acceptance | check rollout status and business success |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

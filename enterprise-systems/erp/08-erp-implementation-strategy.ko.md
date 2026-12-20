@@ -61,3 +61,17 @@ flowchart LR
 - [SAP Activate methodology](https://learning.sap.com/courses/discovering-sap-activate-implementation-tools-and-methodology/describing-the-methodology-structure_d959f6fc-ebfc-4143-94b3-6b83a6339b8b)
 - [Odoo documentation](https://www.odoo.com/documentation/19.0/)
 - [SAP Cloud ERP](https://www.sap.com/products/erp/s4hana.html)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** cutover 후 잔액·재고 불일치
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | dry-run·freeze window·go/no-go·rollback 계획 수립 |
+| 개발/통합·운영 진단 | migration 건수·control totals·예외 목록 대조 |
+| 장애 시 완화·복구 | go-live 중지 또는 승인된 cutover rollback; 쓰기 재개 통제 |
+| 종료 및 검수 | 업무/재무 담당자 대사 승인과 핵심 거래 검증 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

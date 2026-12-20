@@ -9,3 +9,17 @@ DB 커넥션 풀 20개, 평균 커넥션 점유 100ms면 이론 상한 약 200 �
 
 ## Staff/Principal
 부하 기준선으로 GC pause 목표·CPU·메모리를 비교하고 p99를 route/버전별로 분류한다. 유행만으로 reactive/virtual thread를 선택하지 않는다. 서비스 경계·호환 migration·성능 게이트·BOM·패치 정책·담당자·감사 접근·복구 시험을 정의한다. [주문 실습](../../hands-on-labs/README.ko.md)은 언어 중립 트랜잭션 예제다.
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** transaction proxy 미적용·lock 장기화
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | transaction boundary·propagation·isolation·pool 설정 검토 |
+| 개발/통합·운영 진단 | thread dump·SQL transaction age·rollback log·self-invocation 테스트 |
+| 장애 시 완화·복구 | 경계 분리·짧은 transaction, 이전 호환 artifact 적용 |
+| 종료 및 검수 | rollback·동시 요청·outbox 원자성 검증 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

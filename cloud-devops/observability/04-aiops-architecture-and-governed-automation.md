@@ -72,3 +72,17 @@ Example: repeated 5xx after release -> compare digest and prior SLO -> link depl
 - [ServiceNow ITOM](https://www.servicenow.com/products/it-operations-management.html)
 - [Google SRE incident response](https://sre.google/workbook/incident-response/)
 - [OpenTelemetry](https://opentelemetry.io/docs/collector/quick-start/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** false positive expands incident
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define allowlist, approvals, dry-run, rollback and kill switch |
+| Development/integration and diagnosis | inspect evidence, confidence, blast radius and history |
+| Mitigation and recovery | stop execution, return to human control, approve reversal |
+| Exit and acceptance | test false positives, denied action and recovery |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

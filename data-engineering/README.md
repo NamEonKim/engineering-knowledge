@@ -12,3 +12,17 @@ For 500 events/s averaging 2 KB, raw throughput is ~1 MB/s, or 86.4 GB/day befor
 Test schema compatibility, poison messages, delayed/out-of-order records, replay after crashes, duplicate keys and backfills. A replay must not reissue payments or email. DLQ contains reasons and references; classify sensitive payloads. Choose Kafka for durable replay and partition ordering, a simpler queue for work distribution, scheduled batch when freshness permits. For Spark, measure shuffle, skew, spill and task retries; partition count is not a tuning constant.
 
 Senior: monitor freshness, completeness, quality and lineage. Principal: define data product ownership, retention policies, schema evolution gates, migration strategy and cost per pipeline. Connect [Snowflake integration](../database/snowflake/github-actions-integration-guide.md), [RAPIDS](../ai-engineering/nvidia/07-rapids-data-engineering.md), and [transaction lab](../hands-on-labs/README.md).
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** schema evolution breaks downstream
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define registry, compatibility, watermark and replay |
+| Development/integration and diagnosis | inspect lag, DLQ, counts and schema checks |
+| Mitigation and recovery | restore compatible producer, quarantine and backfill idempotently |
+| Exit and acceptance | verify source reconciliation, late events, duplicates and freshness |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

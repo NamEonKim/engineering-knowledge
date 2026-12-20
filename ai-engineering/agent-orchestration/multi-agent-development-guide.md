@@ -320,3 +320,17 @@ Add multi-agent parallelism, MCP integrations, automation, and richer status tra
 - [ ] Review and security findings were resolved or explicitly documented.
 - [ ] The task state includes the outcome, verification, remaining risks, and handoff or next step.
 - [ ] Any external action (publishing, merging, deployment, or data modification) was explicitly authorized.
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** tool-loop and budget exhaustion
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | pin model/tool schemas, verify permissions and state restart |
+| Development/integration and diagnosis | inspect repeated tool IDs, token and step budgets, retry causes |
+| Mitigation and recovery | bound execution, approve side effects, resume with same idempotency key |
+| Exit and acceptance | assert termination, no duplicate writes, budget ceiling |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

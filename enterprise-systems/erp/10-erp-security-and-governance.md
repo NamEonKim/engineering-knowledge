@@ -76,3 +76,17 @@ Record actor, timestamp, role, entity, transaction ID, old/new values when appro
 - [SAP ABAP Cloud FAQ](https://pages.api.community.sap.com/topics/abap/abap-cloud-faq)
 - [SAP Help Portal](https://help.sap.com/)
 - [Korea Personal Information Protection Commission](https://www.pipc.go.kr/eng/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** conflicting duties or missing audit
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | review SoD, emergency access and retention |
+| Development/integration and diagnosis | inspect privilege changes, transaction audit and access review |
+| Mitigation and recovery | revoke excess access and govern emergency access |
+| Exit and acceptance | test prohibited combinations and audit completeness |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

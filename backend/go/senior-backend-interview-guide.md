@@ -306,3 +306,17 @@ Do not claim that either language is universally faster. Benchmark representativ
 ---
 
 *Prepared as a senior interview study guide. Use official documentation for the specific Go version and dependencies deployed in a real system.*
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** goroutine leak or missed cancellation
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | verify Go version, module files and race environment |
+| Development/integration and diagnosis | run race tests and inspect goroutine/heap profiles in controlled environment |
+| Mitigation and recovery | propagate deadlines, bound workers and restore previous deployment |
+| Exit and acceptance | verify recovery after load and no detected races |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

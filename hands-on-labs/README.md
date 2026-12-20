@@ -23,3 +23,17 @@ Source files: `hands-on-labs/orders.py`, `hands-on-labs/test_orders.py`.
 ## Vector database query lab
 
 [Product queries and runnable lab](../ai-engineering/vector-databases/02-vector-db-practical.md)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** lab depends on machine state
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | use isolated environment, pinned dependencies and temp files |
+| Development/integration and diagnosis | inspect verbose unittest output and root traceback |
+| Mitigation and recovery | recreate temp environment, never use production resources |
+| Exit and acceptance | run twice and verify deterministic results and cleanup |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

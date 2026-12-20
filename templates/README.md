@@ -53,3 +53,17 @@ Escalation, rollback and postmortem:
 - [ ] Commands, versions, expected output and execution evidence
 - [ ] Identity, failure, recovery and cost review
 - [ ] CI link/lab/site checks passed
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** checklist mistaken for evidence
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | record status, version, owner and N/A rationale |
+| Development/integration and diagnosis | identify unsupported execution claims in review |
+| Mitigation and recovery | label unexecuted examples as references and plan tests |
+| Exit and acceptance | record CI and manual acceptance separately |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

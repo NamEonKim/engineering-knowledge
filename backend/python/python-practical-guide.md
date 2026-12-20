@@ -284,3 +284,17 @@ Browser/mobile client
 - [OWASP Machine Learning Security Top 10](https://owasp.org/www-project-machine-learning-security-top-10/)
 
 Python package APIs evolve quickly. Verify installation, security guidance, licensing, and behavior against the target runtime and library versions.
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** dependency ABI conflict or blocked event loop
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check Python, venv, pip check and lock |
+| Development/integration and diagnosis | inspect root traceback, event-loop lag and blocking I/O |
+| Mitigation and recovery | rebuild env, deploy verified lock and offload blocking tasks |
+| Exit and acceptance | verify clean install, tests and latency |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

@@ -74,3 +74,17 @@ flowchart LR
 - [Enterprise support](https://docs.nvidia.com/ai-enterprise/planning-resource/support-guide/overview/)
 - [NeMo Guardrails](https://docs.nvidia.com/nemo/guardrails/latest/home)
 - [Korea Personal Information Protection Commission](https://www.pipc.go.kr/eng/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** idle GPU cost and sensitive data leakage
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | review tags, classification, access and audit |
+| Development/integration and diagnosis | analyze useful work per GPU-hour, egress and access |
+| Mitigation and recovery | downscale idle resources, contain suspicious access and preserve evidence |
+| Exit and acceptance | verify unit cost, policy and recovery drill |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

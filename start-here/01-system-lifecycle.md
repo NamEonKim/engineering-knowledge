@@ -22,3 +22,17 @@ The **data plane** serves user traffic; the **control plane** governs identities
 Choose a modular monolith first unless independently owned deployments, resilience, or scale justify services. Choose a relational database for strong relational invariants unless measured workload says otherwise. Avoid introducing caches, queues, Kubernetes or internal platforms without explicit operating benefits.
 
 Declare SLI denominator and exclusion rules, latency objectives, RTO/RPO, traffic profiles and cost budgets. Connect user-visible failures to dependencies: edge TLS, saturation, DB pool, queue lag, readiness, service retries and downstream timeouts. Then continue with [the first lab](02-first-service-lab.md), [architecture review](03-architecture-review.md) and [operations](../operations/README.md).
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** environment drift causes release failure
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define config contracts, owners and secret injection |
+| Development/integration and diagnosis | compare commit, artifact and config across stages |
+| Mitigation and recovery | correct assumptions and restore verified artifact |
+| Exit and acceptance | run same smoke test in each stage |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

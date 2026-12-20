@@ -60,3 +60,17 @@ Code: 파일/브랜치/태그. Pull requests: 검토 및 필수 검사. Actions:
 - [Windows](https://www.jenkins.io/doc/book/installing/windows/)
 - [Docker](https://www.jenkins.io/doc/book/installing/docker/)
 - [GitHub CLI manual](https://cli.github.com/manual/)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 로그인·Git checkout·agent 연결 실패
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | Jenkins LTS 지원 JDK·plugin·TLS·service auth 검토 |
+| 개발/통합·운영 진단 | Manage Jenkins의 System Log/Nodes/Plugins, build console에서 첫 오류 확인 |
+| 장애 시 완화·복구 | 검증된 설정 백업 복원, plugin 단계별 업데이트 |
+| 종료 및 검수 | 테스트 repo checkout·agent build·재시작 확인 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

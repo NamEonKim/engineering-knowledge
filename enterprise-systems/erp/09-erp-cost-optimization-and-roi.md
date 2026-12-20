@@ -84,3 +84,17 @@ Total modeled annual potential is 73M, not the 60M base case; the base case assu
 - [SAP Activate business case and methodology](https://learning.sap.com/courses/discovering-sap-activate-agile-project-delivery/discovering-sap-activate_b99eb8ed-8a51-4975-9a29-6d3596d33bd3)
 
 The financial inputs and calculations above are original hypothetical examples, not reported vendor savings or financial advice.
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** customization cost or license overrun
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | baseline contracts, users, custom inventory and cost |
+| Development/integration and diagnosis | analyze usage, upgrade test time and support cost |
+| Mitigation and recovery | plan removal of unused modules/accounts and standardization |
+| Exit and acceptance | verify contract compliance, business performance and measured savings |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

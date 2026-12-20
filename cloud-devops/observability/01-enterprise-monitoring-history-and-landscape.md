@@ -43,3 +43,17 @@ Executive: availability, critical business journeys, SLA impact. NOC: active inc
 - [Elastic observability](https://www.elastic.co/docs/solutions/observability)
 - [Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/overview)
 - [CloudWatch](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** duplicate alarms or gaps across tools
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | inventory services, owners and legacy metrics/events |
+| Development/integration and diagnosis | correlate same incident by time and service ID |
+| Mitigation and recovery | deduplicate routing, retain legacy alerts during transition |
+| Exit and acceptance | synthetic incident reaches correct on-call once |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

@@ -42,3 +42,17 @@ PR → CI → artifacts → registry → GitOps → cluster → telemetry.
 - [Enterprise monitoring, observability and AIOps handbook](../cloud-devops/observability/README.md)
 
 Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templates](../templates/README.md).
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** deploys to wrong environment
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check context, namespace, identity and gates |
+| Development/integration and diagnosis | compare deployment logs and cluster revision |
+| Mitigation and recovery | halt promotion and restore approved desired state |
+| Exit and acceptance | verify per-environment smoke tests and approvals |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

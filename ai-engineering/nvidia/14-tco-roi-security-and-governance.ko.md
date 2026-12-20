@@ -74,3 +74,17 @@ flowchart LR
 - [Enterprise support](https://docs.nvidia.com/ai-enterprise/planning-resource/support-guide/overview/)
 - [NeMo Guardrails](https://docs.nvidia.com/nemo/guardrails/latest/home)
 - [Korea Personal Information Protection Commission](https://www.pipc.go.kr/eng/)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** GPU 유휴비용·민감 데이터 유출
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | 비용 태그·데이터 분류·접근정책·감사 검토 |
+| 개발/통합·운영 진단 | GPU 시간당 유효 작업·데이터 egress·권한 이벤트 분석 |
+| 장애 시 완화·복구 | 미사용 자원 축소, 의심 접근 차단·증거 보존 |
+| 종료 및 검수 | 단위 작업비·정책 준수·복구 시험 검증 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

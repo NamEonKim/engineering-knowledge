@@ -9,3 +9,17 @@ Use two sessions in a disposable DB. Session A begins and updates one row withou
 
 ## Staff / principal
 Measure pool wait, transaction duration, locks, dead tuples, replication lag and WAL/IO. Backfills in bounded batches and backward compatible migrations prevent rollout failure. Define restore proof and data owner. Do not equate replica lag with RPO without examining durable commit and failover policy. Compare index and partition choices using representative data and growth; avoid premature sharding. See [capacity](../architecture/02-resilience-capacity.md).
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** plan regression or deadlock
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | establish data distributions, statistics, indexes and isolation |
+| Development/integration and diagnosis | examine estimated plan, lock view and deadlock logs |
+| Mitigation and recovery | validate query/index change and align lock order with bounded retry |
+| Exit and acceptance | verify rows, p95, retry and replication impact |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

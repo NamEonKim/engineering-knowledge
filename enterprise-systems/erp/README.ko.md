@@ -61,3 +61,17 @@ git diff --cached
 - [SAP Learning](https://learning.sap.com/)
 - [SAP Developers](https://developers.sap.com/)
 - [SAP Business Accelerator Hub](https://api.sap.com/)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** ERP 일괄 전환 후 업무 중단
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | 업무 프로세스·데이터·통합·cutover 책임자 정의 |
+| 개발/통합·운영 진단 | 업무별 UAT·대사·migration rehearsal 결과 확인 |
+| 장애 시 완화·복구 | 단계별 전환, 검수 실패 시 go-live 보류 |
+| 종료 및 검수 | 업무·재무·운영 인수 승인 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

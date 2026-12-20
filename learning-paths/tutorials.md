@@ -20,3 +20,17 @@ Tool exercises support API validation and source control; never use production s
 - [Git Branch Workflow Guide](../tutorials/git-branch-workflow.md)
 
 Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templates](../templates/README.md).
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** sample commands executed in production
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check sandbox, placeholders, rights and destructive potential |
+| Development/integration and diagnosis | review target, dry-run and expected output |
+| Mitigation and recovery | stop and recreate sandbox; approve actual changes separately |
+| Exit and acceptance | verify reproducibility and untouched production |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

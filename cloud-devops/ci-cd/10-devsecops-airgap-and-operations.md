@@ -48,3 +48,17 @@ Incident: stop promotion, identify release digest and blast radius, inspect depl
 - [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use)
 - [Prometheus overview](https://prometheus.io/docs/introduction/overview/)
 - [Jenkins credential security](https://www.jenkins.io/doc/book/security/credentials/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** dependency downloads fail in air gap
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check mirror, CA, SBOM, import approval and offline prerequisites |
+| Development/integration and diagnosis | inspect DNS/TLS errors, checksums and missing artifacts |
+| Mitigation and recovery | import approved bundle; do not bypass verification |
+| Exit and acceptance | verify full offline build and signatures |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

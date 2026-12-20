@@ -142,3 +142,17 @@ flowchart LR
 - [Odoo Payroll](https://www.odoo.com/documentation/19.0/applications/hr/payroll.html)
 - [SAP Flexible Workflow](https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/10e7e36908184328aab7d5007d9ecb13.html)
 - [SAP Help Portal](https://help.sap.com/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** approval bypass or stuck state
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define segregation, BPM states and exception owners |
+| Development/integration and diagnosis | inspect instance state, approvals and waiting times |
+| Mitigation and recovery | approve reassignment or corrective transition |
+| Exit and acceptance | test success, rejection, cancellation and replay |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

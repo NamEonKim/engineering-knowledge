@@ -187,3 +187,17 @@ Flutter 앱에서 결과 표시 및 사용자 피드백 수집
 - [Amazon Bedrock 개요](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html)
 - [Databricks Foundation Model APIs](https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis)
 - [OCI Generative AI 문서](https://docs.oracle.com/en-us/iaas/Content/generative-ai/home.htm)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 모델 응답 실패·품질 회귀
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | 모델 가용 리전·쿼터·데이터 처리 계약·인증 확인 |
+| 개발/통합·운영 진단 | 고정 평가셋에서 정확성·p95·429·비용을 이전 버전과 비교 |
+| 장애 시 완화·복구 | canary 중단, 이전 승인 모델·프롬프트로 라우팅; 개인정보 로그 금지 |
+| 종료 및 검수 | 평가셋과 실제 승인된 트래픽 SLO 동시에 충족 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

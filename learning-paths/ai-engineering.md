@@ -42,3 +42,17 @@ Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templ
 ## New vector database practice
 
 [RDBMS difference, product queries and verified exercise](../ai-engineering/vector-databases/02-vector-db-practical.md)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** confuse model and retrieval quality
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | pin dataset, embeddings, model and rubric |
+| Development/integration and diagnosis | measure retrieval, groundedness and latency separately |
+| Mitigation and recovery | change only responsible layer and run canary eval |
+| Exit and acceptance | verify ACL, relevance and cost |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md) · [Vector DB product failures and acceptance](../ai-engineering/vector-databases/03-vector-failure-modes.md)

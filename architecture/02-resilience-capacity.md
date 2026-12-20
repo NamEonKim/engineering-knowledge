@@ -13,3 +13,17 @@ Expand schema with backward-compatible column and migration; deploy reader compa
 
 ## Verification
 Run [concurrency lab](../hands-on-labs/README.md), then a non-production load test: constant arrival rate, representative payloads, warm-up, steady phase, sudden load and recovery. Record RPS, p50/p95/p99, successful business operations, pool wait, queue depth, CPU throttling, DB I/O, retry counts and generator limits. Change one variable at a time. A Principal review approves scale-out only when the bottleneck can scale independently; scaling API pods against a saturated DB may worsen failure.
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** retry storm or queue runaway
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define load, timeouts, retry budget and queue bound |
+| Development/integration and diagnosis | inspect rates, queue age, error budget and saturation |
+| Mitigation and recovery | load shedding, breaker and jitter with approved degraded mode |
+| Exit and acceptance | verify saturation recovery and backlog drain |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

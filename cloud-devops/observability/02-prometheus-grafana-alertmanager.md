@@ -115,3 +115,17 @@ CHART_VERSION and approved-values.yaml are required inputs. Inspect actual Servi
 - [Grafana installation](https://grafana.com/docs/grafana/latest/setup-grafana/installation/)
 - [Grafana fundamentals](https://grafana.com/tutorials/grafana-fundamentals/)
 - [Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** scrape failure or cardinality explosion
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | set auth, discovery and retention budget |
+| Development/integration and diagnosis | inspect up, scrape duration, series count and routing |
+| Mitigation and recovery | remove unbounded label, fix target; avoid deleting data |
+| Exit and acceptance | verify scrape recovery, alert receipt and memory budget |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

@@ -27,3 +27,17 @@ Compare monolith and services on deployment independence, team cognitive load, f
 Run the [transaction lab](../hands-on-labs/README.md) and review [architecture gates](../start-here/03-architecture-review.md).
 
 - [Resilience and capacity deep dive](02-resilience-capacity.md)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** missing NFRs cause design failure
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | agree availability, latency, capacity, recovery and security |
+| Development/integration and diagnosis | challenge assumptions with measurements and failure-mode review |
+| Mitigation and recovery | reassess ADR and make small reversible changes |
+| Exit and acceptance | accept only after load, recovery and integrity tests |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

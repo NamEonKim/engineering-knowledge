@@ -27,3 +27,17 @@ Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templ
 ## Additional advanced guide
 
 - [Java runtime diagnostics](../backend/java/advanced-runtime-and-transactions.md)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** HTTP succeeds but DB side effects fail
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | review API, transaction and idempotency contracts |
+| Development/integration and diagnosis | reconcile HTTP traces, ledger, outbox and transaction |
+| Mitigation and recovery | idempotent replay or approved compensation |
+| Exit and acceptance | verify retry and concurrency integrity |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

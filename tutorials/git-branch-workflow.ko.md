@@ -261,3 +261,17 @@ GitHub MCP는 MCP가 활성화된 클라이언트에서 지원되는 GitHub 도�
 5. 최종 diff를 기준 브랜치와 비교해 우발 파일/동작 변경을 확인하고 집중 Copilot/사람 리뷰를 요청합니다. 검증된 리팩터링을 명확한 메시지로 커밋합니다. 작업 브랜치를 푸시하고 정상 PR/MR 절차를 따릅니다.
 
 변경이 동작을 바꾸면 그 사실을 문서화하고 동작 보존 리팩터링이라고 제시하는 대신 새 동작의 테스트를 추가합니다. 작은 커밋과 깨끗한 검토 diff는 큰 혼합 변경보다 롤백하기 쉽습니다.
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** merge conflict·잘못된 브랜치 push
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | git status, git branch --show-current, git remote -v 확인 |
+| 개발/통합·운영 진단 | git diff, git log --oneline --graph --all, conflict markers 확인 |
+| 장애 시 완화·복구 | 작업 백업 후 충돌 해결 또는 merge --abort; 공유 브랜치 force push 금지 |
+| 종료 및 검수 | 테스트·PR diff·원본 보존·head SHA 확인 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)

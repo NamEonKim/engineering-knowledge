@@ -437,3 +437,17 @@ This table is a conceptual starting point. Verify exact types, collation, time z
 - [Quest Toad products](https://www.quest.com/toad/)
 
 Always check current official guidance for the target product version and edition. Community Q&A and blogs can provide practical tips, but verify operational commands, recovery, and licensing against official documentation and organizational standards.
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** locks, pool exhaustion or replica lag
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check version, driver, migrations and restore |
+| Development/integration and diagnosis | inspect PostgreSQL views or engine equivalent and plan |
+| Mitigation and recovery | fix long transaction, approved rollback or roll-forward; avoid blind session kill |
+| Exit and acceptance | verify reconciliation, blocking, p95 and replica lag |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

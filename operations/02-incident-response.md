@@ -32,3 +32,17 @@ Rollback of app images does **not** roll back irreversible DB changes or externa
 ## Closeout
 
 Document verified facts vs hypotheses; maintain dated stakeholder updates; confirm recovered SLIs and data consistency; measure error budget impact; perform a blameless review with concrete preventive actions, owners and deadlines. Update runbooks and alerts. See [observability](01-observability-platform.md).
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** concurrent mitigations destroy causal evidence
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | assign commander, approvals, timeline and comms |
+| Development/integration and diagnosis | record before/after SLI, action ID and hypothesis |
+| Mitigation and recovery | apply one reversible change at a time; halt/escalate on failure |
+| Exit and acceptance | verify business function, reconciliation and postmortem ownership |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

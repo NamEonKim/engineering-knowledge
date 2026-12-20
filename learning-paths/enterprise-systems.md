@@ -31,3 +31,17 @@ ERP master data → workflow → accounting → analytics/AI integration.
 - [Enterprise Resource Planning: Odoo & SAP](../enterprise-systems/erp/README.md)
 
 Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templates](../templates/README.md).
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** integration succeeds but reconciliation fails
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | agree keys, posting state and cutover criteria |
+| Development/integration and diagnosis | compare source and ERP totals |
+| Mitigation and recovery | quarantine batch and approve adjustment |
+| Exit and acceptance | obtain business owner reconciliation sign-off |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

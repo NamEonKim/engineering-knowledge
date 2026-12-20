@@ -109,3 +109,17 @@ class ReleaseRequest(BaseModel):
 - [GitHub webhook validation](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries)
 - [Jenkins Pipeline](https://www.jenkins.io/doc/book/pipeline/)
 - [Argo CD CI automation](https://argo-cd.readthedocs.io/en/stable/user-guide/ci_automation/)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 템플릿 drift·플랫폼이 업무팀 차단
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | 지원 버전·서비스 카탈로그·소유권 정의 |
+| 개발/통합·운영 진단 | 템플릿 생성 로그·변경 diff·지원 티켓 분석 |
+| 장애 시 완화·복구 | 버전된 template release, opt-out 및 migration 경로 |
+| 종료 및 검수 | 새 서비스 생성과 기존 서비스 회귀 검증 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../reference-architectures/02-enterprise-adoption-delivery.ko.md)

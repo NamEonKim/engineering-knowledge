@@ -24,3 +24,17 @@ Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templ
 ## Additional advanced guide
 
 - [Query plans and concurrency](../database/02-query-plans-and-concurrency.md)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** performance fix reduces correctness
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define invariants, schema and load baseline |
+| Development/integration and diagnosis | compare plan, locks, rows and latency |
+| Mitigation and recovery | rollback or roll forward compatible query/index change |
+| Exit and acceptance | verify correctness, concurrency and recovery |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)

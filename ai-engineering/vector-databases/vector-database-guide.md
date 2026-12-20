@@ -223,3 +223,17 @@ Product features and client APIs evolve. Confirm deployment security, limits, li
 ## Additional deep dive and example correction
 
 [RDBMS comparison and product queries](02-vector-db-practical.md). Qdrant point IDs must be integers or UUIDs; replace the arbitrary string in earlier examples. The original content is retained and the follow-up includes a runnable filtered query.
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** dimension, metric and filter mismatch
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | verify model revision, dimension, metric and payload index |
+| Development/integration and diagnosis | compare exact top-k and recall/p95 with filters |
+| Mitigation and recovery | reindex separately and switch alias only after validation |
+| Exit and acceptance | verify accuracy, tenant isolation, deletes and recovery |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md) · [Vector DB product failures and acceptance](03-vector-failure-modes.md)

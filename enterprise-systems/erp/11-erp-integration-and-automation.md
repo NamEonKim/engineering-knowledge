@@ -119,3 +119,17 @@ Track latency p95, failure rate, queue age, duplicate count, DLQ backlog, reconc
 - [SAP Business Accelerator Hub](https://api.sap.com/)
 - [SAP Integration Suite](https://www.sap.com/products/technology-platform/integration-suite.html)
 - [SAP AI](https://www.sap.com/products/artificial-intelligence.html)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** duplicate shipment or billing after timeout
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define keys, business transaction IDs and retry policy |
+| Development/integration and diagnosis | inspect remote outcome, DLQ and correlation IDs |
+| Mitigation and recovery | avoid blind retries; reconcile then replay idempotently |
+| Exit and acceptance | inject network fault and verify no duplicates and matching totals |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

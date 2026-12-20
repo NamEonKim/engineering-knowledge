@@ -34,3 +34,17 @@ A pilot should specify a process owner, representative dataset, original baselin
 - [RBC Capital Markets](https://www.nvidia.com/en-us/case-studies/rbc-capital-markets/)
 - [AT&T](https://www.nvidia.com/en-gb/case-studies/att-drives-ai-agents-with-nemo/)
 - [Industry customer stories (Bristol Myers Squibb included)](https://www.nvidia.com/en-us/lp/executive-insights/customer-stories/)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** PoC performance not reproduced in production
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | establish representative workload, data rights and baseline |
+| Development/integration and diagnosis | compare error classes, throughput, rework and unit cost |
+| Mitigation and recovery | narrow scope and retain human review |
+| Exit and acceptance | prove improvement against control and compliance/safety requirements |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)

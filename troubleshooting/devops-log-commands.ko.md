@@ -231,3 +231,17 @@ Kubernetes는 일반적으로 컨테이너 stdout/stderr를 노드의 컨테이�
 - [Docker: 컨테이너 로그 보기](https://docs.docker.com/engine/logging/)
 - [Kubernetes: 로깅 아키텍처](https://kubernetes.io/docs/concepts/cluster-administration/logging/)
 - [Kubernetes: kubectl logs](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/)
+
+
+## 설치·개발·도입·운영 특이사항 및 장애 대응
+
+**대표 실패 모드:** 로그가 다른 호스트/시간대를 가리킴
+
+| 단계 | 점검·대응 |
+|---|---|
+| 설치/도입 전 | 대상 environment·context·UTC 범위·읽기 권한 확인 |
+| 개발/통합·운영 진단 | journalctl --since TIME --unit UNIT, kubectl logs POD --since=10m 등 범위 지정 |
+| 장애 시 완화·복구 | 원인 확인 전 restart/삭제 금지; 승인된 최소 범위 완화 |
+| 종료 및 검수 | 동일 correlation ID와 SLI 회복 확인 |
+
+상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)

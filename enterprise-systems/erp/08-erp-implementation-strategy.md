@@ -79,3 +79,17 @@ Train users on role-based scenarios, not menu memorization. Track adoption, exce
 - [SAP Activate methodology](https://learning.sap.com/courses/discovering-sap-activate-implementation-tools-and-methodology/describing-the-methodology-structure_d959f6fc-ebfc-4143-94b3-6b83a6339b8b)
 - [Odoo documentation](https://www.odoo.com/documentation/19.0/)
 - [SAP Cloud ERP](https://www.sap.com/products/erp/s4hana.html)
+
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** balance or stock mismatch after cutover
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | define dry-run, freeze, go/no-go and rollback |
+| Development/integration and diagnosis | reconcile counts, totals and exceptions |
+| Mitigation and recovery | halt go-live or approved rollback; govern write resumption |
+| Exit and acceptance | obtain business/finance reconciliation and key transaction sign-off |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)
