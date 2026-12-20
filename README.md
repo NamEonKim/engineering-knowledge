@@ -71,6 +71,18 @@ A practical knowledge base for building, shipping, and operating software. Most 
 - [Cloud Concepts Comparison Guide](cloud-devops/cloud-platforms/cloud-concepts-comparison-guide.md) · [한국어](cloud-devops/cloud-platforms/cloud-concepts-comparison-guide.ko.md)
 - [Enterprise Network Operations](cloud-devops/networking/enterprise-network-operations.md) · [한국어](cloud-devops/networking/enterprise-network-operations.ko.md)
 - [DevOps Log Commands](troubleshooting/devops-log-commands.md) · [한국어](troubleshooting/devops-log-commands.ko.md)
+- **Enterprise CI/CD and DevOps**
+  - [Enterprise DevOps and CI/CD handbook](cloud-devops/ci-cd/README.md) · [한국어](cloud-devops/ci-cd/README.ko.md)
+  - [CI/CD reference architecture and tool selection](cloud-devops/ci-cd/01-cicd-reference-architecture.md) · [한국어](cloud-devops/ci-cd/01-cicd-reference-architecture.ko.md)
+  - [GitHub repository management, webhooks and Actions](cloud-devops/ci-cd/02-github-repository-and-webhooks.md) · [한국어](cloud-devops/ci-cd/02-github-repository-and-webhooks.ko.md)
+  - [Docker, OCI images and registry management](cloud-devops/ci-cd/03-docker-and-container-registry.md) · [한국어](cloud-devops/ci-cd/03-docker-and-container-registry.ko.md)
+  - [Jenkins installation, agents and Pipeline as Code](cloud-devops/ci-cd/04-jenkins-pipeline-and-agents.md) · [한국어](cloud-devops/ci-cd/04-jenkins-pipeline-and-agents.ko.md)
+  - [Kubernetes deployment, networking and rollback](cloud-devops/ci-cd/05-kubernetes-deployment-and-rollback.md) · [한국어](cloud-devops/ci-cd/05-kubernetes-deployment-and-rollback.ko.md)
+  - [Release promotion, approvals and GitOps](cloud-devops/ci-cd/06-release-promotion-and-gitops.md) · [한국어](cloud-devops/ci-cd/06-release-promotion-and-gitops.ko.md)
+  - [Language-specific build, testing and dependency governance](cloud-devops/ci-cd/07-language-build-and-dependency-standards.md) · [한국어](cloud-devops/ci-cd/07-language-build-and-dependency-standards.ko.md)
+  - [Enterprise DevOps adoption without an existing platform](cloud-devops/ci-cd/08-enterprise-devops-adoption-and-roi.md) · [한국어](cloud-devops/ci-cd/08-enterprise-devops-adoption-and-roi.ko.md)
+  - [Custom internal developer platform design](cloud-devops/ci-cd/09-custom-internal-developer-platform.md) · [한국어](cloud-devops/ci-cd/09-custom-internal-developer-platform.ko.md)
+  - [DevSecOps, air-gapped deployment and operations](cloud-devops/ci-cd/10-devsecops-airgap-and-operations.md) · [한국어](cloud-devops/ci-cd/10-devsecops-airgap-and-operations.ko.md)
 
 ## Security
 

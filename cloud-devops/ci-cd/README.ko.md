@@ -1,0 +1,20 @@
+# 기업 DevOps 및 CI/CD 기술 핸드북
+
+[English](README.md)
+
+GitHub, Jenkins, Docker, Kubernetes 및 GitOps를 연결하는 기업형 기술 문서. 기존 도구가 없는 조직과 사내 플랫폼을 구축하려는 조직을 대상으로 한다.
+
+## 목차
+- [CI/CD 표준 아키텍처와 도구 선정](01-cicd-reference-architecture.ko.md)
+- [GitHub 저장소·웹훅·Actions 구성](02-github-repository-and-webhooks.ko.md)
+- [Docker·OCI 이미지·레지스트리 관리](03-docker-and-container-registry.ko.md)
+- [Jenkins 설치·에이전트·Pipeline as Code](04-jenkins-pipeline-and-agents.ko.md)
+- [Kubernetes 배포·네트워크·롤백](05-kubernetes-deployment-and-rollback.ko.md)
+- [릴리스 승격·전자승인·GitOps](06-release-promotion-and-gitops.ko.md)
+- [개발 언어별 빌드·테스트·라이브러리 표준](07-language-build-and-dependency-standards.ko.md)
+- [DevOps 플랫폼 미사용 기업의 단계별 도입과 ROI](08-enterprise-devops-adoption-and-roi.ko.md)
+- [기업용 커스텀 DevOps 플랫폼 설계 및 개발](09-custom-internal-developer-platform.ko.md)
+- [DevSecOps·폐쇄망·운영 관리](10-devsecops-airgap-and-operations.ko.md)
+
+## 적용 전 주의
+코드와 아키텍처는 참조 예제이며 실제 Jenkins/Kubernetes에서 실행 검증하지 않았다. 가상의 레지스트리, 앱, SHA, 다이제스트 등을 실제 승인된 값으로 교체해야 한다. 지원 버전과 네트워크·권한·정책은 환경별 검증이 필요하다. 기존 문서의 [Git 브랜치](../../tutorials/git-branch-workflow.md), [운영 로그](../../troubleshooting/devops-log-commands.ko.md), [NVIDIA GPU/Kubernetes](../../ai-engineering/nvidia/03-gpu-infrastructure-and-kubernetes.ko.md)를 함께 참고한다.
