@@ -32,6 +32,18 @@ jobs:
           python -m pip install -r requirements-vector-lab.txt
           python hands-on-labs/vector_query.py
           python hands-on-labs/vector_failure_lab.py
+      - name: Verify advanced SQL and native MERGE
+        run: |
+          python -m pip install -r requirements-sql-lab.txt
+          python hands-on-labs/sql_merge_lab.py
+          python hands-on-labs/sql_benchmark.py
+      - name: Verify shell syntax
+        run: bash -n hands-on-labs/shell/log-summary.sh
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify Node.js HTTP lab
+        run: node --test hands-on-labs/node/server.test.mjs
       - name: Install documentation toolchain
         run: python -m pip install -r requirements-docs.txt
       - name: Prepare and build site

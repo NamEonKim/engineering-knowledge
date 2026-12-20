@@ -18,3 +18,8 @@ Spring Boot 애플리케이션의 구조, 배포, 보안, 일상 운영을 다�
 | 종료 및 검수 | 새 환경 build·health·DB integration 검증 |
 
 상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../../../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../../../reference-architectures/02-enterprise-adoption-delivery.ko.md)
+
+
+## 추가 실무 심화 가이드
+
+- [MyBatis/JPA 복잡한 SQL 구현](../../../database/06-mybatis-jpa-complex-sql.ko.md)

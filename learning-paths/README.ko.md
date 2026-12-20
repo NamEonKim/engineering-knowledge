@@ -37,3 +37,11 @@
 | 종료 및 검수 | 실습·설계 선택·장애 진단을 설명 |
 
 상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)
+
+
+## 추가 실무 심화 가이드
+
+- [Linux·Unix·PowerShell·CMD 명령어](../os-engineering/01-command-reference.ko.md)
+- [Shell·PowerShell·CMD 배치 프로그램](../os-engineering/02-shell-batch.ko.md)
+- [Vim 편집기와 단축키](../os-engineering/03-vim.ko.md)
+- [Node.js 백엔드 엔지니어링](../backend/nodejs/README.ko.md)

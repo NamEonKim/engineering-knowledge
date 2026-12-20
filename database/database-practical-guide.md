@@ -451,3 +451,11 @@ Always check current official guidance for the target product version and editio
 | Exit and acceptance | verify reconciliation, blocking, p95 and replica lag |
 
 This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)
+
+
+## Additional practical deep dives
+
+- [Advanced business SQL and MERGE](03-advanced-sql-business.md)
+- [JOIN types, execution plans and tuning](04-join-and-query-performance.md)
+- [Dialect dates, weekdays, arithmetic and aggregates](05-sql-dialect-functions.md)
+- [Complex SQL in MyBatis/JPA](06-mybatis-jpa-complex-sql.md)

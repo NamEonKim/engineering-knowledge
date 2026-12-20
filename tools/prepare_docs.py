@@ -23,9 +23,21 @@ def prepare():
         }:
             content = content.replace("#7-illustrative-flutter--firebase-architecture", "#7-illustrative-flutter-firebase-architecture").replace("#7-flutter--firebase-예시-아키텍처", "#7-flutter-firebase-예시-아키텍처")
         target.write_text(content, encoding="utf-8")
+    # Only publish explicitly selected, non-sensitive education lab sources.
+    for name in (
+        "hands-on-labs/sql/schema.sql",
+        "hands-on-labs/sql/reconciliation.sql",
+        "hands-on-labs/node/server.mjs",
+        "hands-on-labs/node/server.test.mjs",
+        "hands-on-labs/shell/log-summary.sh",
+    ):
+        target = DEST / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, target)
     # MkDocs may map README to index; explicit root index prevents ambiguity.
     # Let MkDocs handle README aliases in each directory.
     print(f"Staged {len(list(DEST.rglob('*.md')))} documents")
 
 if __name__ == "__main__":
     prepare()
+
