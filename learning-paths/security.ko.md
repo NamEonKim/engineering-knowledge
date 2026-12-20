@@ -19,3 +19,7 @@
 - [AI 보안 실무 가이드](../security/ai-security-guide.ko.md)
 
 다음: [테스트](../testing/README.ko.md), [실습](../hands-on-labs/README.ko.md), [표준 템플릿](../templates/README.ko.md).
+
+## 추가 심화 가이드
+
+- [인증·인가 설계](../security/02-identity-and-trust.ko.md)
