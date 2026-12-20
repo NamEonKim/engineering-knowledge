@@ -19,3 +19,7 @@ curl -i -X POST http://127.0.0.1:8080/orders -H 'Content-Type: application/json'
 BEGIN IMMEDIATE가 SQLite writer를 직렬화한다. 조건부 UPDATE와 고유 키는 재고/중복 불변식을 유지한다. 아웃박스 row는 주문과 원자적으로 커밋되지만 실제 브로커 발행·재생·소비자 중복 제거는 추가 과제다. PostgreSQL 전환 시 격리·락·풀·실행 계획을 다시 시험하고 운영 플랫폼에서 보안 및 장애 복원을 검증한다.
 
 코드 파일: `hands-on-labs/orders.py`, `hands-on-labs/test_orders.py`.
+
+## Vector DB 검색 실습
+
+[제품별 쿼리와 실행법](../ai-engineering/vector-databases/02-vector-db-practical.ko.md)
