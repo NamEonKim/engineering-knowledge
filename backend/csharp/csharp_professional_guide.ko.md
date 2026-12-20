@@ -49,3 +49,141 @@ ASP.NET Core scoped DbContext, EF Core 매개변수화 LINQ, 조회 projection/A
 
 - https://learn.microsoft.com/dotnet/csharp/
 - https://learn.microsoft.com/ef/core/
+
+
+## 계층별 구현 규칙과 자료구조 선택
+
+ASP.NET Core Controller → IOrderService → OrderService → repository; record DTO/VO, EF Core DbContext 요청 scoped. .NET 강타입·LINQ·비동기 I/O.
+
+| 구문 / 자료구조 | 적용 이유 및 주의점 |
+|---|---|
+| public / private / readonly / record | 접근 범위·readonly 참조·record 값 동등성, 깊은 불변 아님. |
+| T[] / List<T> / IReadOnlyList<T> | 고정 배열, 동적 리스트, 읽기 전용 계약(내부 가변 가능). |
+| Dictionary<TKey,TValue> / HashSet<T> | 기대 O(1) 조회·membership, TryGetValue 누락 예외 방지. |
+| foreach / for / while / LINQ | 행·인덱스·cursor·projection/filter, IQueryable DB 변환, IEnumerable 메모리. |
+| async / await / Task<T> / CancellationToken | 비동기 I/O 조합, 요청 취소 전파, .Result 금지. |
+| using / checked / decimal | 자원 Dispose, overflow 예외, 정확 decimal 금액. |
+
+공식 문서: https://learn.microsoft.com/dotnet/csharp/ · https://learn.microsoft.com/aspnet/core/mvc/controllers/dependency-injection
+
+
+## C# 콘솔 계층 모델
+
+dotnet new console -n LayerLab, Program.cs 교체, dotnet run. ASP.NET HTTP 프로젝트 아님; 다음 adapter 예제. SDK 없는 환경 실행 검증 미완료.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+record Query(int Page,int Size,string Q);
+record Money { public long Minor {get;} public Money(long n){if(n<0)throw new ArgumentException("amount");Minor=n;} }
+record Row(string Customer,Money Amount);
+record Item(string Customer,long AmountMinor);
+record Page(IReadOnlyList<Item> Items,int Total);
+interface IRepository { IReadOnlyList<Row> Rows(string tenant); }
+interface IService { Page Search(string tenant,Query q); }
+sealed class ServiceImpl:IService {
+    private readonly IRepository repo;
+    public ServiceImpl(IRepository repo){this.repo=repo;}
+    public Page Search(string tenant,Query q){
+        if(q.Page<0||q.Page>1000||q.Size<1||q.Size>100||q.Q.Length>100)throw new ArgumentException("query");
+        var totals=new Dictionary<string,long>(StringComparer.Ordinal);
+        foreach(var row in repo.Rows(tenant)){
+            if(!row.Customer.Contains(q.Q,StringComparison.Ordinal))continue;
+            totals.TryGetValue(row.Customer,out long prev);
+            totals[row.Customer]=checked(prev+row.Amount.Minor);
+        }
+        var rows=totals.OrderBy(x=>x.Key,StringComparer.Ordinal).Select(x=>new Item(x.Key,x.Value)).ToList();
+        return new Page(rows.Skip(q.Page*q.Size).Take(q.Size).ToArray(),rows.Count);
+    }
+}
+sealed class Fixture:IRepository{public IReadOnlyList<Row> Rows(string tenant)=>tenant=="a"?new List<Row>{new("Kim",new Money(100)),new("Kim",new Money(200))}:Array.Empty<Row>();}
+record Controller(IService Service){public Page Get(string principal,int page,int size,string q)=>Service.Search(principal,new Query(page,size,q));}
+class Program{static void Main(){var p=new Controller(new ServiceImpl(new Fixture())).Get("a",0,10,"Kim");if(p.Total!=1||p.Items[0].AmountMinor!=300)throw new Exception("test");Console.WriteLine("C# order layers OK");}}
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | 예외·콘솔 기본 API. |
+| 2 | 제네릭 List·Dictionary. |
+| 3 | 정렬·projection 확장 메서드. |
+| 4 | 불변 요청 DTO, 자동 property. |
+| 5 | VO get 전용 property와 검증 생성자. |
+| 6 | repo 행. |
+| 7 | 응답 DTO. |
+| 8 | 읽기전용 계약·total. |
+| 9 | tenant 범위 repo 계약. |
+| 10 | 서비스 인터페이스. |
+| 11 | sealed 구체 서비스. |
+| 12 | 생성자 의존 참조, readonly 객체 불변 아님. |
+| 13 | 생성자 인자를 필드에 대입. |
+| 14 | 업무 interface 구현. |
+| 15 | offset 전 범위 검증. |
+| 16 | 해시 map, ordinal 문자열 비교, var 추론. |
+| 17 | tenant repo 결과 반복. |
+| 18 | 명시 비교 불일치 건너뜀. |
+| 19 | bool 반환·out 변수, 누락 기본 zero. |
+| 20 | checked 덧셈 overflow 예외. |
+| 21 | 집계 종료. |
+| 22 | LINQ 정렬/projection 지연 후 ToList materialize. |
+| 23 | Skip/Take 페이지, 배열 복사·total. |
+| 24 | 검색 종료. |
+| 25 | 서비스 종료. |
+| 26 | tenant fixture, 조건식 및 target-typed new. |
+| 27 | adapter interface 주입·DTO 변환. |
+| 28 | static 진입·계층 연결·검증. |
+
+
+
+
+## ASP.NET Core Controller·EF Core 조회 adapter
+
+Controllers/, Services/Contracts/, Services/Implementations/, DTOs/, Domain/, Repositories/, Infrastructure/, Auth/. 앱 IOrderService/인증 principal 필요, AddScoped·UseAuthentication·UseAuthorization 설정.
+
+```csharp
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+[Authorize]
+[ApiController]
+[Route("api/orders")]
+public class OrdersController(IOrderService service):ControllerBase{
+ [HttpGet]
+ public async Task<ActionResult<OrderPage>> List([FromQuery]int page=0,[FromQuery]int size=25,[FromQuery]string q="",CancellationToken ct=default){
+  var tenant=User.FindFirst("tenant_id")?.Value;
+  if(tenant is null)return Forbid();
+  if(page<0||page>1000||size<1||size>100||q.Length>100)return BadRequest();
+  return Ok(await service.SearchAsync(tenant,page,size,q,ct));
+ }
+}
+public class OrderRepository(AppDbContext db){
+ public Task<List<OrderRow>> ListAsync(string tenant,int page,int size,CancellationToken ct)=>
+  db.Orders.AsNoTracking().Where(x=>x.TenantId==tenant).OrderBy(x=>x.Id)
+    .Skip(page*size).Take(size).Select(x=>new OrderRow(x.Id,x.AmountMinor)).ToListAsync(ct);
+}
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | 인가 attribute. |
+| 2 | ControllerBase·라우팅·ActionResult. |
+| 3 | EF 비동기 쿼리 확장. |
+| 4 | 설정 인증 사용자 정책 요구. |
+| 5 | 바인딩 검증·API convention. |
+| 6 | 공통 route prefix. |
+| 7 | primary 생성자 의존, C#12+; 이전은 일반 생성자. |
+| 8 | GET action 경로. |
+| 9 | query 인자 기본값, 요청 취소, 비동기 응답. |
+| 10 | 인증 claim, issuer/인가 설정 필요. |
+| 11 | query/body tenant 사용 금지. |
+| 12 | SQL 전 범위 검증. |
+| 13 | 서비스 await, 200 DTO. |
+| 14 | action 종료. |
+| 15 | Controller 종료. |
+| 16 | scoped DbContext 의존. |
+| 17 | repo 비동기 타입 메서드, 서비스 범위 검증. |
+| 18 | 조회 NoTracking, 값 bind 조건 및 안정 정렬. |
+| 19 | provider 페이징/projection SQL 변환 및 취소 실행. |
+| 20 | repo 종료. |
+
+IOrderService.SearchAsync Task<OrderPage>, scoped OrderService 및 필요 트랜잭션 구현. AddScoped<IOrderService,OrderService>(); 안전 연결 설정 AddDbContext. 병렬 task DbContext 공유 금지.

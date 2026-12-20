@@ -25,22 +25,21 @@
 - [C++](backend/cpp/cpp_professional_guide.ko.md) · [English](backend/cpp/cpp_professional_guide.md)
 - [C#](backend/csharp/csharp_professional_guide.ko.md) · [English](backend/csharp/csharp_professional_guide.md)
 - [Node.js 백엔드 엔지니어링](backend/nodejs/nodejs_professional_guide.ko.md) · [English](backend/nodejs/nodejs_professional_guide.md)
-- [JavaScript 언어](frontend/javascript/javascript_professional_guide.ko.md) · [English](frontend/javascript/javascript_professional_guide.md)
-- [TypeScript 언어](frontend/javascript/typescript_professional_guide.ko.md) · [English](frontend/javascript/typescript_professional_guide.md)
 
 ## 프론트엔드
 
+- [JavaScript Professional Guide](frontend/js_ts_jquery/javascript_professional_guide.ko.md) · [English](frontend/js_ts_jquery/javascript_professional_guide.md)
+- [TypeScript Professional Guide](frontend/js_ts_jquery/typescript_professional_guide.ko.md) · [English](frontend/js_ts_jquery/typescript_professional_guide.md)
+
 - [Angular 통합 실무 가이드](frontend/angular/angular_professional_guide.ko.md) · [English](frontend/angular/angular_professional_guide.md)
-- [Flutter 통합 실무 가이드](frontend/flutter/flutter_professional_guide.ko.md) · [English](frontend/flutter/flutter_professional_guide.md)
+- [Flutter & Dart Professional Guide](frontend/flutter/flutter_dart_professional_guide.ko.md) · [English](frontend/flutter/flutter_dart_professional_guide.md)
 - [React 통합 실무 가이드](frontend/react/react_professional_guide.ko.md) · [English](frontend/react/react_professional_guide.md)
 - [Vue 통합 실무 가이드](frontend/vue/vue_professional_guide.ko.md) · [English](frontend/vue/vue_professional_guide.md)
 
-- [Dart 언어](frontend/flutter/dart_professional_guide.ko.md) · [English](frontend/flutter/dart_professional_guide.md)
-- [jQuery 실무](frontend/javascript/jquery_professional_guide.ko.md) · [English](frontend/javascript/jquery_professional_guide.md)
+- [jQuery Professional Guide](frontend/js_ts_jquery/jquery_professional_guide.ko.md) · [English](frontend/js_ts_jquery/jquery_professional_guide.md)
 - [AJAX / Axios](frontend/01-ajax-http-client.ko.md) · [English](frontend/01-ajax-http-client.md)
 - [그리드·차트·UI 라이브러리](frontend/02-grid-chart-ui.ko.md) · [English](frontend/02-grid-chart-ui.md)
 - [파일·리포트·API·DB 연동](frontend/03-document-report-api.ko.md) · [English](frontend/03-document-report-api.md)
-- [TypeScript 프론트엔드 실무](frontend/javascript/typescript_professional_guide.ko.md) · [English](frontend/javascript/typescript_professional_guide.md)
 
 ## AI 엔지니어링
 

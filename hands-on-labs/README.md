@@ -84,3 +84,20 @@ node orders.mjs
 node orders.ts
 go run main.go
 ```
+
+
+## Professional backend layer labs
+
+Run from hands-on-labs/professional-backend. C/C++/Java/Python/Go/C#/Node.js model the same customer aggregation and tenant isolation; synthetic principal, not production authentication.
+
+```bash
+cc -std=c17 -Wall -Wextra -Werror order_layers.c -o /tmp/c_order && /tmp/c_order
+c++ -std=c++20 -Wall -Wextra -Werror order_layers.cpp -o /tmp/cpp_order && /tmp/cpp_order
+java OrderLayers.java
+python order_layers.py
+node order-layers.mjs
+go run order_layers.go
+dotnet new console -o /tmp/professional-dotnet
+cp LayerProgram.cs /tmp/professional-dotnet/Program.cs
+dotnet run --project /tmp/professional-dotnet
+```

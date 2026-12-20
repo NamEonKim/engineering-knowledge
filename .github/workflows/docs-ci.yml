@@ -57,6 +57,20 @@ jobs:
           node orders.mjs
           node orders.ts
           go run main.go
+      - name: Verify professional backend layer labs
+        working-directory: hands-on-labs/professional-backend
+        run: |
+          cc -std=c17 -Wall -Wextra -Werror order_layers.c -o /tmp/c_order
+          /tmp/c_order
+          c++ -std=c++20 -Wall -Wextra -Werror order_layers.cpp -o /tmp/cpp_order
+          /tmp/cpp_order
+          java OrderLayers.java
+          python order_layers.py
+          node order-layers.mjs
+          go run order_layers.go
+          dotnet new console -o /tmp/professional-dotnet
+          cp LayerProgram.cs /tmp/professional-dotnet/Program.cs
+          dotnet run --project /tmp/professional-dotnet
       - name: Install documentation toolchain
         run: python -m pip install -r requirements-docs.txt
       - name: Prepare and build site

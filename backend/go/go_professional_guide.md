@@ -372,3 +372,124 @@ Use database/sql QueryContext, parameterize using driver placeholder dialect, de
 
 - https://go.dev/doc/
 - https://pkg.go.dev/std
+
+
+## Layer responsibilities and collection choices
+
+Go uses small interfaces, composition and explicit error returns. HTTP handler → service interface → struct implementation → repository; DTO structs have json tags, VO constructor validates fields. Do not imitate Java inheritance.
+
+| Syntax / collection | When and why |
+|---|---|
+| var / := / const / type | Declare explicit type, infer local, compile constant, define type. |
+| [N]T / []T / append | Fixed value array vs slice referencing backing array; append may allocate; assign returned slice. |
+| map[K]V / v,ok := m[k] | Hash lookup expected O(1), comma-ok detects absent from zero-value. |
+| for / range / switch | Single loop keyword, range value copy, switch default no fallthrough. |
+| func / receiver / interface / error | Functions, methods on receiver, structural interface and explicit error. |
+| context.Context / defer / goroutine | Cancellation/deadline, scope cleanup, bounded concurrency. |
+
+Official references: https://go.dev/doc/ · https://pkg.go.dev/database/sql · https://pkg.go.dev/net/http
+
+
+## Go order service, HTTP handler and tests
+
+Run go run order_layers.go with Go SDK. net/http httptest invokes real handlers in-process; no public listener. Repository fixture scoped by tenant.
+
+```go
+package main
+import ("context";"encoding/json";"fmt";"net/http";"net/http/httptest";"sort";"strconv";"strings")
+type Query struct { Page int; Size int; Q string }
+type Money struct { minor int64 }
+func NewMoney(n int64)(Money,error){ if n<0{return Money{},fmt.Errorf("negative")};return Money{n},nil }
+type Row struct { Customer string; Amount Money }
+type Item struct { Customer string `json:"customer"`; Amount int64 `json:"amountMinor"` }
+type Page struct { Items []Item `json:"items"`; Total int `json:"total"` }
+type Repository interface { Rows(context.Context,string)([]Row,error) }
+type Service interface { Search(context.Context,string,Query)(Page,error) }
+type ServiceImpl struct { Repo Repository }
+func(s ServiceImpl) Search(ctx context.Context,tenant string,q Query)(Page,error){
+ if q.Page<0||q.Page>1000||q.Size<1||q.Size>100||len(q.Q)>100{return Page{},fmt.Errorf("query")}
+ rows,err:=s.Repo.Rows(ctx,tenant);if err!=nil{return Page{},err}
+ totals:=make(map[string]int64)
+ for _,row:=range rows {
+  if err:=ctx.Err();err!=nil{return Page{},err}
+  if !strings.Contains(row.Customer,q.Q){continue}
+  if row.Amount.minor<0||totals[row.Customer]>int64(^uint64(0)>>1)-row.Amount.minor{return Page{},fmt.Errorf("overflow")}
+  totals[row.Customer]+=row.Amount.minor
+ }
+ out:=make([]Item,0,len(totals))
+ for k,v:=range totals{out=append(out,Item{k,v})}
+ sort.Slice(out,func(i,j int)bool{return out[i].Customer<out[j].Customer})
+ start:=min(len(out),q.Page*q.Size);end:=min(len(out),start+q.Size)
+ return Page{out[start:end],len(out)},nil
+}
+type Controller struct { Service Service; Tenant func(*http.Request)(string,error) }
+func(c Controller) ServeHTTP(w http.ResponseWriter,r *http.Request){
+ if r.Method!="GET"{http.Error(w,"method",405);return}
+ tenant,err:=c.Tenant(r);if err!=nil{http.Error(w,"unauthorized",401);return}
+ p,e:=strconv.Atoi(r.URL.Query().Get("page"));if e!=nil{http.Error(w,"page",400);return}
+ z,e:=strconv.Atoi(r.URL.Query().Get("size"));if e!=nil{http.Error(w,"size",400);return}
+ if p<0||p>1000||z<1||z>100||len(r.URL.Query().Get("q"))>100{http.Error(w,"query",400);return}
+ result,err:=c.Service.Search(r.Context(),tenant,Query{p,z,r.URL.Query().Get("q")});if err!=nil{http.Error(w,"request failed",500);return}
+ w.Header().Set("Content-Type","application/json")
+ _=json.NewEncoder(w).Encode(result)
+}
+type Fixture struct{}
+func(Fixture) Rows(_ context.Context,t string)([]Row,error){ if t!="a"{return []Row{},nil};a,_:=NewMoney(100);b,_:=NewMoney(200);return []Row{{"Kim",a},{"Kim",b}},nil }
+func main(){
+ c:=Controller{ServiceImpl{Fixture{}},func(_ *http.Request)(string,error){return "a",nil}}
+ w:=httptest.NewRecorder();c.ServeHTTP(w,httptest.NewRequest("GET","/api/orders?page=0&size=25&q=Kim",nil))
+ if w.Code!=200||!strings.Contains(w.Body.String(),""+`"amountMinor":300`){panic(w.Body.String())}
+ fmt.Println("Go order layers OK")
+}
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Executable package name. |
+| 2 | Imports context, JSON encoder, HTTP interfaces, test recorder, sort, parse, search helpers. |
+| 3 | Request DTO, int params and literal search. |
+| 4 | Unexported field protects VO construction within package. |
+| 5 | Return value plus error; zero value on invalid amount. |
+| 6 | Internal repository row. |
+| 7 | Response DTO fields, JSON tag selects wire key. |
+| 8 | Slice of items and group count. |
+| 9 | Pass cancellation ctx and tenant, return rows or error. |
+| 10 | Structural service contract. |
+| 11 | Inject repo into concrete struct. |
+| 12 | Receiver value, context and bound DTO params. |
+| 13 | Validate page size/search before work. |
+| 14 | Multiple return assignment, propagate repo error. |
+| 15 | Allocate local hash map; zero value missing sum. |
+| 16 | Ignore index, iterate value copy. |
+| 17 | Respect canceled context each iteration. |
+| 18 | Skip nonmatching customer text. |
+| 19 | Check signed int64 addition before overflow; assumes nonnegative amount. |
+| 20 | Accumulate by key expected O(1). |
+| 21 | End aggregate loop. |
+| 22 | Allocate slice length zero capacity k. |
+| 23 | Map iteration unordered; append returns new slice descriptor. |
+| 24 | Sort using indices of comparator, deterministic key order. |
+| 25 | Clamp offset and exclusive end (Go 1.21+ min). |
+| 26 | Return slice view and total; no error. |
+| 27 | End service. |
+| 28 | Injected service and trusted resolver function. |
+| 29 | net/http handler interface method; writer response and pointer request. |
+| 30 | Reject unsupported HTTP method. |
+| 31 | Verified tenant resolver, never query parameter. |
+| 32 | Parse query string page; invalid/missing 400 for this contract. |
+| 33 | Parse size identically. |
+| 34 | Validate all incoming params before calling service. |
+| 35 | Propagate request cancellation; backend errors generic 500. |
+| 36 | Set content type before body. |
+| 37 | Stream one JSON value; production log write failure after response start. |
+| 38 | End handler. |
+| 39 | In-memory lab repository. |
+| 40 | Only tenant a fixture; ignore known-valid constructor errors in test only. |
+| 41 | Entry point runs HTTP test. |
+| 42 | Synthetic principal resolver only for in-process test, not production auth. |
+| 43 | Create response recorder and request then invoke handler. |
+| 44 | Check real HTTP encoding and expected total. |
+| 45 | Success output. |
+| 46 | End main. |
+
+Real repository uses db.QueryContext(ctx, "SELECT ... WHERE tenant_id=$1", tenant) for PostgreSQL driver; defer rows.Close(); loop rows.Next(); rows.Scan(&customer,&minor); check rows.Err(); transaction uses the same Tx handle and bounded timeout. Folder internal/{transport/http,service,domain,repository}, cmd/api, migrations, config.

@@ -372,3 +372,124 @@ database/sql QueryContext·드라이버별 매개변수, rows.Close defer, rows.
 
 - https://go.dev/doc/
 - https://pkg.go.dev/std
+
+
+## 계층별 구현 규칙과 자료구조 선택
+
+Go는 작은 interface·컴포지션·명시 오류 반환. HTTP handler → service interface → struct 구현체 → repo; DTO struct json 태그, VO 생성 함수 검증. Java 상속 모방 금지.
+
+| 구문 / 자료구조 | 적용 이유 및 주의점 |
+|---|---|
+| var / := / const / type | 명시 선언·지역 추론·상수·타입 정의. |
+| [N]T / []T / append | 고정 값 배열 vs backing array 슬라이스, append 재할당 가능, 반환값 저장. |
+| map[K]V / v,ok := m[k] | 해시 기대 O(1), comma-ok 누락과 zero 구분. |
+| for / range / switch | for 단일 반복, range 값 복사, switch 기본 fallthrough 없음. |
+| func / receiver / interface / error | 함수·receiver 메서드·구조 interface·명시 error. |
+| context.Context / defer / goroutine | 취소/기한, scope 정리, 제한 동시성. |
+
+공식 문서: https://go.dev/doc/ · https://pkg.go.dev/database/sql · https://pkg.go.dev/net/http
+
+
+## Go 주문 서비스·HTTP handler·검증
+
+Go SDK에서 go run order_layers.go. net/http httptest 실제 handler in-process 호출, 공개 listener 없음. tenant별 fixture repository.
+
+```go
+package main
+import ("context";"encoding/json";"fmt";"net/http";"net/http/httptest";"sort";"strconv";"strings")
+type Query struct { Page int; Size int; Q string }
+type Money struct { minor int64 }
+func NewMoney(n int64)(Money,error){ if n<0{return Money{},fmt.Errorf("negative")};return Money{n},nil }
+type Row struct { Customer string; Amount Money }
+type Item struct { Customer string `json:"customer"`; Amount int64 `json:"amountMinor"` }
+type Page struct { Items []Item `json:"items"`; Total int `json:"total"` }
+type Repository interface { Rows(context.Context,string)([]Row,error) }
+type Service interface { Search(context.Context,string,Query)(Page,error) }
+type ServiceImpl struct { Repo Repository }
+func(s ServiceImpl) Search(ctx context.Context,tenant string,q Query)(Page,error){
+ if q.Page<0||q.Page>1000||q.Size<1||q.Size>100||len(q.Q)>100{return Page{},fmt.Errorf("query")}
+ rows,err:=s.Repo.Rows(ctx,tenant);if err!=nil{return Page{},err}
+ totals:=make(map[string]int64)
+ for _,row:=range rows {
+  if err:=ctx.Err();err!=nil{return Page{},err}
+  if !strings.Contains(row.Customer,q.Q){continue}
+  if row.Amount.minor<0||totals[row.Customer]>int64(^uint64(0)>>1)-row.Amount.minor{return Page{},fmt.Errorf("overflow")}
+  totals[row.Customer]+=row.Amount.minor
+ }
+ out:=make([]Item,0,len(totals))
+ for k,v:=range totals{out=append(out,Item{k,v})}
+ sort.Slice(out,func(i,j int)bool{return out[i].Customer<out[j].Customer})
+ start:=min(len(out),q.Page*q.Size);end:=min(len(out),start+q.Size)
+ return Page{out[start:end],len(out)},nil
+}
+type Controller struct { Service Service; Tenant func(*http.Request)(string,error) }
+func(c Controller) ServeHTTP(w http.ResponseWriter,r *http.Request){
+ if r.Method!="GET"{http.Error(w,"method",405);return}
+ tenant,err:=c.Tenant(r);if err!=nil{http.Error(w,"unauthorized",401);return}
+ p,e:=strconv.Atoi(r.URL.Query().Get("page"));if e!=nil{http.Error(w,"page",400);return}
+ z,e:=strconv.Atoi(r.URL.Query().Get("size"));if e!=nil{http.Error(w,"size",400);return}
+ if p<0||p>1000||z<1||z>100||len(r.URL.Query().Get("q"))>100{http.Error(w,"query",400);return}
+ result,err:=c.Service.Search(r.Context(),tenant,Query{p,z,r.URL.Query().Get("q")});if err!=nil{http.Error(w,"request failed",500);return}
+ w.Header().Set("Content-Type","application/json")
+ _=json.NewEncoder(w).Encode(result)
+}
+type Fixture struct{}
+func(Fixture) Rows(_ context.Context,t string)([]Row,error){ if t!="a"{return []Row{},nil};a,_:=NewMoney(100);b,_:=NewMoney(200);return []Row{{"Kim",a},{"Kim",b}},nil }
+func main(){
+ c:=Controller{ServiceImpl{Fixture{}},func(_ *http.Request)(string,error){return "a",nil}}
+ w:=httptest.NewRecorder();c.ServeHTTP(w,httptest.NewRequest("GET","/api/orders?page=0&size=25&q=Kim",nil))
+ if w.Code!=200||!strings.Contains(w.Body.String(),""+`"amountMinor":300`){panic(w.Body.String())}
+ fmt.Println("Go order layers OK")
+}
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | 실행 패키지 이름. |
+| 2 | context, JSON, HTTP, recorder, 정렬·파싱·검색 import. |
+| 3 | 요청 DTO 정수 페이지·검색. |
+| 4 | 소문자 private 필드 VO 생성 보호. |
+| 5 | 값/error 반환, 잘못된 금액 zero 값. |
+| 6 | 내부 repository 행. |
+| 7 | 응답 DTO 필드, JSON 태그 응답 키 지정. |
+| 8 | 항목 slice 및 그룹 count. |
+| 9 | 취소 ctx와 tenant 전달, 행/error 반환. |
+| 10 | 구조적 서비스 계약. |
+| 11 | 구체 struct repo 주입. |
+| 12 | 값 receiver, context 및 DTO 인자. |
+| 13 | 업무 전 page/size/search 검증. |
+| 14 | 다중 반환 대입, repo 오류 전파. |
+| 15 | 지역 hash map, 누락 합계 0. |
+| 16 | 인덱스 생략, 값 복사 순회. |
+| 17 | 반복마다 context 취소 검사. |
+| 18 | 검색 불일치 건너뜀. |
+| 19 | signed int64 덧셈 오버플로 전 검사; 음수 금지. |
+| 20 | 키별 합산 기대 O(1). |
+| 21 | 집계 반복 종료. |
+| 22 | 길이 0 용량 k 슬라이스. |
+| 23 | map 순서 미정, append 반환 슬라이스 재대입. |
+| 24 | 비교 함수 i/j 인덱스로 고객 순서 정렬. |
+| 25 | offset·끝 제한(Go 1.21+ min). |
+| 26 | slice view·total 및 nil 오류 반환. |
+| 27 | 서비스 종료. |
+| 28 | service와 인증 resolver 함수 주입. |
+| 29 | net/http handler 인터페이스, writer 응답·request 포인터. |
+| 30 | 지원하지 않는 메서드 405. |
+| 31 | 인증 tenant resolver, query 사용 금지. |
+| 32 | query page 파싱, 누락/오류 400. |
+| 33 | size 동일 파싱. |
+| 34 | 서비스 호출 전 입력 범위 확인. |
+| 35 | request 취소 전파, 백엔드 오류 일반 500. |
+| 36 | 본문 전 content type 설정. |
+| 37 | JSON 한 값 스트리밍, 운영 쓰기 오류 응답 시작 후 로그. |
+| 38 | handler 종료. |
+| 39 | 메모리 실습 repository. |
+| 40 | tenant a fixture, 검증된 상수 생성 오류 무시 실습만. |
+| 41 | 진입점 HTTP 검증 실행. |
+| 42 | in-process 합성 principal resolver, 운영 인증 아님. |
+| 43 | 응답 recorder와 request 생성, handler 직접 호출. |
+| 44 | HTTP 직렬화와 합계 검증. |
+| 45 | 성공 출력. |
+| 46 | main 종료. |
+
+실제 PostgreSQL driver db.QueryContext(ctx, SQL tenant_id=$1, tenant); defer rows.Close(); rows.Next 반복, rows.Scan(&customer,&minor), rows.Err 확인. 트랜잭션 동일 Tx, 기한 제한. 폴더 internal/{transport/http,service,domain,repository}, cmd/api, migrations, config.

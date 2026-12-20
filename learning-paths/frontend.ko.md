@@ -18,17 +18,15 @@ UI → 브라우저/모바일 런타임 → BFF/API → 데이터; 제품과 팀
 ## 통합 실무 문서
 
 - [Angular Professional](../frontend/angular/angular_professional_guide.ko.md)
-- [Flutter Professional](../frontend/flutter/flutter_professional_guide.ko.md)
+- [Flutter & Dart Professional Guide](../frontend/flutter/flutter_dart_professional_guide.ko.md)
 - [React Professional](../frontend/react/react_professional_guide.ko.md)
 - [Vue Professional](../frontend/vue/vue_professional_guide.ko.md)
-- [JavaScript](../frontend/javascript/javascript_professional_guide.ko.md)
-- [TypeScript](../frontend/javascript/typescript_professional_guide.ko.md)
-- [Dart](../frontend/flutter/dart_professional_guide.ko.md)
-- [jQuery](../frontend/javascript/jquery_professional_guide.ko.md)
+- [JavaScript Professional Guide](../frontend/js_ts_jquery/javascript_professional_guide.ko.md)
+- [TypeScript Professional Guide](../frontend/js_ts_jquery/typescript_professional_guide.ko.md)
+- [jQuery Professional Guide](../frontend/js_ts_jquery/jquery_professional_guide.ko.md)
 - [AJAX / Axios](../frontend/01-ajax-http-client.ko.md)
 - [그리드·차트·UI 라이브러리](../frontend/02-grid-chart-ui.ko.md)
 - [파일·리포트·API·DB 연동](../frontend/03-document-report-api.ko.md)
-- [TypeScript Frontend Professional](../frontend/javascript/typescript_professional_guide.ko.md)
 
 다음: [테스트](../testing/README.ko.md), [실습](../hands-on-labs/README.ko.md), [표준 템플릿](../templates/README.ko.md).
 

@@ -356,3 +356,185 @@ Tune with baseline and workload; compare GC pause objectives with CPU and memory
 | Development/integration and diagnosis | inspect thread dump, transaction age, rollback and self-call test |
 | Mitigation and recovery | separate boundaries, shorten transactions and restore compatible artifact |
 | Exit and acceptance | verify rollback, concurrent requests and outbox atomicity |
+
+
+## Layer responsibilities and collection choices
+
+Controller validates HTTP Request DTO and authenticated tenant; ServiceImpl owns rules and transactions; repository binds SQL parameters. Entity is persistent state, VO is immutable business value, DTO is transport shape. Teams sometimes use VO for view objects; specify convention.
+
+| Syntax / collection | When and why |
+|---|---|
+| public / private / final / static | Visibility, immutable reference, class member; final not deep immutability. |
+| record / interface / implements | Record accessor, interface contract, implementation body. |
+| int[] / Order[] | Fixed length, direct indexing; primitive arrays avoid boxing. |
+| List<T> / ArrayList<T> | Interface vs resizable array; add amortized O(1), get O(1), insertion O(n). |
+| Map<K,V> / HashMap<K,V> / LinkedHashMap | Expected O(1) lookup; HashMap unordered, LinkedHashMap insertion order. |
+| for / enhanced for / while / stream | Index, row iteration, bounded cursor, pure transformations; no shared mutation. |
+| BigDecimal / long / Math.addExact | Exact decimal or minor unit integer; check overflow. |
+| Optional<T> / throws | Represent missing result, map errors at controller advice. |
+
+Official references: https://dev.java/learn/ · https://docs.spring.io/spring-framework/reference/web/webmvc.html
+
+
+## Runnable layered order service
+
+Save OrderLayers.java and run java OrderLayers.java. JDK-only teaching controller boundary, not a running Spring server. Tenant is trusted adapter argument. Group by customer then page sorted groups.
+
+```java
+import java.util.*;
+class OrderLayers {
+    record Query(int page, int size, String q) {}
+    record Money(long minor) {
+        Money { if (minor < 0) throw new IllegalArgumentException("negative"); }
+    }
+    record Row(String tenant, String customer, Money amount) {}
+    record Item(String customer, long amountMinor) {}
+    record Page(List<Item> items, int total) {}
+    interface Repository { List<Row> findByTenant(String tenant); }
+    interface Service { Page search(String tenant, Query request); }
+    static final class ServiceImpl implements Service {
+        private final Repository repo;
+        ServiceImpl(Repository repo) { this.repo=Objects.requireNonNull(repo); }
+        public Page search(String tenant, Query request) {
+            if (request.page()<0 || request.page()>1000 || request.size()<1 || request.size()>100) throw new IllegalArgumentException("page");
+            String q=Objects.requireNonNull(request.q()).strip();
+            Map<String,Long> totals=new HashMap<>();
+            for (Row row:repo.findByTenant(tenant)) {
+                if (!row.tenant().equals(tenant) || !row.customer().contains(q)) continue;
+                totals.merge(row.customer(),row.amount().minor(),Math::addExact);
+            }
+            List<Item> ordered=new ArrayList<>();
+            for (var e:totals.entrySet()) ordered.add(new Item(e.getKey(),e.getValue()));
+            ordered.sort(Comparator.comparing(Item::customer));
+            int from=Math.min(ordered.size(),request.page()*request.size());
+            int to=Math.min(ordered.size(),from+request.size());
+            return new Page(List.copyOf(ordered.subList(from,to)),ordered.size());
+        }
+    }
+    record Controller(Service service) {
+        Page get(String principalTenant,int page,int size,String q) {
+            return service.search(principalTenant,new Query(page,size,q));
+        }
+    }
+    public static void main(String[] args) {
+        Repository repo=t->List.of(new Row("a","Kim",new Money(100)),new Row("a","Kim",new Money(200)),new Row("b","Kim",new Money(999)));
+        Page p=new Controller(new ServiceImpl(repo)).get("a",0,10,"Kim");
+        if(p.total()!=1||p.items().get(0).amountMinor()!=300) throw new AssertionError(p);
+        System.out.println("Java order layers OK");
+    }
+}
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Import collection, comparator and Objects helpers; prefer explicit imports in production. |
+| 2 | Single launchable source file, default package for lab. |
+| 3 | Request DTO: zero-based page and literal search. |
+| 4 | VO: fixed minor currency unit, immutable record. |
+| 5 | Compact constructor checks invariant before assignment. |
+| 6 | End value object. |
+| 7 | Internal entity-like row scoped to tenant. |
+| 8 | Response DTO hides tenant and internal VO. |
+| 9 | Page envelope, total before paging. |
+| 10 | Persistence contract receives authenticated tenant. |
+| 11 | Use case interface returns response DTO. |
+| 12 | Stateless implementation; final class, implements contract. |
+| 13 | Private constructor-injected reference. |
+| 14 | this field vs parameter; reject null. |
+| 15 | Public override with trusted tenant and request DTO. |
+| 16 | Short-circuit validation before integer arithmetic. |
+| 17 | Validate nonnull and trim search text. |
+| 18 | Local hash map keyed by customer; expected O(1) lookup. |
+| 19 | Enhanced for traverses rows once. |
+| 20 | Extra tenant check, continue skips unmatched row. |
+| 21 | merge(key,value,BiFunction) inserts or checked-adds. |
+| 22 | Expected O(n) aggregation and O(k) groups memory. |
+| 23 | Growable list of response items for sorting. |
+| 24 | Iterate entries directly; add DTO. |
+| 25 | Method reference sorts by customer deterministically O(k log k). |
+| 26 | Clamp zero-based offset to end. |
+| 27 | Exclusive end index, last page short. |
+| 28 | Copy subList view to immutable response list; total is all groups. |
+| 29 | Close search method. |
+| 30 | Close implementation. |
+| 31 | Inject service interface rather than concrete DB. |
+| 32 | HTTP adapter passes trusted tenant and bound query params. |
+| 33 | Build DTO, delegate rules. |
+| 34 | Close controller method. |
+| 35 | Close controller. |
+| 36 | Entry point, command-line String array. |
+| 37 | Fixture lambda deliberately contains other tenant to test defense. |
+| 38 | Wire three layers and request first page. |
+| 39 | Assert grouping and isolation. |
+| 40 | Test evidence. |
+| 41 | End main. |
+| 42 | End class. |
+
+For large data use SQL GROUP BY, bound WHERE tenant_id=?, stable ORDER BY and LIMIT/OFFSET; count grouped rows separately. Loading all DB rows into memory is not a production pattern.
+
+
+## Spring MVC adapter, DTO and JDBC parameters
+
+Spring Boot project: controller/OrderController.java, service/OrderService.java, service/impl/OrderServiceImpl.java, dto/OrderQuery.java, vo/Money.java, repository/OrderRepository.java, config/SecurityConfig.java. Move earlier contract types into public package classes. Fragment assumes Spring Boot Web/JDBC/Security and app-defined verified TenantPrincipal, public DTOs and service.
+
+```java
+import org.springframework.web.bind.annotation.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Repository;
+import java.util.List;
+@RestController
+@RequestMapping("/api/orders")
+class OrderController {
+    private final OrderService service;
+    OrderController(OrderService service){this.service=service;}
+    @GetMapping
+    OrderPage list(@AuthenticationPrincipal TenantPrincipal principal,
+        @RequestParam(defaultValue="0") int page,
+        @RequestParam(defaultValue="25") int size,
+        @RequestParam(defaultValue="") String q){
+        return service.search(principal.tenantId(),new OrderQuery(page,size,q));
+    }
+}
+@Repository
+class JdbcOrders {
+    private final JdbcTemplate jdbc;
+    JdbcOrders(JdbcTemplate jdbc){this.jdbc=jdbc;}
+    List<OrderRow> find(String tenant,int limit,int offset){
+        return jdbc.query("SELECT id,amount_minor FROM orders WHERE tenant_id=? ORDER BY id LIMIT ? OFFSET ?",
+            (rs,i)->new OrderRow(rs.getLong("id"),rs.getLong("amount_minor")),tenant,limit,offset);
+    }
+}
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Route and parameter binding annotations. |
+| 2 | Prepared parameter binding and row mapping helper. |
+| 3 | Inject verified principal from security context. |
+| 4 | Marks persistence component for scanning. |
+| 5 | Typed list return. |
+| 6 | Serializes DTO to JSON via message converter. |
+| 7 | Class-level route prefix. |
+| 8 | HTTP boundary, not business logic. |
+| 9 | Interface dependency. |
+| 10 | Constructor injection from Spring container. |
+| 11 | Handle GET method. |
+| 12 | Custom verified principal; configure auth separately. |
+| 13 | Integer query default 0, bad format produces 400. |
+| 14 | Default 25; service caps to 100. |
+| 15 | Optional literal search, validate length in service. |
+| 16 | Tenant from auth only; construct DTO and delegate. |
+| 17 | End action. |
+| 18 | End controller. |
+| 19 | Component scan persistence bean. |
+| 20 | SQL adapter. |
+| 21 | Injected configured template; pool manages connections. |
+| 22 | Constructor injection. |
+| 23 | Service validates paging before call. |
+| 24 | Fixed SQL with bound placeholders (PostgreSQL-like dialect). |
+| 25 | RowMapper receives result set and row index; values bind in order. |
+| 26 | End query. |
+| 27 | End repository. |
+
+Define OrderQuery(int page,int size,String q), OrderRow(long id,long amountMinor), OrderPage(List<OrderRow> items,long total) records; OrderService interface and @Service implementation, @Transactional as needed and ControllerAdvice for 400. TenantPrincipal custom type must be mapped by verified auth; do not trust client tenant header. MyBatis binds #{value}, not string substitution.

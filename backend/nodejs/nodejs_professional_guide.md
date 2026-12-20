@@ -64,3 +64,141 @@ curl http://127.0.0.1:3000/health
 Use non-root container and approved base digest, npm ci/build/runtime dependencies; lock+tests+SBOM, canary and rollout acceptance. Distinguish health/readiness; SIGTERM stop accepting and drain within deadline, define queue/transaction replay. Input validation, auth, CORS/CSRF, TLS, redaction and rate limits are required. Measure event-loop lag, pool wait, GC/heap, throughput, errors and p95/p99 on equivalent workload.
 
 Official: [Node.js](https://nodejs.org/en/learn), [Express](https://expressjs.com/), [Fastify](https://fastify.dev/docs/latest/), [NestJS](https://docs.nestjs.com/).
+
+
+## Layer responsibilities and collection choices
+
+Node is a runtime, Express/NestJS frameworks; controller middleware → service function/class → repository adapter. JS runtime validation necessary; TypeScript interface erased at runtime, add schema validation. I/O-heavy workloads suit async; CPU loops block event loop.
+
+| Syntax / collection | When and why |
+|---|---|
+| const / let / var / export / import | Block scope const/let, var function scope; ESM explicit exports/imports. |
+| Array / push / map / filter / reduce | Dynamic heterogeneous array, mutating push, transforms new arrays, reduce accumulator. |
+| Map / Set / object | Map arbitrary key types, Set unique, null-prototype object or Map for untrusted keys. |
+| for...of / for...in / forEach | Values, enumerable keys, callback; forEach does not await async callbacks. |
+| Number.isSafeInteger / BigInt | Check safe integer for amounts, BigInt not directly JSON serializable. |
+| async / await / try / finally | Await async driver; release client finally; do not create unlimited promises. |
+
+Official references: https://nodejs.org/api/ · https://expressjs.com/ · https://docs.nestjs.com/
+
+
+## Executable JavaScript async service and controller
+
+Run node order-layers.mjs. Async repository fixture models I/O result, validates tenant and DTO, not real auth/HTTP. Use Node 24 or supported project runtime.
+
+```javascript
+import assert from "node:assert/strict";
+class Money {
+  #minor;
+  constructor(n){if(!Number.isSafeInteger(n)||n<0)throw new TypeError("amount");this.#minor=n;}
+  get minor(){return this.#minor;}
+}
+class ServiceImpl {
+  constructor(repo){this.repo=repo;}
+  async search(tenant,{page,size,q},signal){
+    if(!Number.isSafeInteger(page)||page<0||page>1000||!Number.isSafeInteger(size)||size<1||size>100||typeof q!=="string"||q.length>100)throw new TypeError("query");
+    const rows=await this.repo.rows(tenant,signal);
+    const totals=new Map();
+    for(const {customer,amount} of rows){
+      signal?.throwIfAborted();
+      if(!customer.includes(q))continue;
+      const next=(totals.get(customer)??0)+new Money(amount).minor;
+      if(!Number.isSafeInteger(next))throw new RangeError("sum");
+      totals.set(customer,next);
+    }
+    const ordered=Array.from(totals,([customer,amountMinor])=>({customer,amountMinor}));
+    ordered.sort((a,b)=>a.customer<b.customer?-1:a.customer>b.customer?1:0);
+    const start=page*size;
+    return {items:ordered.slice(start,start+size),total:ordered.length};
+  }
+}
+async function controller(service,principal,query,signal){return service.search(principal.tenant,query,signal);}
+const repo={async rows(tenant){return tenant==="a"?[{customer:"Kim",amount:100},{customer:"Kim",amount:200}]:[];}};
+const result=await controller(new ServiceImpl(repo),{tenant:"a"},{page:0,size:10,q:"Kim"});
+assert.deepEqual(result,{items:[{customer:"Kim",amountMinor:300}],total:1});
+console.log("Node order layers OK");
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Built-in strict test assertions, no npm dependency. |
+| 2 | Immutable value object wrapper. |
+| 3 | Private field inaccessible outside class. |
+| 4 | Validate safe integer and assign private state. |
+| 5 | Getter returns value, no setter. |
+| 6 | End value class. |
+| 7 | Concrete service with repo dependency. |
+| 8 | Constructor injection, repository implements rows method. |
+| 9 | Destructure request DTO, optional cancellation signal, returns Promise. |
+| 10 | Strict param validation before paging. |
+| 11 | Await async repository scoped to authenticated tenant. |
+| 12 | Map avoids unsafe prototype-key mutation and supports arbitrary keys. |
+| 13 | for...of row destructuring; works with arrays and iterables. |
+| 14 | Optional signal checks cancellation. |
+| 15 | Literal search, case-sensitive contract. |
+| 16 | Nullish fallback preserves zero, validated amount VO. |
+| 17 | Detect unsafe numeric sum. |
+| 18 | set(key,value) insert or overwrite. |
+| 19 | End loop; hash aggregation expected O(n). |
+| 20 | Map entries mapped to new response DTO array. |
+| 21 | Comparator negative/positive/zero, deterministic code-unit order; sort mutates local array. |
+| 22 | Zero-based offset after validation. |
+| 23 | slice creates page shallow copy, total all groups. |
+| 24 | End async use case. |
+| 25 | End service class. |
+| 26 | Trusted principal and validated request adapter; Promise result. |
+| 27 | Synthetic tenant-filtered async fixture. |
+| 28 | Top-level await in ESM; wire and invoke. |
+| 29 | Assert exact DTO and total. |
+| 30 | Success evidence. |
+
+Express/Nest adapter handles authenticated principal and strict query coercion; Number(" ") returns 0, reject blank or malformed before conversion. PostgreSQL node-postgres pool.query("... WHERE tenant_id=$1 LIMIT $2 OFFSET $3",[tenant,size,offset]); parameter array in order. Never accept arbitrary SQL sort fields; allowlist.
+
+
+## TypeScript / Express route and typed inputs
+
+Folder src/modules/orders/{controller,service,repository,dto}, src/auth, infrastructure/db, config. Fragment assumes Express and app middleware auth that sets res.locals.tenant. TypeScript compile check plus runtime validation needed.
+
+```typescript
+import {Router,type Request,type Response,type NextFunction} from "express";
+type OrderQuery={page:number;size:number;q:string};
+type Item={customer:string;amountMinor:number};
+interface OrderService{search(tenant:string,q:OrderQuery):Promise<{items:Item[];total:number}>;}
+export function createOrdersRouter(service:OrderService){
+ const router=Router();
+ router.get("/api/orders",async(req:Request,res:Response,next:NextFunction)=>{
+  try{
+   const tenant:unknown=res.locals.tenant;
+   if(typeof tenant!=="string"||!tenant)return res.sendStatus(401);
+   const parse=(v:unknown,d:number)=>v===undefined?d:typeof v==="string"&&/^\d+$/.test(v)?Number(v):NaN;
+   const page=parse(req.query.page,0),size=parse(req.query.size,25),q=req.query.q??"";
+   if(!Number.isSafeInteger(page)||page<0||page>1000||!Number.isSafeInteger(size)||size<1||size>100||typeof q!=="string"||q.length>100)return res.status(400).json({error:"Invalid query"});
+   return res.json(await service.search(tenant,{page,size,q}));
+  }catch(e){next(e);}
+ });
+ return router;
+}
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Runtime Router and erased type-only imports. |
+| 2 | DTO compile-time shape. |
+| 3 | Response item shape. |
+| 4 | Structural service contract and async envelope. |
+| 5 | Factory injects service, export named function. |
+| 6 | Creates isolated router instance. |
+| 7 | GET callback receives request,response,error continuation. |
+| 8 | Catch rejected promises and delegate error middleware. |
+| 9 | Verified middleware output still narrowed from unknown. |
+| 10 | Reject absent identity, don't trust client tenant. |
+| 11 | Strict scalar decimal query; arrays/objects/empty rejected; defaults only absent. |
+| 12 | Bind params from query; nullish fallback for q. |
+| 13 | Runtime DTO validation and JSON error 400. |
+| 14 | Await interface and serialize output. |
+| 15 | Error middleware maps failures/generic message and trace ID. |
+| 16 | End route registration. |
+| 17 | Return router to app.use with auth middleware. |
+| 18 | End factory. |
+
+NestJS equivalent @Controller/@Get/@Query DTO with ValidationPipe and class-validator on authenticated Guard, @Injectable Service, repository token; ensure transform/whitelist/forbidNonWhitelisted as policy. The above adapter is an illustrative framework fragment, not executed here.

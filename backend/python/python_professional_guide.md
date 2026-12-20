@@ -349,3 +349,180 @@ Use DB-API parameter binding; connections/transactions scoped to request, check 
 
 - https://docs.python.org/3/tutorial/
 - https://docs.python.org/3/library/
+
+
+## Layer responsibilities and collection choices
+
+Controller (FastAPI router/Django view) → service → repository. Protocol enables structurally typed interface, Impl naming optional; dataclass VO and Pydantic DTO. Python excels at rapid API/AI integration.
+
+| Syntax / collection | When and why |
+|---|---|
+| def / self / return / class | Function, explicit instance receiver, result and class. |
+| list / tuple / array.array | Resizable ref list, fixed tuple of refs, compact homogeneous numeric array. |
+| dict / set / defaultdict | Hash map, unique membership, factory for missing key. |
+| for / enumerate / while | Row loop, index-value pair, bounded cursor. |
+| comprehension / generator | Eager list vs lazy iteration, avoid materializing unbounded DB data. |
+| int / Decimal / None | Arbitrary precision int, Decimal exact from strings, absence. |
+| async def / await / with / try | Await async I/O, sync IO blocks event loop, deterministic cleanup. |
+
+Official references: https://docs.python.org/3/library/ · https://fastapi.tiangolo.com/tutorial/
+
+
+## Executable Python controller-service-repository with SQL
+
+Run python order_layers.py; uses in-memory SQLite and request-scoped connection in caller. Search and aggregation are deliberately small in-memory lab; push grouping/paging to SQL for large data.
+
+```python
+from dataclasses import dataclass
+from typing import Protocol
+import sqlite3
+@dataclass(frozen=True)
+class Query:
+    page: int
+    size: int
+    q: str
+@dataclass(frozen=True)
+class Money:
+    minor: int
+    def __post_init__(self):
+        if type(self.minor) is not int or self.minor<0: raise ValueError("amount")
+class Repository(Protocol):
+    def rows(self,tenant:str)->list[tuple[str,int]]: ...
+class SqlRepository:
+    def __init__(self,conn:sqlite3.Connection): self.conn=conn
+    def rows(self,tenant:str)->list[tuple[str,int]]:
+        return self.conn.execute("SELECT customer,amount_minor FROM orders WHERE tenant=?", (tenant,)).fetchall()
+@dataclass(frozen=True)
+class Item:
+    customer:str
+    amount_minor:int
+class ServiceImpl:
+    def __init__(self,repo:Repository): self.repo=repo
+    def search(self,tenant:str,query:Query)->dict:
+        if type(query.page) is not int or type(query.size) is not int or not 0<=query.page<=1000 or not 1<=query.size<=100: raise ValueError("page")
+        if not isinstance(query.q,str) or len(query.q)>100: raise ValueError("search")
+        totals:dict[str,int]={}
+        for customer,amount in self.repo.rows(tenant):
+            if query.q.strip().casefold() not in customer.casefold(): continue
+            totals[customer]=totals.get(customer,0)+Money(amount).minor
+        ordered=[Item(k,v) for k,v in sorted(totals.items())]
+        start=query.page*query.size
+        return {"items":[{"customer":x.customer,"amountMinor":x.amount_minor} for x in ordered[start:start+query.size]],"total":len(ordered)}
+def controller(service:ServiceImpl,principal_tenant:str,page:int,size:int,q:str):
+    return service.search(principal_tenant,Query(page,size,q))
+def main():
+    conn=sqlite3.connect(":memory:")
+    try:
+        conn.execute("CREATE TABLE orders(tenant TEXT,customer TEXT,amount_minor INTEGER)")
+        conn.executemany("INSERT INTO orders VALUES(?,?,?)",[("a","Kim",100),("a","Kim",200),("b","Kim",999)])
+        result=controller(ServiceImpl(SqlRepository(conn)),"a",0,10,"kim")
+        assert result=={"items":[{"customer":"Kim","amountMinor":300}],"total":1},result
+        print("Python order layers OK")
+    finally: conn.close()
+if __name__=="__main__": main()
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Decorator creates constructor and equality. |
+| 2 | Structural interface contract. |
+| 3 | Standard SQL driver. |
+| 4 | Prevent field rebinding after init. |
+| 5 | Request DTO. |
+| 6 | Zero-based page type hint, not runtime check. |
+| 7 | Size validated in service. |
+| 8 | Literal search. |
+| 9 | Immutable value object. |
+| 10 | Represents minor units, not entity identity. |
+| 11 | Integer minor units. |
+| 12 | Hook after dataclass init. |
+| 13 | Reject bool/non-int and negative. |
+| 14 | Dependencies can implement structurally. |
+| 15 | Return row tuples scoped to tenant. |
+| 16 | Concrete SQL implementation. |
+| 17 | Inject connection via instance field. |
+| 18 | Typed parameter and return hints. |
+| 19 | One-element tuple binds value; fetchall only tiny lab. |
+| 20 | Response DTO with immutable fields. |
+| 21 | Output not persistent entity. |
+| 22 | Group key. |
+| 23 | Sum amount. |
+| 24 | Business implementation. |
+| 25 | Inject dependency by Protocol. |
+| 26 | Request scoped aggregate, returns envelope. |
+| 27 | Validate type and range incl bool rejection. |
+| 28 | Validate search input. |
+| 29 | Hash map per request. |
+| 30 | Tuple unpacking per row. |
+| 31 | Case-insensitive literal search; skip unmatched. |
+| 32 | dict.get(key,default) handles first amount; VO validates. |
+| 33 | sorted entry tuples; comprehension creates list. |
+| 34 | Zero-based offset. |
+| 35 | Slice clamps end and maps DTO explicitly. |
+| 36 | Adapter signature; tenant trusted principal, other inputs untrusted. |
+| 37 | Build DTO and delegate. |
+| 38 | Main creates isolated connection. |
+| 39 | Ephemeral SQLite. |
+| 40 | Ensure close even if assertion fails. |
+| 41 | Create synthetic schema. |
+| 42 | Bind each tuple, cross-tenant fixture. |
+| 43 | Inject layers and invoke query. |
+| 44 | Check aggregation and tenant isolation. |
+| 45 | Success evidence. |
+| 46 | Close acquired resource always. |
+| 47 | Direct execution only, no side effects on import. |
+
+
+
+
+## FastAPI query binding, response DTO and controller dependency
+
+Project: api/orders.py, services/orders.py, domain/money.py, schemas/orders.py, repositories/sql.py, core/auth.py, tests/. Router fragment relies on application-specific verified auth and connection dependencies. Blocking sqlite3 requires sync def endpoint.
+
+```python
+from typing import Annotated
+from fastapi import APIRouter,Depends,Query as Param,HTTPException
+from pydantic import BaseModel
+from .services import ServiceImpl,Query
+from .dependencies import require_tenant,get_service
+router=APIRouter(prefix="/api/orders",tags=["orders"])
+class ItemResponse(BaseModel):
+    customer:str
+    amountMinor:int
+class PageResponse(BaseModel):
+    items:list[ItemResponse]
+    total:int
+@router.get("",response_model=PageResponse)
+def list_orders(tenant:Annotated[str,Depends(require_tenant)],
+    service:Annotated[ServiceImpl,Depends(get_service)],
+    page:Annotated[int,Param(ge=0,le=1000)]=0,
+    size:Annotated[int,Param(ge=1,le=100)]=25,
+    q:Annotated[str,Param(max_length=100)]=""):
+    try: return service.search(tenant,Query(page,size,q))
+    except ValueError as exc: raise HTTPException(status_code=400,detail="Invalid query") from exc
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Type plus metadata. |
+| 2 | Router, dependencies, query constraints, errors; Param alias. |
+| 3 | Runtime schema validation. |
+| 4 | Import application service and DTO. |
+| 5 | App-defined verified tenant and request-scoped services. |
+| 6 | Prefix and OpenAPI tags. |
+| 7 | Response schema prevents internal field leak. |
+| 8 | Customer group. |
+| 9 | Wire format camelCase. |
+| 10 | Envelope schema. |
+| 11 | Typed nested list. |
+| 12 | Group count. |
+| 13 | Route GET and response validation. |
+| 14 | Dependency authenticates principal and authorizes access. |
+| 15 | Factory injects repo and manages DB lifetime. |
+| 16 | Bounds and default before call. |
+| 17 | Bounded page size. |
+| 18 | Validate search text length. |
+| 19 | Delegate to use case and serialize response. |
+| 20 | Map invalid input; do not expose exception detail. |
+
+Mount router in app; require_tenant derives identity from verified session/token, get_service yields and closes connection. Return 401/403 for auth, 422 validation, 400 business query.
