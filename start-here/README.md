@@ -16,3 +16,7 @@ This is the entry point for readers new to the repository. **It is documentation
 **Before making changes:** identify service owners, data classification, non-functional requirements, SLO, RTO/RPO, access boundaries, rollback path, and recovery evidence. Examples are references, not validated production deployments.
 
 A complete topic must explain **why, prerequisites, architecture and trust boundaries, version compatibility, commands and expected results, tradeoffs, security, capacity, failure modes, recovery, and verification**. Favor reproducible examples and documented caveats over lists of technologies.
+
+## Extended learning path
+
+[Domain introductions, prerequisites and advanced paths](../learning-paths/README.md) · [Runnable lab](../hands-on-labs/README.md) · [Documentation standard](../templates/README.md)
