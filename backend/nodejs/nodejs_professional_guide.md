@@ -202,3 +202,58 @@ export function createOrdersRouter(service:OrderService){
 | 18 | End factory. |
 
 NestJS equivalent @Controller/@Get/@Query DTO with ValidationPipe and class-validator on authenticated Guard, @Injectable Service, repository token; ensure transform/whitelist/forbidNonWhitelisted as policy. The above adapter is an illustrative framework fragment, not executed here.
+
+
+## Node.js/TypeScript: Express routes, PostgreSQL, storage and XLSX
+
+Use Express, pg, multer (patched approved version with memory and request limits), exceljs, node:fs/promises, node:crypto and path. These are method excerpts; attach authentication middleware, runtime schema validation and error middleware. req.auth must be set by verified middleware.
+
+```typescript
+type SearchDTO={q:string;page:number;size:number;sort:"id"|"customer"|"day"|"amountMinor";direction:"asc"|"desc"};
+type OrderVO={id:number;customer:string;day:string;amountMinor:number};type PageVO={items:OrderVO[];total:number};
+interface Repo{search(tenant:string,q:SearchDTO):Promise<PageVO>;detail(tenant:string,id:number):Promise<OrderVO|null>;importRows(tenant:string,rows:OrderVO[]):Promise<number>}
+const cols=new Map([["id","id"],["customer","customer"],["day","day"],["amountMinor","amount_minor"]]);
+const col=cols.get(q.sort);if(!col||!["asc","desc"].includes(q.direction)||q.page<1||q.page>10000||q.size<1||q.size>100)throw Error("filter");
+const where="tenant=$1 AND POSITION(LOWER($2) IN LOWER(customer))>0";
+const result=await pool.query("SELECT id,customer,day,amount_minor FROM orders WHERE "+where+" ORDER BY "+col+" "+q.direction+",id ASC LIMIT $3 OFFSET $4",[tenant,q.q,q.size,(q.page-1)*q.size]);
+const count=await pool.query("SELECT COUNT(*) AS total FROM orders WHERE "+where,[tenant,q.q]);
+app.get("/api/orders",async(req,res)=>res.json(await service.search(req.auth.tenant,parseSearch(req.query))));
+app.get("/api/orders/:id",async(req,res)=>{const row=await service.detail(req.auth.tenant,parseId(req.params.id));if(!row)return res.sendStatus(404);res.json(row);});
+const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:1048576,files:1,parts:2}});
+app.post("/api/documents",upload.single("file"),async(req,res)=>{const f=req.file;if(!f||f.size===0)return res.sendStatus(400);res.status(202).json(await service.upload(req.auth.tenant,f));});
+const id=randomUUID();const key=path.join(privateRoot,id);await fs.writeFile(key,file.buffer,{flag:"wx",mode:0o600});
+app.get("/api/documents/:id/content",async(req,res)=>{const meta=await repo.findReady(req.auth.tenant,req.params.id);if(!meta)return res.sendStatus(404);res.download(path.join(privateRoot,meta.objectKey),"document");});
+const wb=new ExcelJS.Workbook();const sheet=wb.addWorksheet("Orders");sheet.addRow(["customer","day","amountMinor"]);
+for(const r of exportRows)sheet.addRow([r.customer,r.day,r.amountMinor]);
+app.get("/api/orders/export",async(req,res)=>{const bytes=await service.export(req.auth.tenant,parseSearch(req.query));res.attachment("orders.xlsx").type("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet").send(Buffer.from(bytes));});
+app.post("/api/orders/import",upload.single("file"),async(req,res)=>{if(!req.file)return res.sendStatus(400);res.json({imported:await service.importXlsx(req.auth.tenant,req.file.buffer)});});
+const incoming=new ExcelJS.Workbook();await incoming.xlsx.load(buffer);const input=incoming.getWorksheet(1);if(!input||input.rowCount>1001||input.columnCount!==3)throw Error("sheet limit");
+input.eachRow((row,n)=>{row.eachCell(c=>{if(c.type===ExcelJS.ValueType.Formula)throw Error("formula");});/* validate header n=1 and all row fields; collect validated DTO array. */});
+const conn=await pool.connect();try{await conn.query("BEGIN");for(const r of validatedRows)await conn.query("INSERT INTO orders(tenant,customer,day,amount_minor) VALUES($1,$2,$3,$4)",[tenant,r.customer,r.day,r.amountMinor]);await conn.query("COMMIT");}catch(e){await conn.query("ROLLBACK");throw e;}finally{conn.release();}
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Type union restricts known fields; runtime validate unknown req.query. |
+| 2 | DTO shape, bounded safe integer; pg bigint strings explicitly convert after safe-range validation. |
+| 3 | Repository contract async Promise, ordered Array and nullable detail. |
+| 4 | Map key lookup avoids arbitrary column injection. |
+| 5 | Runtime sort/size guard, additionally validate q length and integer types. |
+| 6 | Fixed PostgreSQL predicate shared by data and count. |
+| 7 | pg parameter array ordered like placeholders; allowlisted identifiers only interpolation. |
+| 8 | Count before pagination, pg COUNT often returns string; safe conversion required. |
+| 9 | Express query parsed to typed DTO; authenticated tenant, not caller query. |
+| 10 | Path id parser; missing row 404; serializes DTO not entity. |
+| 11 | Limit buffered single multipart file; gateway total size/concurrency also required. |
+| 12 | Multipart field file, reject empty, service returns PENDING ID after durable metadata. |
+| 13 | Generated UUID path and exclusive private file creation; validate MIME/signature/size and register checksum before publishing. |
+| 14 | Authorize tenant/READY then generated storage key; fixed download name, callback/error handling in production. |
+| 15 | ExcelJS workbook with explicit columns and header. |
+| 16 | Bounded ordered list; plain strings not formula object, integer minor units. |
+| 17 | Filtered export returns workbook.xlsx.writeBuffer bytes; attachment and XLSX MIME. |
+| 18 | Multipart workbook and committed row count; server validates package before parsing. |
+| 19 | Load prevalidated bounded OOXML package, check sheet shape. |
+| 20 | Inspect cell type before reading; validate all rows, not execute formulas. |
+| 21 | One pooled connection transaction, bound values, rollback and finally release. |
+
+Use Express 5 async error propagation or explicit next(error) on Express 4. Methods/service/repository not all pasted as one program. File state machine PENDING → SCANNING → READY/REJECTED; object storage uses server-generated key and tenant-scoped metadata, never public bucket.

@@ -64,3 +64,21 @@ export function upload(file, onProgress) {
 - https://axios-http.com/docs/intro
 - https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API
 - https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest
+
+
+## 계층별 구현 규칙과 자료구조 선택
+
+브라우저 폴더: src/app/router.ts, src/features/orders/{components,pages,model}, src/shared/api/screenApi.ts, src/shared/styles/grid.css, src/auth/session.ts. Vite /api proxy 127.0.0.1:8765, Angular proxy 동일. public은 공개 정적 파일만; DB 비밀번호·API 키·VITE_ env 비밀 금지, sourcemap 비밀 금지. 인증/인가는 서버, route guard UX만; 쿠키 쓰기는 CSRF 토큰, 장기 bearer localStorage 지양. 실습 고정 tenant 합성 데이터.
+
+| 구문 / 자료구조 | 적용 이유 및 주의점 |
+|---|---|
+| axios.create(config) | baseURL 상대경로 prefix, timeout ms, 기본 headers, cross-origin 쿠키 필요시 withCredentials. |
+| api.get<T>(url, config) | params 쿼리 객체, signal 취소, responseType json/blob, data payload. |
+| api.post<T>(url, data, config) | data 본문 JSON/FormData, config 세 번째 인자, multipart boundary 수동 금지. |
+| axios.isAxiosError(error) / isCancel | 네트워크/CORS response 없을 수 있음; 취소가 서버 mutation 롤백 보장 아님. |
+| fetch(input,init) | RequestInit method/headers/body/credentials/signal; HTTP 4xx도 resolve, ok 확인. |
+| $.ajax(settings) | url, type/method, data, dataType, contentType, processData, timeout, headers, success/error/complete; jqXHR.abort. |
+| FormData.append(name,file,filename) | 파일 part, filename 선택; 브라우저 boundary 지정. |
+| responseType: blob / URL.createObjectURL(blob) | 제한 파일 바이트, 첨부 이름, object URL 해제; 대량은 인가 링크. |
+
+공식 문서: https://axios-http.com/docs/req_config · https://api.jquery.com/JQuery.ajax/ · https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API

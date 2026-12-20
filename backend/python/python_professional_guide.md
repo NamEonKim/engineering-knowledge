@@ -526,3 +526,162 @@ def list_orders(tenant:Annotated[str,Depends(require_tenant)],
 | 20 | Map invalid input; do not expose exception detail. |
 
 Mount router in app; require_tenant derives identity from verified session/token, get_service yields and closes connection. Return 401/403 for auth, 422 validation, 400 business query.
+
+
+## Python SQLite repository: search, paging and detail
+
+Actual local adapter from hands-on-labs/professional-screen/server.py. Imports sqlite3, Path, io, hashlib, uuid and openpyxl in the executable lab. Store holds a connection scoped to the serial demo server. A production FastAPI dependency provides authenticated tenant and per-request connection/transaction. The DTO wire shape is items / total, each row id/customer/day/amountMinor.
+
+```python
+def search(self, tenant, q="", sort="id", direction="asc", page=1, size=25, all_rows=False):
+    fields = {"id":"id","customer":"customer","day":"day","amountMinor":"amount_minor"}
+    if sort not in fields or direction not in {"asc","desc"} or not 1<=page<=10000 or not 1<=size<=100 or len(q)>100:
+        raise ValueError("invalid query")
+    where = "tenant=? AND instr(lower(customer),lower(?))>0" if q else "tenant=?"
+    args = (tenant,q) if q else (tenant,)
+    total = self.db.execute(f"SELECT count(*) FROM orders WHERE {where}",args).fetchone()[0]
+    if all_rows and total>1000: raise ValueError("export limit")
+    sql = f"SELECT id,customer,day,amount_minor FROM orders WHERE {where} ORDER BY {fields[sort]} {direction},id ASC LIMIT ? OFFSET ?"
+    rows = self.db.execute(sql,(*args,1000 if all_rows else size,0 if all_rows else (page-1)*size)).fetchall()
+    return {"items":[dict(zip(("id",*HEADERS),r)) for r in rows],"total":total}
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Method receives trusted tenant, default filters, one-based page, optional export mode. |
+| 2 | Dict maps allowed API field names to constant SQL identifiers. |
+| 3 | Set membership and chained comparisons enforce sort and resource limits. |
+| 4 | Controller maps validation error to 400. |
+| 5 | Fixed WHERE branch, literal substring avoiding LIKE wildcard semantics; SQLite lower limited for Unicode. |
+| 6 | Tuple of bound values, trailing comma single-element tuple. |
+| 7 | Count with identical tenant/filter predicate; tuple first field. |
+| 8 | Prevent unbounded workbook memory, async export for larger work. |
+| 9 | Only allowlisted identifier/direction interpolation; id stable tie-breaker. |
+| 10 | Tuple unpacking adds bound limit and offset, same filter for export. |
+| 11 | List comprehension maps row tuple to DTO dict, total unaffected by page. |
+
+
+
+
+## Python file storage and Excel export/import
+
+The following methods are directly implemented in the lab Store. Quarantine/scanning in production must not be skipped; the lab treats synthetic TXT/PNG as READY. Registry metadata has tenant, UUID, SHA-256, status; file path is generated, never user-controlled.
+
+```python
+def upload(self, tenant, name, content):
+    if not 0<len(content)<=MAX_FILE: raise ValueError("file size")
+    suffix=Path(name).suffix.lower()
+    if suffix not in (".txt",".png"): raise ValueError("unsupported file")
+    if suffix==".png" and not content.startswith(b"\x89PNG\r\n\x1a\n"): raise ValueError("invalid PNG signature")
+    if suffix==".txt": content.decode("utf-8")
+    doc=str(uuid.uuid4()); name="document"+suffix; key=self.root/doc
+    key.write_bytes(content)
+    try:
+        with self.db: self.db.execute("INSERT INTO documents VALUES(?,?,?,?,?)",(doc,tenant,name,hashlib.sha256(content).hexdigest(),"READY"))
+    except Exception:
+        key.unlink(missing_ok=True); raise
+    return {"id":doc,"status":"READY"}
+def download(self, tenant, doc):
+    row=self.db.execute("SELECT filename,checksum FROM documents WHERE id=? AND tenant=? AND status='READY'",(doc,tenant)).fetchone()
+    if not row: raise LookupError("not found")
+    data=(self.root/doc).read_bytes()
+    if hashlib.sha256(data).hexdigest()!=row[1]: raise ValueError("checksum")
+    return row[0],data
+def export(self, tenant, **filters):
+    rows=self.search(tenant,all_rows=True,**filters)["items"]
+    book=Workbook(); sheet=book.active; sheet.title="Orders"; sheet.append(HEADERS)
+    for row in rows:
+        sheet.append([row[k] for k in HEADERS]); sheet.cell(sheet.max_row,1).data_type="s"
+    output=io.BytesIO(); book.save(output); book.close(); return output.getvalue()
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Receive authenticated tenant, untrusted name, bounded byte sequence. |
+| 2 | Reject zero or oversized files before writing. |
+| 3 | Only suffix is inspected; never use supplied path. |
+| 4 | Allowlist content types for lab. |
+| 5 | Signature check is not decoding or malware scan. |
+| 6 | Reject malformed UTF-8 rather than silently replace. |
+| 7 | Generate UUID path and safe download name. |
+| 8 | Write object bytes to private directory. |
+| 9 | Compensate if metadata insert fails. |
+| 10 | Transactional bound metadata and checksum; synthetic READY only. |
+| 11 | Catch error to clean orphan object, then propagate. |
+| 12 | Delete object even when missing; rethrow original error. |
+| 13 | Return metadata ID, not storage path. |
+| 14 | Authenticated tenant plus document ID contract. |
+| 15 | Bind ID and tenant, demand READY only. |
+| 16 | Do not reveal whether object belongs to another tenant. |
+| 17 | Read generated key only after repository lookup. |
+| 18 | Check integrity before releasing bytes. |
+| 19 | Tuple safe attachment name and raw bytes. |
+| 20 | Keyword arguments forward validated filters to same repository query. |
+| 21 | Export all matching bounded rows, not only current page. |
+| 22 | openpyxl creates workbook and header row. |
+| 23 | Iterate list of DTO dictionaries. |
+| 24 | Header order; mark user-controlled text as string rather than formula. |
+| 25 | In-memory binary stream; save, close and return bytes. |
+
+Import source in same directory implements ZIP expansion limit, macro/external link checks, header and formula/type checks, validation of all rows and transaction rollback. Below is the transaction and validation boundary.
+
+
+## Python XLSX import: validation and atomic write
+
+Use the exact import method in the local lab. HEADERS=("customer","day","amountMinor"). ZIP package inspection occurs before openpyxl.
+
+```python
+def import_xlsx(self,tenant,data):
+    if not 0<len(data)<=MAX_FILE:raise ValueError("file size")
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        entries=archive.infolist()
+        if len(entries)>100 or sum(i.file_size for i in entries)>8*MAX_FILE:raise ValueError("ZIP limit")
+        if any("vbaproject" in i.filename.lower() or "externallinks/" in i.filename.lower() for i in entries):raise ValueError("active/external workbook")
+    book=load_workbook(io.BytesIO(data),read_only=True,data_only=False,keep_links=False)
+    try:
+        if len(book.sheetnames)!=1:raise ValueError("one sheet only")
+        sheet=book.active; iterator=sheet.iter_rows()
+        if sheet.max_row is None or sheet.max_column!=3 or sheet.max_row>1001:raise ValueError("sheet limit")
+        if tuple(c.value for c in next(iterator,()))!=HEADERS:raise ValueError("header mismatch")
+        rows=[]
+        for cells in iterator:
+            if len(cells)!=3 or any(c.data_type=="f" for c in cells):raise ValueError("formula/column")
+            customer,day,amount=(c.value for c in cells)
+            if not isinstance(customer,str) or not 1<=len(customer)<=100 or customer.startswith(("=","+","-","@","\t","\r")):raise ValueError("customer")
+            if not isinstance(day,str) or date.fromisoformat(day).isoformat()!=day:raise ValueError("ISO day")
+            if type(amount) is not int or not 0<=amount<=10**12:raise ValueError("amount")
+            rows.append((tenant,customer,day,amount))
+        if not rows:raise ValueError("no data")
+        with self.db:self.db.executemany("INSERT INTO orders(tenant,customer,day,amount_minor) VALUES(?,?,?,?)",rows)
+        return {"imported":len(rows)}
+    finally:book.close()
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Trusted tenant and workbook bytes; all-or-nothing policy. |
+| 2 | Limit compressed bytes. |
+| 3 | Open ZIP safely without extracting paths to filesystem. |
+| 4 | List ZipInfo metadata. |
+| 5 | Cap entry count and claimed expansion; also enforce process resource quota in production. |
+| 6 | Reject active and external link parts. |
+| 7 | Read-only workbook, preserve formula marker rather than cached result. |
+| 8 | Always close workbook even on bad row. |
+| 9 | One worksheet contract. |
+| 10 | Iterate cells rather than arbitrary formula evaluation. |
+| 11 | Validate width and row bounds. |
+| 12 | Exact header tuple and order. |
+| 13 | Bounded list of validated tuples, not raw cells. |
+| 14 | Iterate each subsequent row. |
+| 15 | Reject formula cells and wrong column count. |
+| 16 | Generator unpack to three variables. |
+| 17 | Validate text and reject formula-like prefixes for downstream safety. |
+| 18 | Strict ISO date parse and roundtrip. |
+| 19 | Reject bool/floats and range overflow. |
+| 20 | Attach verified tenant; never import tenant from spreadsheet. |
+| 21 | Reject empty import. |
+| 22 | SQLite transaction context rolls back on exception; parameterized batch. |
+| 23 | Success count only after commit completes. |
+| 24 | Release workbook resources. |
+
+

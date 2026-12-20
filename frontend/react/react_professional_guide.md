@@ -271,3 +271,248 @@ export default function Orders(){
 
 - https://react.dev/learn
 - https://mui.com/x/react-data-grid/
+
+
+## Search, paging, detail, upload/download and XLSX with TypeScript Axios
+
+Install axios using the approved locked version. Copy to src/shared/api/screenApi.ts. Demo API: GET /api/orders?page=1&size=25&q=...&sort=id&direction=asc, GET /api/orders/{id}; POST /api/documents multipart file; GET /api/documents/{id}/content; GET /api/orders/export (all filtered records, bounded); POST /api/orders/import multipart XLSX. In production server validates all parameters and session; use CSRF token header for cookie-authenticated writes. Demo never sends secrets.
+
+```typescript
+import axios from "axios";
+export type Order={id:number;customer:string;day:string;amountMinor:number};
+export type Filters={page:number;size:number;q:string;sort:"id"|"customer"|"day"|"amountMinor";direction:"asc"|"desc"};
+export type PageResult={items:Order[];total:number};
+export const initialFilters:Filters={page:1,size:25,q:"",sort:"id",direction:"asc"};
+const api=axios.create({baseURL:"/api",timeout:15000,headers:{Accept:"application/json"}});
+export async function getPage(filters:Filters,signal?:AbortSignal):Promise<PageResult>{
+ const res=await api.get<PageResult>("/orders",{params:filters,signal});
+ if(!Array.isArray(res.data.items)||!Number.isSafeInteger(res.data.total)||res.data.total<0||!res.data.items.every(isOrder))throw new Error("invalid response");
+ return res.data;
+}
+function isOrder(v:unknown):v is Order {
+ if(typeof v!=="object"||v===null)return false;
+ const x=v as Record<string,unknown>;
+ return typeof x.id==="number"&&Number.isSafeInteger(x.id)&&typeof x.customer==="string"&&typeof x.day==="string"&&typeof x.amountMinor==="number"&&Number.isSafeInteger(x.amountMinor);
+}
+export async function getDetail(id:number,signal?:AbortSignal):Promise<Order>{
+ if(!Number.isSafeInteger(id)||id<1)throw new Error("id");
+ const {data}=await api.get<unknown>("/orders/"+id,{signal});
+ if(!isOrder(data))throw new Error("invalid detail");return data;
+}
+function form(file:File){
+ if(file.size<1||file.size>1024*1024)throw new Error("demo file limit");
+ const fd=new FormData();fd.append("file",file,file.name);return fd;
+}
+export async function uploadFile(file:File,signal?:AbortSignal,onProgress?:(percent:number)=>void){
+ const res=await api.post<{id:string;status:string}>("/documents",form(file),{signal,onUploadProgress:e=>{if(e.total)onProgress?.(Math.round(e.loaded/e.total*100));}});
+ if(typeof res.data.id!=="string")throw new Error("invalid document");return res.data;
+}
+function saveBlob(blob:Blob,filename:string){
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+export async function downloadFile(id:string){
+ const r=await api.get("/documents/"+encodeURIComponent(id)+"/content",{responseType:"blob"});
+ saveBlob(r.data,"document");
+}
+export async function exportXlsx(filters:Filters){
+ const r=await api.get("/orders/export",{params:filters,responseType:"blob"});
+ saveBlob(r.data,"orders.xlsx");
+}
+export async function importXlsx(file:File){
+ if(!file.name.toLowerCase().endsWith(".xlsx"))throw new Error("XLSX required");
+ const {data}=await api.post<{imported:number}>("/orders/import",form(file));
+ return data;
+}
+export function beginResize(e:PointerEvent,onWidth:(width:number)=>void,current:number,element?:HTMLElement){
+ const target=element??(e.currentTarget as HTMLElement);const start=e.clientX;target.setPointerCapture(e.pointerId);
+ const move=(p:PointerEvent)=>onWidth(Math.max(80,Math.min(600,current+p.clientX-start)));
+ const end=()=>{target.removeEventListener("pointermove",move);target.removeEventListener("pointerup",end);target.removeEventListener("pointercancel",end);};
+ target.addEventListener("pointermove",move);target.addEventListener("pointerup",end);target.addEventListener("pointercancel",end);
+}
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Import default axios client from project dependency. |
+| 2 | Shared response DTO, safe integer amount in minor currency units. |
+| 3 | Allowed fields, one-based page, typed sort enum; runtime validation remains server's job. |
+| 4 | Envelope total before pagination. |
+| 5 | Default request values; clone when updating state. |
+| 6 | Axios instance relative base, 15-second timeout ms and accept JSON; no browser secrets. |
+| 7 | Optional AbortSignal enables cancellation; promise resolves DTO. |
+| 8 | GET second argument config; params encoded as URL query, signal forwarded. |
+| 9 | Do runtime validation, TS generic alone does not validate HTTP payload. |
+| 10 | Return data, not entire AxiosResponse. |
+| 11 | End page function. |
+| 12 | Type predicate narrows unknown after shape checks. |
+| 13 | Exclude null and primitives. |
+| 14 | Access unknown values without any assertion to actual DTO. |
+| 15 | Validate all required wire fields before use. |
+| 16 | End validator. |
+| 17 | Accept numeric order id and optional cancellation. |
+| 18 | Reject invalid id locally; server authorizes object. |
+| 19 | GET detail with cancellation; unknown response. |
+| 20 | Validate then narrow returned type. |
+| 21 | End detail. |
+| 22 | Browser File object, helper constructs multipart form. |
+| 23 | Demo maximum 1 MiB; server independently enforces. |
+| 24 | append field name, bytes and filename; browser boundary automatic. |
+| 25 | End multipart helper. |
+| 26 | Optional progress callback and abort signal arguments. |
+| 27 | POST data FormData, config progress uses loaded/total bytes if known. |
+| 28 | Check returned document identifier; production poll quarantine state. |
+| 29 | End upload. |
+| 30 | Bounded download as browser Blob plus safe fixed name. |
+| 31 | Temporary local object URL, not remote URL. |
+| 32 | Create, start attachment download and remove temporary DOM element. |
+| 33 | Revoke after browser initiates download to free blob reference. |
+| 34 | End download helper. |
+| 35 | Document id is metadata key, not filesystem path. |
+| 36 | Encode ID path component; blob responseType avoids JSON parsing. |
+| 37 | Safe fixed default filename, production may parse validated Content-Disposition. |
+| 38 | End download. |
+| 39 | Export filtered query, server selects all bounded matching records. |
+| 40 | GET export; response bytes XLSX; server defines export limit. |
+| 41 | Download actual XLSX not renamed CSV. |
+| 42 | End export. |
+| 43 | Import selected workbook; frontend extension check is UX only. |
+| 44 | Reject obvious mismatch early, backend validates contents and formulas. |
+| 45 | POST workbook file; server validates rows transactionally. |
+| 46 | Return imported count to UI; refresh only on success. |
+| 47 | End import. |
+| 48 | Pointer event, callback setter and current width in pixels. |
+| 49 | Capture pointer so horizontal drag continues outside handle. |
+| 50 | Clamp width 80–600 pixels and pass next width. |
+| 51 | Remove handlers at end/cancel; no leaked listeners. |
+| 52 | Register pointer lifecycle, release capture happens on pointerup/cancel. |
+| 53 | End resize helper. |
+
+
+
+
+## Responsive grid CSS: two-axis scrolling, modal, columns
+
+Put in src/shared/styles/grid.css. Import once in app shell or feature entry. Scope selectors to .order-screen, use CSS custom properties/tokens and CSS modules or Angular encapsulation rather than global table/* resets. Vue scoped CSS covers local selectors; shared global stylesheet intentionally imported. Flutter uses ThemeData/BoxConstraints rather than CSS.
+
+```css
+.order-screen { --gap: 12px; --border: #cbd5e1; color: #1f2937; display: grid; gap: var(--gap); min-width: 0; }
+.order-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:var(--gap); }
+.order-toolbar input, .order-toolbar select, .order-toolbar button { font:inherit; padding:8px; }
+.order-scroll { max-height: 440px; max-width:100%; overflow:auto; border:1px solid var(--border); }
+.order-table { width:100%; min-width:680px; table-layout:fixed; border-collapse:separate; border-spacing:0; }
+.order-table th, .order-table td { padding:10px; border-bottom:1px solid var(--border); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
+.order-table th { position:sticky; top:0; background:#f1f5f9; z-index:1; }
+.order-table th { position:sticky; }
+.order-resize { position:absolute; right:0; top:0; bottom:0; width:10px; cursor:col-resize; touch-action:none; }
+.order-table button:focus-visible, .order-toolbar button:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+.order-pages { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.order-detail { max-width:min(92vw,560px); padding:24px; border:1px solid var(--border); border-radius:8px; }
+.order-detail::backdrop { background:rgb(0 0 0 / 45%); }
+.order-error { color:#991b1b; }
+@media (max-width:600px) {.order-toolbar {align-items:stretch;} .order-scroll {max-height:360px;} }
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | CSS custom properties, grid layout, min-width allows shrinking inside flex/grid parents. |
+| 2 | Flex toolbar wraps controls for narrow screens. |
+| 3 | Inherit font and control padding; labels remain visible. |
+| 4 | One scroll container provides both horizontal/vertical bars when content overflows. |
+| 5 | Fixed layout honors colgroup widths, min-width triggers horizontal scrolling. |
+| 6 | Cell formatting and ellipsis; expose full content in detail view/title. |
+| 7 | Sticky header within scroll container; opaque background. |
+| 8 | Sticky element also anchors absolute resize handle position. |
+| 9 | Handle on header edge, pointer drag, no touch scroll capture on handle. |
+| 10 | Keyboard-visible focus, avoid outline removal. |
+| 11 | Pagination controls responsive wrapping. |
+| 12 | Native dialog max size responsive to viewport. |
+| 13 | Modal backdrop dimming; native showModal handles inert background. |
+| 14 | High contrast error; text and role alert, not color alone. |
+| 15 | Small viewport adjust controls and table height; preserve column scroll. |
+
+Keyboard resize alternative: provide range input for column width in every example; pointer handle is enhancement. Use semantic table header and explicit labels. Large datasets: server pagination and row virtualization if framework grid supports it.
+
+
+## React TypeScript enterprise orders screen — all controls wired
+
+Vite React-TS: create from approved template, npm install axios; put shared screenApi.ts and grid.css in src/shared. Feature src/features/orders/Orders.tsx. In development proxy /api to localhost:8765 without CORS; production same origin gateway. This native semantic table is dependency-light; for MUI DataGrid use paginationMode="server", rowCount, paginationModel zero-based converted to API page+1. React UI example requires frontend build/browser verification.
+
+```tsx
+import {useEffect,useRef,useState} from "react";
+import {getPage,getDetail,uploadFile,downloadFile,exportXlsx,importXlsx,beginResize,initialFilters,type Filters,type Order} from "../../shared/api/screenApi";
+import "../../shared/styles/grid.css";
+export default function Orders(){
+ const [filters,setFilters]=useState<Filters>({...initialFilters});
+ const [rows,setRows]=useState<Order[]>([]),[total,setTotal]=useState(0);
+ const [loading,setLoading]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const [width,setWidth]=useState(220),[detail,setDetail]=useState<Order|null>(null),[doc,setDoc]=useState("");
+ const dialog=useRef<HTMLDialogElement>(null);const detailRequest=useRef<AbortController|null>(null);
+ const [reload,setReload]=useState(0);
+ useEffect(()=>{
+  const c=new AbortController();setLoading(true);setError("");
+  const timer=setTimeout(()=>getPage(filters,c.signal).then(p=>{if(!c.signal.aborted){setRows(p.items);setTotal(p.total);}}).catch(()=>{if(!c.signal.aborted){setError("Unable to load");setRows([]);setTotal(0);}}).finally(()=>{if(!c.signal.aborted)setLoading(false);}),250);
+  return ()=>{clearTimeout(timer);c.abort();};
+ },[filters,reload]);
+ useEffect(()=>()=>detailRequest.current?.abort(),[]);
+ async function show(id:number){detailRequest.current?.abort();const c=new AbortController();detailRequest.current=c;try{const x=await getDetail(id,c.signal);if(!c.signal.aborted){setDetail(x);if(!dialog.current?.open)dialog.current?.showModal();}}catch{if(!c.signal.aborted)setError("Detail failed");}}
+ async function fileAction(file:File|undefined,excel:boolean){if(!file)return;setError("");try{if(excel){const x=await importXlsx(file);setNotice("Imported "+x.imported);setReload(n=>n+1);}else{const x=await uploadFile(file,undefined,n=>setNotice("Upload "+n+"%"));setDoc(x.id);setNotice(x.status);}}catch{setError("Upload/import failed");}}
+ async function download(excel:boolean){try{if(excel)await exportXlsx(filters);else await downloadFile(doc);}catch{setError("Download failed");}}
+ return <section className="order-screen"><h2>Orders</h2>
+  <div className="order-toolbar"><label>Search<input value={filters.q} onChange={e=>setFilters(f=>({...f,q:e.target.value,page:1}))}/></label>
+  <label>Size<select value={filters.size} onChange={e=>setFilters(f=>({...f,size:Number(e.target.value),page:1}))}>{[10,25,50].map(n=><option key={n}>{n}</option>)}</select></label>
+  <label>Customer width<input type="range" min="80" max="600" value={width} onChange={e=>setWidth(Number(e.target.value))}/></label>
+  <button onClick={()=>{void download(true);}}>Export XLSX</button>
+  <label>Import XLSX<input type="file" accept=".xlsx" onChange={e=>{const f=e.target.files?.[0];e.target.value="";void fileAction(f,true);}}/></label>
+  <label>Document<input type="file" accept=".png,.txt" onChange={e=>{const f=e.target.files?.[0];e.target.value="";void fileAction(f,false);}}/></label>
+  <button disabled={!doc} onClick={()=>{void download(false);}}>Download document</button></div>
+  <p role="status">{loading?"Loading":notice}</p><p role="alert" className="order-error">{error}</p>
+  <div className="order-scroll"><table className="order-table"><colgroup><col style={{width:90}}/><col style={{width}}/><col style={{width:150}}/><col style={{width:150}}/><col style={{width:100}}/></colgroup>
+  <thead><tr><th scope="col">ID</th><th scope="col"><button onClick={()=>setFilters(f=>({...f,sort:"customer",direction:f.sort==="customer"&&f.direction==="asc"?"desc":"asc",page:1}))}>Customer</button><span className="order-resize" aria-hidden="true" onPointerDown={e=>beginResize(e.nativeEvent,setWidth,width,e.currentTarget)}/></th><th scope="col">Day</th><th scope="col">Amount</th><th scope="col">Detail</th></tr></thead>
+  <tbody>{rows.map(row=><tr key={row.id}><td>{row.id}</td><td title={row.customer}>{row.customer}</td><td>{row.day}</td><td>{row.amountMinor}</td><td><button onClick={()=>{void show(row.id);}}>Open</button></td></tr>)}</tbody></table></div>
+  <div className="order-pages"><button disabled={filters.page<=1||loading} onClick={()=>setFilters(f=>({...f,page:f.page-1}))}>Previous</button><span>{filters.page} / {Math.max(1,Math.ceil(total/filters.size))}</span><button disabled={filters.page*filters.size>=total||loading} onClick={()=>setFilters(f=>({...f,page:f.page+1}))}>Next</button></div>
+  <dialog ref={dialog} className="order-detail" onClose={()=>setDetail(null)}><h3>Order details</h3>{detail&&<dl><dt>Customer</dt><dd>{detail.customer}</dd><dt>Amount</dt><dd>{detail.amountMinor}</dd></dl>}<form method="dialog"><button>Close</button></form></dialog>
+ </section>;
+}
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Import lifecycle, DOM reference, state functions. |
+| 2 | Shared runtime helpers plus erased TS types; relative path from feature folder. |
+| 3 | Load shared scoped stylesheet via bundler. |
+| 4 | Component returns React JSX tree. |
+| 5 | State object cloned from shared template; never mutate existing state. |
+| 6 | Typed row array and total, setters trigger rendering. |
+| 7 | Separate busy, error and success status. |
+| 8 | Column pixels, selected detail DTO, uploaded document ID. |
+| 9 | DOM dialog ref and latest detail abort controller. |
+| 10 | Refresh sequence changed after successful import. |
+| 11 | Effect owns fetch lifecycle; dependencies are immutable filter object/reload counter. |
+| 12 | New request controller and status. |
+| 13 | Debounce 250 ms, suppress obsolete response and update statuses after settled. |
+| 14 | Cleanup timer/request on filter change/unmount; StrictMode safe. |
+| 15 | Effect reruns only when filters or refresh sequence changes. |
+| 16 | Abort any detail request on unmount. |
+| 17 | Cancel prior detail; store authorized DTO then native modal, errors separate. |
+| 18 | File input may be absent; Excel import refresh only on success, upload progress and stored id. |
+| 19 | Separate authorized document and filtered XLSX download. |
+| 20 | Root semantic section and shared CSS scope. |
+| 21 | Controlled input, event target.value string; reset page when filter changes. |
+| 22 | Convert select string to number, stable option keys, reset page. |
+| 23 | Keyboard-accessible width adjustment in pixels. |
+| 24 | Export all filtered rows via server, not current visible DOM. |
+| 25 | FileList first item, reset input allows same file again. |
+| 26 | Image/file upload (accept is advisory, backend validates). |
+| 27 | Button enabled only with returned object ID. |
+| 28 | Live status/error visible to assistive technology. |
+| 29 | Two-axis scroll, fixed column widths via colgroup and state. |
+| 30 | Server sort toggle, pointer resize helper; range input keyboard alternative. |
+| 31 | Stable id row keys, React escapes text, detail button uses id. |
+| 32 | Server paging boundaries computed from total and size; disable while busy. |
+| 33 | Native showModal manages background inert/Escape; form method dialog closes without HTTP submit. |
+| 34 | Return JSX root. |
+| 35 | End component. |
+
+

@@ -101,3 +101,11 @@ dotnet new console -o /tmp/professional-dotnet
 cp LayerProgram.cs /tmp/professional-dotnet/Program.cs
 dotnet run --project /tmp/professional-dotnet
 ```
+
+## 언어별 Professional 업무 화면 실습
+
+- 저장소 루트에서 `python -m pip install -r requirements-screen-lab.txt`, `python hands-on-labs/professional-screen/server.py` 실행. 127.0.0.1:8765 전용, 합성 tenant, 종료 시 임시 파일 삭제. 실제 사용자/업무정보 입력 금지.
+- 검증: `python -m unittest discover -s hands-on-labs -p "test_professional_screen.py" -v`. 실제 HTTP 검색·페이징, 상세, multipart 문서 upload/download, XLSX export/import, tenant·정렬 제한·트랜잭션·checksum 확인.
+- JS: Vite 프로젝트 생성 후 `orders.html`을 index.html body에 배치하고, grid.css link 및 orders.mjs module script 연결. vite.config.mjs 복사. jQuery는 npm install jquery 후 orders-jquery.mjs 사용. TS는 screenApi.ts + orders-ts.ts, npm install axios. React/Vue/Angular는 해당 가이드의 파일별 경로와 프레임워크 entry에 맞춰 연결; Angular proxy config에서 /api → 127.0.0.1:8765, 127.0.0.1:4200 사용.
+- Flutter는 해당 guide의 lib/main.dart, file_picker 버전과 desktop 환경 사용. 실제 브라우저/Flutter SDK 빌드와 UI E2E는 별도 검증 필요. JS 문법은 CI에서 node --check; API/Python 테스트는 CI 실행.
+- 스토리지 예제는 local UUID 파일·metadata·hash만 검증하며 실제 IAM/S3·악성코드 스캔·SSO 구현이 아니다. 각 언어 문서의 독립 구현 예제는 외부 SDK/DB 의존성을 환경에 맞춰 설치하여 검증한다.

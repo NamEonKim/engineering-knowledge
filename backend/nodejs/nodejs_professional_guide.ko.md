@@ -202,3 +202,58 @@ export function createOrdersRouter(service:OrderService){
 | 18 | factory 종료. |
 
 NestJS는 @Controller/@Get/@Query DTO, 인증 Guard·ValidationPipe·class-validator, @Injectable Service, repository token; 정책별 transform/whitelist/forbidNonWhitelisted. 위 adapter는 참고 프레임워크 부분 코드, 여기서 실행 검증 아님.
+
+
+## Node.js/TypeScript: Express route·PostgreSQL·스토리지·XLSX
+
+Express, pg, multer(승인 보안 패치 및 memory/request 제한), exceljs, node:fs/promises, node:crypto,path. 메서드 조각, 인증 middleware·런타임 schema·오류 middleware 연결. req.auth는 검증 middleware만 설정.
+
+```typescript
+type SearchDTO={q:string;page:number;size:number;sort:"id"|"customer"|"day"|"amountMinor";direction:"asc"|"desc"};
+type OrderVO={id:number;customer:string;day:string;amountMinor:number};type PageVO={items:OrderVO[];total:number};
+interface Repo{search(tenant:string,q:SearchDTO):Promise<PageVO>;detail(tenant:string,id:number):Promise<OrderVO|null>;importRows(tenant:string,rows:OrderVO[]):Promise<number>}
+const cols=new Map([["id","id"],["customer","customer"],["day","day"],["amountMinor","amount_minor"]]);
+const col=cols.get(q.sort);if(!col||!["asc","desc"].includes(q.direction)||q.page<1||q.page>10000||q.size<1||q.size>100)throw Error("filter");
+const where="tenant=$1 AND POSITION(LOWER($2) IN LOWER(customer))>0";
+const result=await pool.query("SELECT id,customer,day,amount_minor FROM orders WHERE "+where+" ORDER BY "+col+" "+q.direction+",id ASC LIMIT $3 OFFSET $4",[tenant,q.q,q.size,(q.page-1)*q.size]);
+const count=await pool.query("SELECT COUNT(*) AS total FROM orders WHERE "+where,[tenant,q.q]);
+app.get("/api/orders",async(req,res)=>res.json(await service.search(req.auth.tenant,parseSearch(req.query))));
+app.get("/api/orders/:id",async(req,res)=>{const row=await service.detail(req.auth.tenant,parseId(req.params.id));if(!row)return res.sendStatus(404);res.json(row);});
+const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:1048576,files:1,parts:2}});
+app.post("/api/documents",upload.single("file"),async(req,res)=>{const f=req.file;if(!f||f.size===0)return res.sendStatus(400);res.status(202).json(await service.upload(req.auth.tenant,f));});
+const id=randomUUID();const key=path.join(privateRoot,id);await fs.writeFile(key,file.buffer,{flag:"wx",mode:0o600});
+app.get("/api/documents/:id/content",async(req,res)=>{const meta=await repo.findReady(req.auth.tenant,req.params.id);if(!meta)return res.sendStatus(404);res.download(path.join(privateRoot,meta.objectKey),"document");});
+const wb=new ExcelJS.Workbook();const sheet=wb.addWorksheet("Orders");sheet.addRow(["customer","day","amountMinor"]);
+for(const r of exportRows)sheet.addRow([r.customer,r.day,r.amountMinor]);
+app.get("/api/orders/export",async(req,res)=>{const bytes=await service.export(req.auth.tenant,parseSearch(req.query));res.attachment("orders.xlsx").type("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet").send(Buffer.from(bytes));});
+app.post("/api/orders/import",upload.single("file"),async(req,res)=>{if(!req.file)return res.sendStatus(400);res.json({imported:await service.importXlsx(req.auth.tenant,req.file.buffer)});});
+const incoming=new ExcelJS.Workbook();await incoming.xlsx.load(buffer);const input=incoming.getWorksheet(1);if(!input||input.rowCount>1001||input.columnCount!==3)throw Error("sheet limit");
+input.eachRow((row,n)=>{row.eachCell(c=>{if(c.type===ExcelJS.ValueType.Formula)throw Error("formula");});/* validate header n=1 and all row fields; collect validated DTO array. */});
+const conn=await pool.connect();try{await conn.query("BEGIN");for(const r of validatedRows)await conn.query("INSERT INTO orders(tenant,customer,day,amount_minor) VALUES($1,$2,$3,$4)",[tenant,r.customer,r.day,r.amountMinor]);await conn.query("COMMIT");}catch(e){await conn.query("ROLLBACK");throw e;}finally{conn.release();}
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | type union 허용 필드, 런타임 req.query 검증. |
+| 2 | DTO 형태·safe integer, pg bigint 문자열 범위 확인 후 변환. |
+| 3 | Repository 비동기 Promise·순서 Array·nullable 상세. |
+| 4 | Map key 조회·임의 컬럼 주입 방지. |
+| 5 | 런타임 정렬/size 검사, q 길이·정수 타입 별도. |
+| 6 | 고정 PostgreSQL 조건 조회/count 동일. |
+| 7 | pg 매개변수 배열 placeholder 순서·allowlist만 보간. |
+| 8 | 페이지 전 count, pg COUNT 문자열 가능 안전 변환. |
+| 9 | Express query DTO 파싱, 인증 tenant 사용. |
+| 10 | path ID 파서·404·DTO 직렬화. |
+| 11 | 단일 multipart buffer 제한, gateway 총크기·동시성 별도. |
+| 12 | multipart file·빈값 거부·영속 metadata 후 PENDING ID. |
+| 13 | UUID 경로·exclusive private 파일, MIME/signature/size·checksum 등록 뒤 공개. |
+| 14 | tenant/READY 인가 후 생성 key·고정 다운로드명, 운영 callback/error 처리. |
+| 15 | ExcelJS workbook·명시 컬럼 header. |
+| 16 | 제한 순서 list, 문자열 formula 객체 아님·정수 최소단위. |
+| 17 | 필터 export workbook.xlsx.writeBuffer byte·attachment·MIME. |
+| 18 | multipart workbook·commit 행 수, package 사전검증. |
+| 19 | 사전 검증 제한 OOXML, 시트 형태 확인. |
+| 20 | 값 전 cell type 확인, 전체 행 검증·수식 실행 금지. |
+| 21 | 한 pool 연결 트랜잭션, bind·rollback·finally release. |
+
+Express 5 async 오류 전파 또는 Express 4 명시 next(error). 메서드/service/repository 조각이며 한 프로그램 복붙 아님. PENDING→SCANNING→READY/REJECTED; 객체 저장소 서버 생성 key·tenant metadata, public bucket 금지.

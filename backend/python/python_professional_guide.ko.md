@@ -526,3 +526,162 @@ def list_orders(tenant:Annotated[str,Depends(require_tenant)],
 | 20 | 잘못된 입력 매핑, 내부 예외 노출 금지. |
 
 앱 router 등록, require_tenant는 검증 세션/토큰에서 식별, get_service 연결 yield/close. 인증 401/403, schema 검증 422, 업무 query 400.
+
+
+## Python SQLite Repository: 검색·페이징·상세
+
+실행 파일 hands-on-labs/professional-screen/server.py의 저장소 코드. 실제 파일 sqlite3, Path, io, hashlib, uuid, openpyxl import. Store는 순차 실습 서버 연결. 운영 FastAPI dependency 인증 tenant·요청별 연결/트랜잭션. 응답 DTO items/total, 행 id/customer/day/amountMinor.
+
+```python
+def search(self, tenant, q="", sort="id", direction="asc", page=1, size=25, all_rows=False):
+    fields = {"id":"id","customer":"customer","day":"day","amountMinor":"amount_minor"}
+    if sort not in fields or direction not in {"asc","desc"} or not 1<=page<=10000 or not 1<=size<=100 or len(q)>100:
+        raise ValueError("invalid query")
+    where = "tenant=? AND instr(lower(customer),lower(?))>0" if q else "tenant=?"
+    args = (tenant,q) if q else (tenant,)
+    total = self.db.execute(f"SELECT count(*) FROM orders WHERE {where}",args).fetchone()[0]
+    if all_rows and total>1000: raise ValueError("export limit")
+    sql = f"SELECT id,customer,day,amount_minor FROM orders WHERE {where} ORDER BY {fields[sort]} {direction},id ASC LIMIT ? OFFSET ?"
+    rows = self.db.execute(sql,(*args,1000 if all_rows else size,0 if all_rows else (page-1)*size)).fetchall()
+    return {"items":[dict(zip(("id",*HEADERS),r)) for r in rows],"total":total}
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | 인증 tenant·기본 필터·1기반 페이지·export 모드 매개변수. |
+| 2 | dict API 이름을 고정 SQL 식별자로 매핑. |
+| 3 | set 포함·연쇄비교로 정렬/자원 제한. |
+| 4 | Controller 검증 오류 400. |
+| 5 | 고정 WHERE 분기, LIKE wildcard 아닌 부분 문자열; SQLite lower Unicode 제한. |
+| 6 | bind tuple, trailing comma 단일 원소 tuple. |
+| 7 | 동일 tenant/filter count, tuple 첫 필드. |
+| 8 | 무제한 workbook 메모리 방지, 대량 비동기 export. |
+| 9 | allowlist 식별자/방향만 보간, id 안정 tie-breaker. |
+| 10 | tuple unpacking 제한/offset bind, export 동일 filter. |
+| 11 | list comprehension 행 tuple→DTO dict, 페이지 전 total. |
+
+
+
+
+## Python 파일 저장 및 XLSX 내보내기·가져오기
+
+실습 Store의 직접 구현. 운영 격리/스캔 생략 금지; 실습 합성 TXT/PNG READY. 메타데이터 tenant, UUID, SHA-256, status; 사용자 경로 금지.
+
+```python
+def upload(self, tenant, name, content):
+    if not 0<len(content)<=MAX_FILE: raise ValueError("file size")
+    suffix=Path(name).suffix.lower()
+    if suffix not in (".txt",".png"): raise ValueError("unsupported file")
+    if suffix==".png" and not content.startswith(b"\x89PNG\r\n\x1a\n"): raise ValueError("invalid PNG signature")
+    if suffix==".txt": content.decode("utf-8")
+    doc=str(uuid.uuid4()); name="document"+suffix; key=self.root/doc
+    key.write_bytes(content)
+    try:
+        with self.db: self.db.execute("INSERT INTO documents VALUES(?,?,?,?,?)",(doc,tenant,name,hashlib.sha256(content).hexdigest(),"READY"))
+    except Exception:
+        key.unlink(missing_ok=True); raise
+    return {"id":doc,"status":"READY"}
+def download(self, tenant, doc):
+    row=self.db.execute("SELECT filename,checksum FROM documents WHERE id=? AND tenant=? AND status='READY'",(doc,tenant)).fetchone()
+    if not row: raise LookupError("not found")
+    data=(self.root/doc).read_bytes()
+    if hashlib.sha256(data).hexdigest()!=row[1]: raise ValueError("checksum")
+    return row[0],data
+def export(self, tenant, **filters):
+    rows=self.search(tenant,all_rows=True,**filters)["items"]
+    book=Workbook(); sheet=book.active; sheet.title="Orders"; sheet.append(HEADERS)
+    for row in rows:
+        sheet.append([row[k] for k in HEADERS]); sheet.cell(sheet.max_row,1).data_type="s"
+    output=io.BytesIO(); book.save(output); book.close(); return output.getvalue()
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | 인증 tenant, 신뢰불가 이름, 제한 byte sequence. |
+| 2 | zero/초과 저장 전 거부. |
+| 3 | suffix만 검사, 전달 경로 미사용. |
+| 4 | 실습 allowlist 형식. |
+| 5 | signature는 decoding/악성 검사 대체 아님. |
+| 6 | 잘못된 UTF-8 거부. |
+| 7 | UUID 경로·안전 다운로드명 생성. |
+| 8 | 비공개 디렉터리 byte 저장. |
+| 9 | metadata 실패 보상. |
+| 10 | 트랜잭션 bind metadata·checksum, 합성 READY만. |
+| 11 | 오류 시 orphan object 정리 후 전파. |
+| 12 | 없어도 삭제 가능, 원래 오류 재발생. |
+| 13 | 경로 대신 metadata ID. |
+| 14 | 인증 tenant·문서 ID 계약. |
+| 15 | ID·tenant bind, READY만. |
+| 16 | 다른 tenant 존재 노출 금지. |
+| 17 | repository 조회 후 생성 key 읽기. |
+| 18 | 바이트 반환 전 무결성 확인. |
+| 19 | 안전 첨부 이름·raw bytes tuple. |
+| 20 | keyword 인자 동일 조회 전달. |
+| 21 | 현재 페이지가 아닌 제한 전체. |
+| 22 | openpyxl workbook 및 헤더. |
+| 23 | DTO dict list 반복. |
+| 24 | 헤더 순서, 사용자 입력 수식 아닌 문자열. |
+| 25 | 메모리 바이너리 stream save/close/bytes 반환. |
+
+동일 디렉터리 import 소스는 ZIP 확장량·macro/external·header/formula/type 확인 및 트랜잭션 rollback. 다음은 검증 경계와 트랜잭션.
+
+
+## Python XLSX 가져오기: 검증과 원자적 저장
+
+로컬 실습의 실제 import 메서드. HEADERS=("customer","day","amountMinor"). openpyxl 전 ZIP package 검사.
+
+```python
+def import_xlsx(self,tenant,data):
+    if not 0<len(data)<=MAX_FILE:raise ValueError("file size")
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        entries=archive.infolist()
+        if len(entries)>100 or sum(i.file_size for i in entries)>8*MAX_FILE:raise ValueError("ZIP limit")
+        if any("vbaproject" in i.filename.lower() or "externallinks/" in i.filename.lower() for i in entries):raise ValueError("active/external workbook")
+    book=load_workbook(io.BytesIO(data),read_only=True,data_only=False,keep_links=False)
+    try:
+        if len(book.sheetnames)!=1:raise ValueError("one sheet only")
+        sheet=book.active; iterator=sheet.iter_rows()
+        if sheet.max_row is None or sheet.max_column!=3 or sheet.max_row>1001:raise ValueError("sheet limit")
+        if tuple(c.value for c in next(iterator,()))!=HEADERS:raise ValueError("header mismatch")
+        rows=[]
+        for cells in iterator:
+            if len(cells)!=3 or any(c.data_type=="f" for c in cells):raise ValueError("formula/column")
+            customer,day,amount=(c.value for c in cells)
+            if not isinstance(customer,str) or not 1<=len(customer)<=100 or customer.startswith(("=","+","-","@","\t","\r")):raise ValueError("customer")
+            if not isinstance(day,str) or date.fromisoformat(day).isoformat()!=day:raise ValueError("ISO day")
+            if type(amount) is not int or not 0<=amount<=10**12:raise ValueError("amount")
+            rows.append((tenant,customer,day,amount))
+        if not rows:raise ValueError("no data")
+        with self.db:self.db.executemany("INSERT INTO orders(tenant,customer,day,amount_minor) VALUES(?,?,?,?)",rows)
+        return {"imported":len(rows)}
+    finally:book.close()
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | 인증 tenant 및 workbook byte; 전부 성공 또는 rollback. |
+| 2 | 압축 byte 제한. |
+| 3 | 파일시스템 경로 풀지 않고 ZIP 열기. |
+| 4 | ZipInfo metadata list. |
+| 5 | 항목 수·확장 크기 제한, 운영 프로세스 quota 병행. |
+| 6 | active/external link 금지. |
+| 7 | read-only, cached 결과 대신 수식 표시 유지. |
+| 8 | 오류 시에도 workbook close. |
+| 9 | 한 시트 계약. |
+| 10 | 셀 iterator, 수식 평가 금지. |
+| 11 | 컬럼 폭·행 제한 검증. |
+| 12 | 정확한 헤더 tuple·순서. |
+| 13 | 제한된 검증 tuple list. |
+| 14 | 후속 데이터 행 순회. |
+| 15 | 수식 셀·잘못된 컬럼 수 금지. |
+| 16 | generator 3 변수 unpack. |
+| 17 | 텍스트·후속 수식형 prefix 거부. |
+| 18 | 엄격 ISO 날짜 파싱·roundtrip. |
+| 19 | bool/float·범위 초과 거부. |
+| 20 | 검증 tenant 추가, 엑셀 tenant 미사용. |
+| 21 | 빈 import 거부. |
+| 22 | SQLite transaction context 오류 rollback·bind batch. |
+| 23 | commit 후 성공 건수. |
+| 24 | workbook 자원 해제. |
+
+

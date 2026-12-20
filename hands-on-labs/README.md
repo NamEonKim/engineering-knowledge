@@ -101,3 +101,11 @@ dotnet new console -o /tmp/professional-dotnet
 cp LayerProgram.cs /tmp/professional-dotnet/Program.cs
 dotnet run --project /tmp/professional-dotnet
 ```
+
+## Professional screen labs by language
+
+- From the root, run `python -m pip install -r requirements-screen-lab.txt` and `python hands-on-labs/professional-screen/server.py`. Loopback 127.0.0.1:8765 only; synthetic tenant, temporary files removed at exit. Never enter actual customer data.
+- Validate using `python -m unittest discover -s hands-on-labs -p "test_professional_screen.py" -v`: actual HTTP search/paging, detail, multipart document upload/download, XLSX export/import, tenant/sort constraints, transaction and checksum.
+- JS: create a Vite project, use orders.html as index.html body, link grid.css and load orders.mjs as module; copy vite.config.mjs. For jQuery install jquery and use orders-jquery.mjs; TS uses screenApi.ts + orders-ts.ts and axios. React/Vue/Angular use the paths and framework entry described in their respective documents. Angular proxy /api to 127.0.0.1:8765, bind host 127.0.0.1:4200.
+- Flutter uses lib/main.dart and the file_picker version specified in its guide on a supported desktop environment. Actual browser/Flutter SDK builds and UI E2E require additional verification. CI checks JS syntax and executes the Python API integration tests.
+- Local storage example verifies UUID files, metadata and checksums only; it is not real IAM/S3, malware scanning or SSO. Each language's independent implementation excerpts require verification against its chosen SDK/DB.

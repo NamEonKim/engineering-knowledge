@@ -187,3 +187,54 @@ public class OrderRepository(AppDbContext db){
 | 20 | End repository. |
 
 IOrderService.SearchAsync returns Task<OrderPage>, implement scoped OrderService and transaction where needed. AddScoped<IOrderService,OrderService>(); AddDbContext with safe connection config. Never share DbContext across parallel tasks.
+
+
+## ASP.NET Core request DTO, EF Core, file and XLSX implementation
+
+Use ASP.NET Core ControllerBase, EF Core, approved ClosedXML release, injected repository and file service. Excerpts are independent methods; CurrentTenant() reads validated identity claims, not user parameters. Use [Authorize], antiforgery for cookies, RequestSizeLimit and multipart limits.
+
+```csharp
+public sealed record SearchDto(string Q="",int Page=1,int Size=25,string Sort="id",string Direction="asc");
+public sealed record OrderVo(long Id,string Customer,string Day,long AmountMinor);
+public sealed record PageVo(IReadOnlyList<OrderVo> Items,long Total);
+public interface IScreenService {Task<PageVo> SearchAsync(string tenant,SearchDto q,CancellationToken ct);Task<OrderVo?> DetailAsync(string tenant,long id,CancellationToken ct);Task<int> ImportAsync(string tenant,IFormFile file,CancellationToken ct);}
+[HttpGet("/api/orders")] public Task<PageVo> Search([FromQuery] SearchDto q,CancellationToken ct)=>service.SearchAsync(CurrentTenant(),q,ct);
+[HttpGet("/api/orders/{id:long}")] public async Task<IActionResult> Detail(long id,CancellationToken ct)=>await service.DetailAsync(CurrentTenant(),id,ct) is {} v?Ok(v):NotFound();
+var query=db.Orders.AsNoTracking().Where(o=>o.Tenant==tenant&&o.Customer.Contains(q.Q));
+if(q.Page<1||q.Page>10000||q.Size<1||q.Size>100||q.Direction is not ("asc" or "desc"))throw new ArgumentException("filter");
+var ordered=(q.Sort,q.Direction) switch{("id","asc")=>query.OrderBy(o=>o.Id),("id","desc")=>query.OrderByDescending(o=>o.Id),("customer","asc")=>query.OrderBy(o=>o.Customer).ThenBy(o=>o.Id),("customer","desc")=>query.OrderByDescending(o=>o.Customer).ThenBy(o=>o.Id),_=>throw new ArgumentException("sort")};
+var total=await query.LongCountAsync(ct);var items=await ordered.Skip((q.Page-1)*q.Size).Take(q.Size).Select(o=>new OrderVo(o.Id,o.Customer,o.Day,o.AmountMinor)).ToListAsync(ct);
+[HttpPost("/api/documents")] [RequestSizeLimit(1056768)] public async Task<IActionResult> Upload([FromForm] IFormFile file,CancellationToken ct){if(file.Length<1||file.Length>1048576)return BadRequest();var id=Guid.NewGuid().ToString();await using var destination=new FileStream(Path.Combine(privateRoot,id),FileMode.CreateNew,FileAccess.Write);await file.CopyToAsync(destination,ct);await destination.FlushAsync(ct);return Accepted(new{id,status="PENDING"});}
+[HttpGet("/api/documents/{id}/content")] public async Task<IActionResult> Download(string id,CancellationToken ct){var meta=await repository.FindReadyAsync(CurrentTenant(),id,ct);if(meta is null)return NotFound();return File(new FileStream(Path.Combine(privateRoot,meta.ObjectKey),FileMode.Open,FileAccess.Read),"application/octet-stream","document",enableRangeProcessing:true);}
+using var book=new ClosedXML.Excel.XLWorkbook();var sheet=book.AddWorksheet("Orders");sheet.Cell(1,1).Value="customer";sheet.Cell(1,2).Value="day";sheet.Cell(1,3).Value="amountMinor";
+int i=2;foreach(var row in exportRows){sheet.Cell(i,1).Value=row.Customer;sheet.Cell(i,2).Value=row.Day;sheet.Cell(i++,3).Value=row.AmountMinor;}
+using var output=new MemoryStream();book.SaveAs(output);return File(output.ToArray(),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","orders.xlsx");
+[HttpPost("/api/orders/import")] public async Task<IActionResult> Import([FromForm] IFormFile file,CancellationToken ct)=>Ok(new{imported=await service.ImportAsync(CurrentTenant(),file,ct)});
+using var stream=file.OpenReadStream();using var input=new ClosedXML.Excel.XLWorkbook(stream);var rows=input.Worksheet(1).RowsUsed();
+foreach(var row in rows){if(row.CellsUsed().Any(c=>c.HasFormula))throw new ArgumentException("formula");/* validate exact header, cells and allowed types; build List<Order>. */}
+await using var tx=await db.Database.BeginTransactionAsync(ct);db.Orders.AddRange(validatedEntities);await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);
+```
+
+| Line | Explanation of the code |
+|---|---|
+| 1 | Immutable request record with defaults; validate through service or model validation. |
+| 2 | Response VO avoids mutable EF tracking entities. |
+| 3 | Read-only ordered collection contract and total. |
+| 4 | Service abstraction asynchronous Task, nullable missing detail, cancellation token. |
+| 5 | Bind query DTO; retrieve trusted tenant, forward cancellation. |
+| 6 | Typed ID, null maps to 404 without tenant existence leak. |
+| 7 | EF LINQ expression translated to parameterized SQL; no tracking for read-only DTO. |
+| 8 | Validate paging and sort direction; sort column switch rejects unsupported names. |
+| 9 | Tuple pattern switch allows fixed columns; extend day and amount explicitly; stable tie-breaker. |
+| 10 | Count before page; LINQ Skip/Take, projection and asynchronously materialized List. |
+| 11 | Bound buffered part, generated storage key, async copy; production registry must record PENDING before exposing ID and enqueue scan. |
+| 12 | Metadata tenant/READY lookup before opening generated key, stream owned by MVC response, range enabled. |
+| 13 | Create workbook and 1-based cell headers. |
+| 14 | Iterate bounded IEnumerable; set string value, not FormulaA1. |
+| 15 | GET /api/orders/export returns bytes; use streaming/job for large workbooks. |
+| 16 | Multipart import delegates atomic service, count after commit. |
+| 17 | Open bounded prevalidated XLSX, select first worksheet; reject unexpected worksheets. |
+| 18 | Reject formula, validate every record before any database update. |
+| 19 | EF transaction, batch tracked entities, rollback on disposal if uncommitted; set tenant server-side. |
+
+Missing infrastructure is explicit: EF entities/DbContext, CurrentTenant and storage registry, service implementation wiring, workbook package bounds, MIME validation/scanner, error mapping. Do not deploy the illustrative upload until metadata/hash/compensation are implemented. ClosedXML loads workbook in memory; cap usage.

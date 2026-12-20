@@ -493,3 +493,58 @@ func main(){
 | 46 | main 종료. |
 
 실제 PostgreSQL driver db.QueryContext(ctx, SQL tenant_id=$1, tenant); defer rows.Close(); rows.Next 반복, rows.Scan(&customer,&minor), rows.Err 확인. 트랜잭션 동일 Tx, 기한 제한. 폴더 internal/{transport/http,service,domain,repository}, cmd/api, migrations, config.
+
+
+## Go 기능 adapter: net/http·sql.DB·io.Reader·Excelize
+
+net/http Go 1.22+ route 패턴, PostgreSQL driver database/sql, Go toolchain 호환 Excelize v2 lock. 인증 context tenant·검증 SearchDTO·주입 db/storage 메서드 본문 조각; 단일 함수 아님.
+
+```go
+type SearchDTO struct { Q string; Page, Size int; Sort, Direction string }
+type OrderVO struct { ID int64; Customer, Day string; AmountMinor int64 }
+type PageVO struct { Items []OrderVO; Total int64 }
+type Repository interface { Search(context.Context,string,SearchDTO)(PageVO,error); Detail(context.Context,string,int64)(OrderVO,error); Import(context.Context,string,[]OrderVO)error }
+mux.HandleFunc("GET /api/orders",h.Search); mux.HandleFunc("GET /api/orders/{id}",h.Detail)
+mux.HandleFunc("POST /api/documents",h.Upload); mux.HandleFunc("GET /api/documents/{id}/content",h.Download)
+mux.HandleFunc("GET /api/orders/export",h.Export); mux.HandleFunc("POST /api/orders/import",h.Import)
+allowed:=map[string]string{"id":"id","customer":"customer","day":"day","amountMinor":"amount_minor"}
+col,ok:=allowed[q.Sort]; if !ok || (q.Direction!="asc"&&q.Direction!="desc"){return errors.New("sort")}
+rows,err:=db.QueryContext(ctx,"SELECT id,customer,day,amount_minor FROM orders WHERE tenant=$1 AND POSITION(LOWER($2) IN LOWER(customer))>0 ORDER BY "+col+" "+q.Direction+",id ASC LIMIT $3 OFFSET $4",tenant,q.Q,q.Size,(q.Page-1)*q.Size);if err!=nil{return err};defer rows.Close()
+items:=[]OrderVO{};for rows.Next(){var v OrderVO;if err:=rows.Scan(&v.ID,&v.Customer,&v.Day,&v.AmountMinor);err!=nil{return err};items=append(items,v)};if err:=rows.Err();err!=nil{return err}
+r.Body=http.MaxBytesReader(w,r.Body,1<<20+8192);file,header,err:=r.FormFile("file");if err!=nil{http.Error(w,"bad upload",400);return};defer file.Close()
+data,err:=io.ReadAll(io.LimitReader(file,(1<<20)+1));if err!=nil||len(data)==0||len(data)>1<<20{http.Error(w,"file size",400);return}
+id:=generatedUUID; if err:=os.WriteFile(filepath.Join(privateRoot,id),data,0600);err!=nil{return err}
+f,err:=os.Open(filepath.Join(privateRoot,authorizedObjectKey));if err!=nil{return err};defer f.Close();w.Header().Set("Content-Disposition","attachment; filename=document");_,err=io.Copy(w,f)
+book:=excelize.NewFile();defer book.Close();sheet:=book.GetSheetName(0);if err:=book.SetSheetRow(sheet,"A1",&[]any{"customer","day","amountMinor"});err!=nil{return err}
+for i,v:=range exportRows{cell:=fmt.Sprintf("A%d",i+2);if err:=book.SetSheetRow(sheet,cell,&[]any{v.Customer,v.Day,v.AmountMinor});err!=nil{return err}}
+w.Header().Set("Content-Type","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");w.Header().Set("Content-Disposition","attachment; filename=orders.xlsx");if err:=book.Write(w);err!=nil{return err}
+imported,err:=excelize.OpenReader(bytes.NewReader(data),excelize.Options{UnzipSizeLimit:8<<20,UnzipXMLSizeLimit:2<<20});if err!=nil{return err};defer imported.Close()
+records,err:=imported.GetRows(imported.GetSheetName(0));if err!=nil{return err};if len(records)<2||len(records)>1001{return errors.New("row count")}
+tx,err:=db.BeginTx(ctx,nil);if err!=nil{return err};defer tx.Rollback();for _,v:=range validatedRows{if _,err:=tx.ExecContext(ctx,"INSERT INTO orders(tenant,customer,day,amount_minor) VALUES($1,$2,$3,$4)",tenant,v.Customer,v.Day,v.AmountMinor);err!=nil{return err}};return tx.Commit()
+```
+
+| 줄 | 코드별 상세 설명 |
+|---|---|
+| 1 | 명시 query struct, strconv.Atoi 범위 검사. |
+| 2 | 값 struct, int64 최소단위, API json tag 추가. |
+| 3 | slice 순서 유지·페이지 전 total. |
+| 4 | context 취소·인증 tenant·error 명시 반환 저장소 계약. |
+| 5 | 메서드·path 라우팅 handler, r.PathValue("id"). |
+| 6 | 인증 middleware 범위 파일 route. |
+| 7 | 별도 XLSX route, 화면 grid export만 아님. |
+| 8 | 공개 이름→고정 SQL 식별자 map, 임의 sort 금지. |
+| 9 | map 값/존재 두 반환·방향 검사, 페이지 별도 검사. |
+| 10 | PostgreSQL bind·요청 context·rows defer close. |
+| 11 | Scan 포인터·slice append·iterator 오류 확인. |
+| 12 | multipart 전체 제한·file 필드·defer close, handler 후 temp 제거. |
+| 13 | limit+1 읽기·길이 검증, header.Filename 안내 metadata만. |
+| 14 | 생성 ID·비공개 권한, hash/state metadata 및 보상. |
+| 15 | tenant/id/READY 먼저 인가 후 private stream, copy 오류. |
+| 16 | workbook·sheet명·typed slice 헤더, 오류 확인. |
+| 17 | 제한 slice 반복·셀 저장, formula API 금지·정확 정수. |
+| 18 | HTTP writer XLSX, 헤더 송신 후 JSON 오류 불가. |
+| 19 | package 검증 후 제한 XLSX reader·압축확장 제한. |
+| 20 | 문자열 2차원 slice·헤더/행 검사, GetCellFormula 후 typed parse. |
+| 21 | 전체 행 검증 후 오류 rollback·단일 commit·context DB 취소. |
+
+사용 import context,database/sql,net/http,strconv,errors,io,os,path/filepath,fmt,bytes,github.com/xuri/excelize/v2. h.* 메서드 및 generatedUUID/authorizedObjectKey/validatedRows/exportRows 앱 정의 입력. 실제 handler 응답 전 오류→HTTP 상태. COUNT/detail 동일 tenant 조건. 대량 cursor/stream, 작은 제한 업로드 외 io.ReadAll 지양.
