@@ -44,4 +44,4 @@ This scenario is an anticipated risk and reference diagnostic, not evidence of a
 - [Linux/Unix/PowerShell/CMD commands](../os-engineering/01-command-reference.md)
 - [Shell, PowerShell and CMD batch programs](../os-engineering/02-shell-batch.md)
 - [Vim editor and shortcuts](../os-engineering/03-vim.md)
-- [Node.js backend engineering](../backend/nodejs/README.md)
+- [Node.js backend engineering](../backend/nodejs/nodejs_professional_guide.md)

@@ -1,6 +1,6 @@
 # DB별 SQL 함수 사전: 날짜·요일·계산·문자열·집계
 
-[English](05-sql-dialect-functions.md) · [실무 SQL](03-advanced-sql-business.ko.md) · [JOIN 및 성능](04-join-and-query-performance.ko.md)
+[English](05-sql-dialect-functions.md) · [실무 SQL](03-advanced-sql-business.ko.md) · [JOIN 및 성능](database_professional_guide.ko.md)
 
 ## 사용법과 범위
 

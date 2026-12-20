@@ -5,7 +5,7 @@ import argparse
 import re
 import json
 import subprocess
-from document_consolidation import canonical, load, missing_content, validate_routes
+from document_consolidation import canonical, load, missing_content, validate_routes, retired_notice
 
 ROOT = Path(__file__).resolve().parents[1]
 LINK = re.compile(r"!?\[[^\]\n]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
@@ -71,10 +71,13 @@ def preservation(base):
         # Explicit consolidation only: compare every original content block,
         # with navigation and heading depth normalized. Catalogs may rearrange
         # link-only rows but must retain all destinations and non-link content.
-        if name in consolidated or name in config["indexes"]:
+        if name in consolidated or name in config["indexes"] or name in config.get("link_updates", []):
             new_name = canonical(name, routes)
             dest = ROOT / new_name
             if dest.is_file():
+                if name in config.get("retired", []) or name in config.get("readme_indexes", []):
+                    if retired_notice(old.decode("utf-8"), name, new_name, routes):
+                        continue
                 missing, refs = missing_content(
                     old.decode("utf-8"), name, dest.read_text(), new_name, routes,
                     index=name in config["indexes"],

@@ -72,6 +72,6 @@ Recovered SLI / business reconciliation / measured RTO/RPO:
 Untested environments and residual risks / owner / review date:
 ```
 
-[Runnable failure exercises](../hands-on-labs/README.md) · [Vector DB failure modes](../ai-engineering/vector-databases/03-vector-failure-modes.md).
+[Runnable failure exercises](../hands-on-labs/README.md) · [Vector DB failure modes](../ai-engineering/vector-databases/vector_database_professional_guide.md).
 
 Official references: [Kubernetes Pod debugging](https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/), [Docker daemon](https://docs.docker.com/engine/daemon/troubleshoot/), [PostgreSQL locks](https://www.postgresql.org/docs/current/monitoring-locks.html), [Prometheus alerting](https://prometheus.io/docs/practices/alerting/). Check product-version-specific setup, API and support agreements.

@@ -29,8 +29,8 @@
 
 | 트랙 | 먼저 읽기 | 다음 심화 |
 |---|---|---|
-| Java 백엔드 | [Spring Boot 구조 및 설정](../backend/java/spring-boot/spring-boot-practical-guide.ko.md) | DB 모델·트랜잭션·동시성·성능 |
-| 웹 프론트엔드 | [React](../frontend/react/senior-frontend-interview-guide.ko.md) / [Vue](../frontend/vue/senior-frontend-interview-guide.ko.md) | 인증·네트워크·접근성·성능 예산 |
+| Java 백엔드 | [Spring Boot 구조 및 설정](../backend/java/spring-boot/spring_boot_professional_guide.ko.md) | DB 모델·트랜잭션·동시성·성능 |
+| 웹 프론트엔드 | [React](../frontend/react/react_professional_guide.ko.md) / [Vue](../frontend/vue/vue_professional_guide.ko.md) | 인증·네트워크·접근성·성능 예산 |
 | 플랫폼/DevOps | [CI/CD 핸드북](../cloud-devops/ci-cd/README.ko.md) | [엔드투엔드 전달 경로](../cloud-devops/ci-cd/11-zero-to-production.ko.md) |
 | 운영/SRE | [관측·관제와 사고 대응](../operations/README.ko.md) | [실전 사고 대응](../operations/02-incident-response.ko.md) |
 | ERP/업무 | [ERP 핸드북](../enterprise-systems/erp/README.ko.md) | 업무 거래·재무 통제·통합 |

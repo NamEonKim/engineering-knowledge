@@ -22,7 +22,7 @@ BEGIN IMMEDIATE가 SQLite writer를 직렬화한다. 조건부 UPDATE와 고유 
 
 ## Vector DB 검색 실습
 
-[제품별 쿼리와 실행법](../ai-engineering/vector-databases/02-vector-db-practical.ko.md)
+[제품별 쿼리와 실행법](../ai-engineering/vector-databases/vector_database_professional_guide.ko.md)
 
 
 ## 설치·개발·도입·운영 특이사항 및 장애 대응
@@ -42,13 +42,13 @@ BEGIN IMMEDIATE가 SQLite writer를 직렬화한다. 조건부 UPDATE와 고유 
 ## 추가 실무 심화 가이드
 
 - [복잡한 업무 SQL 및 MERGE 실습](../database/03-advanced-sql-business.ko.md)
-- [JOIN 종류·실행 계획·성능 최적화](../database/04-join-and-query-performance.ko.md)
+- [JOIN 종류·실행 계획·성능 최적화](../database/database_professional_guide.ko.md)
 - [DB별 날짜·요일·계산·집계 함수](../database/05-sql-dialect-functions.ko.md)
 - [MyBatis/JPA 복잡한 SQL 구현](../database/06-mybatis-jpa-complex-sql.ko.md)
 - [Linux·Unix·PowerShell·CMD 명령어](../os-engineering/01-command-reference.ko.md)
 - [Shell·PowerShell·CMD 배치 프로그램](../os-engineering/02-shell-batch.ko.md)
 - [Vim 편집기와 단축키](../os-engineering/03-vim.ko.md)
-- [Node.js 백엔드 엔지니어링](../backend/nodejs/README.ko.md)
+- [Node.js 백엔드 엔지니어링](../backend/nodejs/nodejs_professional_guide.ko.md)
 
 ## 실행 가능한 SQL·Bash·Node.js 실습
 

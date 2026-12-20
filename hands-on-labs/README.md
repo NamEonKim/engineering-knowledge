@@ -22,7 +22,7 @@ Source files: `hands-on-labs/orders.py`, `hands-on-labs/test_orders.py`.
 
 ## Vector database query lab
 
-[Product queries and runnable lab](../ai-engineering/vector-databases/02-vector-db-practical.md)
+[Product queries and runnable lab](../ai-engineering/vector-databases/vector_database_professional_guide.md)
 
 
 ## Installation, development, adoption and operational failure modes
@@ -42,13 +42,13 @@ This scenario is an anticipated risk and reference diagnostic, not evidence of a
 ## Additional practical deep dives
 
 - [Advanced business SQL and MERGE](../database/03-advanced-sql-business.md)
-- [JOIN types, execution plans and tuning](../database/04-join-and-query-performance.md)
+- [JOIN types, execution plans and tuning](../database/database_professional_guide.md)
 - [Dialect dates, weekdays, arithmetic and aggregates](../database/05-sql-dialect-functions.md)
 - [Complex SQL in MyBatis/JPA](../database/06-mybatis-jpa-complex-sql.md)
 - [Linux/Unix/PowerShell/CMD commands](../os-engineering/01-command-reference.md)
 - [Shell, PowerShell and CMD batch programs](../os-engineering/02-shell-batch.md)
 - [Vim editor and shortcuts](../os-engineering/03-vim.md)
-- [Node.js backend engineering](../backend/nodejs/README.md)
+- [Node.js backend engineering](../backend/nodejs/nodejs_professional_guide.md)
 
 ## Runnable SQL, Bash and Node.js exercises
 

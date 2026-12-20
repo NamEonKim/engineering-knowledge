@@ -1,6 +1,6 @@
 # 고급 SQL 실무: 주문·정산·재고·ERP 쿼리
 
-[English](03-advanced-sql-business.md) · [JOIN 및 성능](04-join-and-query-performance.ko.md) · [DB별 함수](05-sql-dialect-functions.ko.md) · [MyBatis/JPA](06-mybatis-jpa-complex-sql.ko.md)
+[English](03-advanced-sql-business.md) · [JOIN 및 성능](database_professional_guide.ko.md) · [DB별 함수](05-sql-dialect-functions.ko.md) · [MyBatis/JPA](06-mybatis-jpa-complex-sql.ko.md)
 
 ## 1. 업무 문제에서 SQL 설계로
 
@@ -177,7 +177,7 @@ python hands-on-labs/sql_merge_lab.py
 python hands-on-labs/sql_benchmark.py
 ```
 
-실제 SQLite/DuckDB에서 실행한다. Oracle, PostgreSQL, SQL Server 등 업무별 SQL은 참조 예시이며 서버별 실행을 주장하지 않는다. 운영은 [실행 계획·락](02-query-plans-and-concurrency.ko.md), [JOIN 성능](04-join-and-query-performance.ko.md), [장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) 참조.
+실제 SQLite/DuckDB에서 실행한다. Oracle, PostgreSQL, SQL Server 등 업무별 SQL은 참조 예시이며 서버별 실행을 주장하지 않는다. 운영은 [실행 계획·락](database_professional_guide.ko.md), [JOIN 성능](database_professional_guide.ko.md), [장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) 참조.
 
 공식 근거: [PostgreSQL MERGE](https://www.postgresql.org/docs/18/sql-merge.html), [SQL Server MERGE](https://learn.microsoft.com/en-us/sql/t-sql/statements/merge-transact-sql), [MySQL upsert](https://dev.mysql.com/doc/refman/8.4/en/insert-on-duplicate.html).
 

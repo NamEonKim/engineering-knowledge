@@ -44,4 +44,4 @@
 - [Linux·Unix·PowerShell·CMD 명령어](../os-engineering/01-command-reference.ko.md)
 - [Shell·PowerShell·CMD 배치 프로그램](../os-engineering/02-shell-batch.ko.md)
 - [Vim 편집기와 단축키](../os-engineering/03-vim.ko.md)
-- [Node.js 백엔드 엔지니어링](../backend/nodejs/README.ko.md)
+- [Node.js 백엔드 엔지니어링](../backend/nodejs/nodejs_professional_guide.ko.md)

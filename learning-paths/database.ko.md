@@ -17,7 +17,7 @@ SQL·데이터 모델·저장 및 무결성. [기초](../foundations/README.ko.m
 
 ## 통합 실무 문서
 
-- [데이터베이스 실무 가이드](../database/database-practical-guide.ko.md)
+- [Database Professional Guide](../database/database_professional_guide.ko.md)
 - [Snowflake, GitHub, OpenAI Codex 및 GitHub Actions 연동 가이드](../database/snowflake/github-actions-integration-guide.ko.md)
 - [복잡한 업무 SQL 및 MERGE 실습](../database/03-advanced-sql-business.ko.md)
 - [DB별 날짜·요일·계산·집계 함수](../database/05-sql-dialect-functions.ko.md)

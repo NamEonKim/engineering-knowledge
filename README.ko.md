@@ -1,4 +1,4 @@
-> **엔터프라이즈 핸드북 학습 경로:** [분야별 Intro](learning-paths/README.ko.md) · [실행 실습](hands-on-labs/README.ko.md) · [Vector DB 제품·쿼리](ai-engineering/vector-databases/vector-database-guide.ko.md)
+> **엔터프라이즈 핸드북 학습 경로:** [분야별 Intro](learning-paths/README.ko.md) · [실행 실습](hands-on-labs/README.ko.md) · [Vector DB 제품·쿼리](ai-engineering/vector-databases/vector_database_professional_guide.ko.md)
 
 # 엔지니어링 지식
 
@@ -14,33 +14,33 @@
 ## 백엔드
 
 - **Go**
-  - [백엔드 통합 실무 가이드](backend/go/go-backend-professional.ko.md) · [English](backend/go/go-backend-professional.md)
+  - [백엔드 통합 실무 가이드](backend/go/go_professional_guide.ko.md) · [English](backend/go/go_professional_guide.md)
 - **Java**
-  - [백엔드 통합 실무 가이드](backend/java/java-backend-professional.ko.md) · [English](backend/java/java-backend-professional.md)
-  - [Spring Boot 통합 실무 가이드](backend/java/spring-boot/spring-boot-practical-guide.ko.md) · [English](backend/java/spring-boot/spring-boot-practical-guide.md)
+  - [백엔드 통합 실무 가이드](backend/java/java_professional_guide.ko.md) · [English](backend/java/java_professional_guide.md)
+  - [Spring Boot Professional Guide](backend/java/spring-boot/spring_boot_professional_guide.ko.md) · [English](backend/java/spring-boot/spring_boot_professional_guide.md)
 - **Python**
-  - [백엔드 및 AI 엔지니어링을 위한 Python 실무 가이드](backend/python/python-practical-guide.ko.md) · [English](backend/python/python-practical-guide.md)
+  - [Python Backend & AI Professional Guide](backend/python/python_professional_guide.ko.md) · [English](backend/python/python_professional_guide.md)
 
-- [C](backend/c/README.ko.md) · [English](backend/c/README.md)
-- [C++](backend/cpp/README.ko.md) · [English](backend/cpp/README.md)
-- [C#](backend/csharp/README.ko.md) · [English](backend/csharp/README.md)
-- [Node.js 백엔드 엔지니어링](backend/nodejs/README.ko.md) · [English](backend/nodejs/README.md)
-- [JavaScript 언어](backend/nodejs/01-javascript-language.ko.md) · [English](backend/nodejs/01-javascript-language.md)
-- [TypeScript 언어](backend/nodejs/02-typescript-language.ko.md) · [English](backend/nodejs/02-typescript-language.md)
+- [C](backend/c/c_professional_guide.ko.md) · [English](backend/c/c_professional_guide.md)
+- [C++](backend/cpp/cpp_professional_guide.ko.md) · [English](backend/cpp/cpp_professional_guide.md)
+- [C#](backend/csharp/csharp_professional_guide.ko.md) · [English](backend/csharp/csharp_professional_guide.md)
+- [Node.js 백엔드 엔지니어링](backend/nodejs/nodejs_professional_guide.ko.md) · [English](backend/nodejs/nodejs_professional_guide.md)
+- [JavaScript 언어](frontend/javascript/javascript_professional_guide.ko.md) · [English](frontend/javascript/javascript_professional_guide.md)
+- [TypeScript 언어](frontend/javascript/typescript_professional_guide.ko.md) · [English](frontend/javascript/typescript_professional_guide.md)
 
 ## 프론트엔드
 
-- [Angular 통합 실무 가이드](frontend/angular/angular-frontend-professional.ko.md) · [English](frontend/angular/angular-frontend-professional.md)
-- [Flutter 통합 실무 가이드](frontend/flutter/flutter-frontend-professional.ko.md) · [English](frontend/flutter/flutter-frontend-professional.md)
-- [React 통합 실무 가이드](frontend/react/react-frontend-professional.ko.md) · [English](frontend/react/react-frontend-professional.md)
-- [Vue 통합 실무 가이드](frontend/vue/vue-frontend-professional.ko.md) · [English](frontend/vue/vue-frontend-professional.md)
+- [Angular 통합 실무 가이드](frontend/angular/angular_professional_guide.ko.md) · [English](frontend/angular/angular_professional_guide.md)
+- [Flutter 통합 실무 가이드](frontend/flutter/flutter_professional_guide.ko.md) · [English](frontend/flutter/flutter_professional_guide.md)
+- [React 통합 실무 가이드](frontend/react/react_professional_guide.ko.md) · [English](frontend/react/react_professional_guide.md)
+- [Vue 통합 실무 가이드](frontend/vue/vue_professional_guide.ko.md) · [English](frontend/vue/vue_professional_guide.md)
 
-- [Dart 언어](frontend/flutter/01-dart-language.ko.md) · [English](frontend/flutter/01-dart-language.md)
-- [jQuery 실무](frontend/jquery/jquery-frontend-professional.ko.md) · [English](frontend/jquery/jquery-frontend-professional.md)
+- [Dart 언어](frontend/flutter/dart_professional_guide.ko.md) · [English](frontend/flutter/dart_professional_guide.md)
+- [jQuery 실무](frontend/javascript/jquery_professional_guide.ko.md) · [English](frontend/javascript/jquery_professional_guide.md)
 - [AJAX / Axios](frontend/01-ajax-http-client.ko.md) · [English](frontend/01-ajax-http-client.md)
 - [그리드·차트·UI 라이브러리](frontend/02-grid-chart-ui.ko.md) · [English](frontend/02-grid-chart-ui.md)
 - [파일·리포트·API·DB 연동](frontend/03-document-report-api.ko.md) · [English](frontend/03-document-report-api.md)
-- [TypeScript 프론트엔드 실무](frontend/typescript-frontend-professional.ko.md) · [English](frontend/typescript-frontend-professional.md)
+- [TypeScript 프론트엔드 실무](frontend/javascript/typescript_professional_guide.ko.md) · [English](frontend/javascript/typescript_professional_guide.md)
 
 ## AI 엔지니어링
 
@@ -68,11 +68,11 @@
   - [TCO, ROI, 보안 및 거버넌스](ai-engineering/nvidia/14-tco-roi-security-and-governance.ko.md) · [English](ai-engineering/nvidia/14-tco-roi-security-and-governance.md)
 - **RAG와 Vector DB**
   - [RAG 아키텍처와 평가](ai-engineering/rag/rag-architecture-and-evaluation.ko.md) · [English](ai-engineering/rag/rag-architecture-and-evaluation.md)
-  - [Vector DB 가이드](ai-engineering/vector-databases/vector-database-guide.ko.md) · [English](ai-engineering/vector-databases/vector-database-guide.md)
+  - [Vector DB 가이드](ai-engineering/vector-databases/vector_database_professional_guide.ko.md) · [English](ai-engineering/vector-databases/vector_database_professional_guide.md)
 
 ## 데이터베이스와 엔터프라이즈 시스템
 
-- [데이터베이스 실무 가이드](database/database-practical-guide.ko.md) · [English](database/database-practical-guide.md)
+- [Database Professional Guide](database/database_professional_guide.ko.md) · [English](database/database_professional_guide.md)
 - [Snowflake GitHub Actions 연동 가이드](database/snowflake/github-actions-integration-guide.ko.md) · [English](database/snowflake/github-actions-integration-guide.md)
 - **ERP**
   - [ERP 가이드 색인](enterprise-systems/erp/README.ko.md) · [English](enterprise-systems/erp/README.md)
@@ -132,7 +132,7 @@
 - [사이버 보안 핸드북](security/README.ko.md) · [English](security/README.md)
 - [사이버 보안 기초](security/01-cybersecurity-fundamentals.ko.md) · [English](security/01-cybersecurity-fundamentals.md)
 - [인증·인가·신뢰 경계](security/02-identity-and-trust.ko.md) · [English](security/02-identity-and-trust.md)
-- [AI 보안 실무 가이드](security/ai-security-guide.ko.md) · [English](security/ai-security-guide.md)
+- [AI Security Professional Guide](security/ai_security_professional_guide.ko.md) · [English](security/ai_security_professional_guide.md)
 
 ## 튜토리얼
 

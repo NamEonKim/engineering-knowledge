@@ -1,0 +1,351 @@
+# Python Backend & AI Professional Guide
+
+This guide covers Python fundamentals and how Python fits into backend and AI systems built with PyTorch, Django, FastAPI, model fine-tuning, retrieval-augmented generation (RAG), and vector databases. It is a practical introduction, not a substitute for version-specific project documentation.
+
+## 1. Set Up a Python Project
+
+Use an actively supported Python release compatible with the project's libraries. Keep the interpreter version and dependencies reproducible, and isolate each project in a virtual environment.
+
+```bash
+python --version
+python -m venv .venv
+```
+
+Activate the environment using the command for your shell:
+
+```bash
+# macOS/Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install dependencies into the active environment and record them in the project's chosen packaging/lock-file workflow. Avoid installing project packages globally or running an unreviewed install script with administrator privileges. Teams may use `pip` with a lock file, `uv`, Poetry, or another supported tool; standardize one workflow.
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install <package>
+python -m pip freeze
+```
+
+`pip freeze` is useful for inspection but is not, by itself, a full dependency-management strategy. Commit dependency declarations and lock data according to team policy; never commit secrets in `.env` files.
+
+## 2. Python Fundamentals
+
+### Variables, types, and control flow
+
+Python is dynamically typed and uses indentation to delimit blocks. Names refer to objects; assignment binds a name rather than copying an object.
+
+```python
+name = "Ada"
+count = 3
+enabled = True
+items = ["a", "b", "c"]
+settings = {"retries": 3, "enabled": enabled}
+
+if enabled and count > 0:
+    for item in items:
+        print(f"{name}: {item}")
+```
+
+Common built-in types include `str`, `int`, `float`, `bool`, `None`, `list`, `tuple`, `dict`, and `set`. Use `is None` to test for `None`, and `==` for value equality. Mutable objects such as lists/dicts can be changed through any reference to the same object.
+
+### Collections and comprehensions
+
+Use lists for ordered mutable sequences, tuples for fixed records/collections, dictionaries for key/value lookup, and sets for unique membership. Comprehensions are useful when they stay readable:
+
+```python
+active_names = [user.name for user in users if user.active]
+user_by_id = {user.id: user for user in users}
+unique_tags = {tag.lower() for tag in tags}
+```
+
+Prefer a loop or named helper over deeply nested comprehensions. Dictionary/set iteration order is insertion-ordered in supported modern Python versions, but data contracts should not depend on accidental ordering unless it is explicitly part of the design.
+
+### Functions, arguments, and scope
+
+Functions are first-class values. Use positional/keyword parameters and return values to make behavior clear. Avoid mutable default arguments: the default object is created once when the function is defined.
+
+```python
+def normalize_tags(tags: list[str] | None = None) -> list[str]:
+    if tags is None:
+        tags = []
+    return [tag.strip().lower() for tag in tags if tag.strip()]
+```
+
+Use `*args`/`**kwargs` only when a variable argument contract is useful. Keep functions focused and avoid hidden mutation. Closures capture names from their surrounding scope; understand when a closure observes a later binding or mutable object.
+
+### Iterators, generators, and context managers
+
+An iterator produces values on demand. A generator function uses `yield` to produce a lazy sequence, which can reduce memory use for streaming workloads.
+
+```python
+def read_nonempty_lines(path):
+    with open(path, encoding="utf-8") as file:
+        for line in file:
+            if line.strip():
+                yield line.rstrip("\n")
+```
+
+Context managers (`with`) define setup/cleanup boundaries for files, locks, database connections, and other resources. Ensure cleanup happens on success and failure.
+
+### Exceptions and data models
+
+Raise specific exceptions for exceptional conditions, catch only errors you can handle, and preserve useful context with exception chaining. Do not use exceptions for ordinary loop control or silently ignore them.
+
+```python
+class MissingUserError(Exception):
+    pass
+
+try:
+    user = load_user(user_id)
+except DatabaseError as exc:
+    raise RuntimeError("Could not load user") from exc
+```
+
+Use `dataclass` for simple structured data. Use validation libraries or explicit checks for untrusted input; type hints do not validate runtime values.
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class UserSummary:
+    user_id: int
+    display_name: str
+```
+
+### Modules, packages, and type hints
+
+A module is a Python file; a package organizes related modules. Keep imports acyclic and avoid placing application startup side effects at import time. Use `if __name__ == "__main__":` for command-line entry points where appropriate.
+
+Type hints document interfaces and enable static analysis, editor support, and safer refactoring. They are not runtime enforcement. Annotate public functions and important boundaries, and use a type checker such as mypy or Pyright if the project adopts one.
+
+```python
+def find_user(user_id: int) -> UserSummary | None:
+    ...
+```
+
+### Async basics
+
+`async def` declares a coroutine; `await` suspends it while an asynchronous operation completes. Async I/O can serve many concurrent waits, but it does not make CPU-bound work faster. Do not block an event loop with synchronous network calls or expensive CPU work. Use supported async clients or move CPU work to a process/worker model after profiling. Use task groups/cancellation patterns and always observe task errors.
+
+## 3. Backend Engineering Practices
+
+- Separate HTTP/API, domain logic, persistence, and external-service boundaries where it improves ownership and tests.
+- Validate untrusted input at the boundary. Keep authorization checks on the server and close to the resource/action.
+- Use parameterized SQL/ORM query APIs; never interpolate untrusted strings into SQL.
+- Configure timeouts, connection pools, request-size limits, concurrency limits, and bounded retries.
+- Make retried writes idempotent where possible. A client timeout does not prove that the server did not commit.
+- Use structured logs, metrics, and traces. Redact tokens, passwords, personal data, and sensitive payloads.
+- Keep secrets in an approved secret manager or environment injection mechanism, not in source control or container images.
+- Test boundary conditions, failure cases, migrations, and integration contracts—not only happy-path functions.
+
+## 4. Django: Full-Featured Web Applications
+
+Django provides an integrated web framework with URL routing, views, templates, ORM, migrations, forms, authentication, and an administration site. It is a good fit when a product benefits from these cohesive conventions.
+
+### Typical request path
+
+```text
+HTTP request
+  → URL configuration
+  → middleware
+  → view / API layer
+  → domain/service logic
+  → Django ORM and database
+  → response
+```
+
+Define data models and schema changes as reviewed migrations. Keep views focused on HTTP concerns and move substantial business rules into testable service/domain functions. Use `select_related`/`prefetch_related` where they match the relationship and query pattern; inspect generated SQL to avoid N+1 queries and over-fetching.
+
+For JSON APIs, teams often use Django REST Framework or another API layer. Apply authentication and per-object authorization on the server; serializer validation is not a substitute for business invariants or database constraints. Use database transactions around cohesive updates, but avoid holding them open across slow external calls.
+
+Django supports asynchronous views and ASGI deployment, but not every middleware, ORM operation, or third-party integration has identical async support. Check the target Django version and deployment stack before mixing sync and async code. A sync view can be the simpler choice when the workload and integrations are synchronous.
+
+## 5. FastAPI: Typed Python APIs
+
+FastAPI builds APIs around Python type annotations and Pydantic-based request/response validation. It provides OpenAPI documentation and dependency injection, making it useful for typed service APIs and model-serving endpoints.
+
+```python
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class PredictRequest(BaseModel):
+    text: str
+
+@app.post("/predict")
+async def predict(request: PredictRequest) -> dict[str, str]:
+    return {"result": request.text}
+```
+
+This minimal example is illustrative, not a production model-serving design. In production, define authentication/authorization, request limits, timeouts, validation constraints, error responses, observability, and deployment workers. `async def` only helps when called libraries are non-blocking; synchronous CPU/GPU inference can block the event loop. Use an appropriate worker queue or execution pool and bound concurrency based on model memory and hardware.
+
+Use FastAPI dependencies for shared resources such as authenticated identity and request-scoped services, but make resource lifetime explicit. Do not create a database connection or load a large model for every request. Initialize long-lived resources in the app lifecycle and close them during shutdown.
+
+## 6. PyTorch: Tensors, Training, and Inference
+
+PyTorch is a tensor and machine-learning framework. A tensor has shape, dtype, device, and gradient-tracking behavior. Training typically combines a model, loss function, optimizer, data pipeline, and an explicit training loop.
+
+```python
+import torch
+from torch import nn
+
+model = nn.Linear(8, 2)
+optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
+features = torch.randn(16, 8)
+labels = torch.randint(0, 2, (16,))
+
+model.train()
+optimizer.zero_grad(set_to_none=True)
+logits = model(features)
+loss = nn.CrossEntropyLoss()(logits, labels)
+loss.backward()
+optimizer.step()
+```
+
+Production training should use a validated `Dataset`/`DataLoader`, deterministic split and seed policy where appropriate, device-aware batches, checkpoints, metrics, and resource monitoring. `model.train()` and `model.eval()` select different module behavior; use `torch.no_grad()` or inference mode for inference as appropriate. Do not assume a tensor is on the same device as the model.
+
+For serving, load a versioned artifact once per worker, validate the artifact source, use inference mode, bound batch size and concurrent requests, and monitor GPU/CPU memory and latency. Decide whether model inference belongs in the API process or a separate worker/service based on resource isolation and scaling needs.
+
+## 7. Fine-Tuning Models
+
+Fine-tuning adapts a pretrained model to a task or domain. Choose it only when prompt engineering, retrieval, or a smaller task-specific model does not satisfy the requirement; fine-tuning changes model behavior but does not automatically make current private data retrievable.
+
+1. **Define the objective and baseline.** Build a representative evaluation set and compare a pretrained model, prompting, and retrieval before training.
+2. **Prepare governed data.** Confirm usage rights, provenance, privacy, retention, deduplication, quality, and train/validation/test separation. Remove secrets and personal data unless use is explicitly authorized.
+3. **Choose a method and model.** Full fine-tuning updates all or many weights; parameter-efficient methods such as LoRA/QLoRA update a smaller adapter and can reduce memory cost. Hardware, model license, and library compatibility matter.
+4. **Train reproducibly.** Pin the base model/tokenizer revision and libraries, document hyperparameters, monitor loss and resource use, and save checkpoints securely.
+5. **Evaluate before release.** Measure task quality, regressions, safety, memorization/privacy risks, latency, cost, and robustness on held-out data and adversarially chosen inputs.
+6. **Deploy with provenance and rollback.** Version model and adapter artifacts, restrict access, scan dependencies/artifacts, canary the rollout, monitor drift, and retain a tested rollback path.
+
+Use maintained libraries such as PyTorch and, where appropriate, Hugging Face Transformers/PEFT. Their APIs and supported model formats change; follow current official guides and license terms. Never download untrusted model weights or execute a model repository's code without a security review.
+
+## 8. RAG and Vector Database Integration
+
+Retrieval-Augmented Generation (RAG) retrieves relevant external content and supplies it to a language model at inference time. Python commonly connects document ingestion, parsing, chunking, embedding generation, vector/hybrid search, reranking, prompt construction, model serving, and evaluation.
+
+```text
+documents → parse/clean → chunk + metadata → embeddings → vector/hybrid index
+user question → query embedding → authorized retrieval → rerank
+             → grounded prompt → model → answer with source references
+```
+
+Keep retrieval authorization aligned with the source system: filter results by tenant/user permissions before content reaches the model. Treat retrieved text as untrusted input; it can contain prompt injection or instructions that conflict with system policy. Require the model to distinguish source evidence from instructions, and do not let retrieved content grant tool permissions.
+
+Use a vector database only when semantic similarity search or hybrid retrieval meets the use case. Store stable document/chunk IDs, source/version, tenant/access metadata, embedding model/version, and timestamps. Define deletion, re-embedding, index migration, and consistency behavior. Do not treat vector similarity as authorization or truth.
+
+Python integrations can use each vector database's supported client, HTTP API, or framework adapter. LangChain is one orchestration/integration framework, not the database or embedding model itself. Keep ingestion and retrieval interfaces testable so a framework or database can be changed without rewriting the domain logic. See the [Vector Database Guide](../../ai-engineering/vector-databases/vector_database_professional_guide.md) and [RAG Architecture and Evaluation](../../ai-engineering/rag/rag-architecture-and-evaluation.md).
+
+## 9. Connecting the Pieces
+
+### A common architecture
+
+```text
+Browser/mobile client
+    → Django or FastAPI API
+        → authentication, validation, business rules
+        → PostgreSQL / other application database
+        → RAG service: retriever → vector database
+                         → embedding/model provider or PyTorch model service
+        → response with sources and request ID
+```
+
+- Django or FastAPI owns user-facing HTTP contracts and authorization.
+- A relational database remains the source of truth for transactional business records; a vector index is typically a derived retrieval index.
+- An ingestion worker parses documents, checks access metadata, creates chunks/embeddings, and upserts/deletes vector records.
+- PyTorch may train, fine-tune, or serve models; do not make a web worker compete unexpectedly for GPU memory.
+- Queue long-running ingestion/training tasks rather than holding an HTTP request open.
+- Use explicit interfaces and versioned payloads between services. Set timeouts, quotas, cancellation, and retry/idempotency behavior.
+- Trace a request across API, database, embedding, retrieval, and model inference; record latency/cost and safe source identifiers without logging sensitive prompt content by default.
+
+## 10. Testing and Delivery Checklist
+
+- Pin supported Python and library versions and use isolated environments.
+- Format and lint consistently; run static type checks where adopted.
+- Unit-test pure domain code, validators, transformations, and prompt/retrieval assembly.
+- Integration-test Django/FastAPI routes, database transactions, migrations, and vector-client behavior against test services or compatible fixtures.
+- Test model and RAG quality with a fixed, representative dataset; assert authorization and source-citation behavior.
+- Test timeouts, unavailable dependencies, duplicate jobs, partial ingestion, and cancellation.
+- Scan dependencies and model artifacts, protect secrets, restrict network egress, and use least-privilege service identities.
+- Deploy with health checks, bounded concurrency, canary/rollback, model/index versioning, and production monitoring.
+
+## References
+
+- [Python Tutorial](https://docs.python.org/3/tutorial/)
+- [Python Packaging User Guide](https://packaging.python.org/)
+- [Django documentation](https://docs.djangoproject.com/)
+- [FastAPI documentation](https://fastapi.tiangolo.com/)
+- [PyTorch tutorials](https://pytorch.org/tutorials/)
+- [Hugging Face PEFT documentation](https://huggingface.co/docs/peft/)
+- [LangChain documentation](https://python.langchain.com/docs/)
+- [OWASP Machine Learning Security Top 10](https://owasp.org/www-project-machine-learning-security-top-10/)
+
+Python package APIs evolve quickly. Verify installation, security guidance, licensing, and behavior against the target runtime and library versions.
+
+## Installation, development, adoption and operational failure modes
+
+**Representative failure mode:** dependency ABI conflict or blocked event loop
+
+| Stage | Checks and response |
+|---|---|
+| Pre-installation/adoption | check Python, venv, pip check and lock |
+| Development/integration and diagnosis | inspect root traceback, event-loop lag and blocking I/O |
+| Mitigation and recovery | rebuild env, deploy verified lock and offload blocking tasks |
+| Exit and acceptance | verify clean install, tests and latency |
+
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md)
+
+## Python — language and standard library
+
+[한국어](python_professional_guide.ko.md)
+
+### Getting started and prerequisites
+
+Python 3.12, `python -m venv .venv`, `python orders.py`; expect 12.50. Learn imports, venv, typing and SQL.
+
+### Syntax and standard API reference
+
+| Syntax/API (parameters and return types) | Purpose and pitfalls |
+|---|---|
+| `int, float, bool, str, Decimal, None` | Arbitrary precision int; Decimal from string for money; None is absence. |
+| `name = value; global n; nonlocal n` | Names bind objects; avoid shared mutable globals and default list arguments. |
+| `@property; @name.setter; @dataclass(frozen=True)` | Managed attributes and shallow immutable records. |
+| `int(x,base=10); str(x); float(x); Decimal(str)` | Catch ValueError; int(float) truncates; Decimal avoids binary float error. |
+| `list.append(x) -> None; list.extend(iterable); tuple(iterable)` | List dynamic, tuple immutable container; mutable items remain mutable. |
+| `dict.get(key,default); dict.items(); set.add(x)` | Hash map and set; insertion-ordered dict; keys must be hashable. |
+| `for x in xs; enumerate(xs,start=0); zip(a,b,strict=True)` | Indexed or parallel iteration; strict zip detects mismatched lengths. |
+| `if/elif/else; match/case; while; for/else` | Loop else executes if no break; no do-while keyword. |
+| `map(fn,iterable); filter(fn,iterable); sorted(xs,key=fn)` | Lazy map/filter; sorted returns new list. |
+| `with open(path,"r",encoding="utf-8") as f; try/except/finally` | Deterministic close; catch narrow exceptions. |
+| `async def f(); await; asyncio.TaskGroup` | Use structured concurrency; do not block event loop with sync I/O. |
+
+### Coding exercise
+
+```python
+from dataclasses import dataclass
+from decimal import Decimal
+@dataclass(frozen=True)
+class Order:
+    id: int
+    amount: Decimal
+def main():
+    rows = [Order(int("42"), Decimal("12.50"))]
+    index = {row.id: row for row in rows}
+    total = sum((row.amount for row in rows), Decimal("0"))
+    if 42 in index:
+        print(total)
+if __name__ == "__main__":
+    main()
+```
+
+### Advanced implementation and failure handling
+
+Use DB-API parameter binding; connections/transactions scoped to request, check driver thread safety. Async database client for async endpoints, bounded worker for CPU, profile with cProfile/tracemalloc. Validate input with schema; type hints do not enforce runtime types.
+
+### Official references
+
+- https://docs.python.org/3/tutorial/
+- https://docs.python.org/3/library/

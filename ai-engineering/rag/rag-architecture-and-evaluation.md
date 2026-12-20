@@ -80,7 +80,7 @@ Build a prompt with clear boundaries between system policy, user question, and u
 
 Provide citations from the retrieval system, not citations the model fabricates. Validate that cited sources were retrieved, are accessible to the user, and support the adjacent claim. For high-impact decisions, require human review or a deterministic source check.
 
-RAG is not a security boundary. Retrieved content can contain prompt injection; access filtering, tool authorization, data minimization, and output validation must be enforced outside the model. See the [AI Security Guide](../../security/ai-security-guide.md).
+RAG is not a security boundary. Retrieved content can contain prompt injection; access filtering, tool authorization, data minimization, and output validation must be enforced outside the model. See the [AI Security Guide](../../security/ai_security_professional_guide.md).
 
 ## 5. LangChain and Framework Integration
 
@@ -171,7 +171,7 @@ LLM-as-judge and frameworks such as Ragas can help scale evaluation, but judge s
 - [Ragas available metrics](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/)
 - [Pinecone hybrid search overview](https://docs.pinecone.io/guides/search/hybrid-search)
 - [OpenAI retrieval guide](https://developers.openai.com/api/docs/guides/retrieval)
-- [Vector Database Guide](../vector-databases/vector-database-guide.md)
+- [Vector Database Guide](../vector-databases/vector_database_professional_guide.md)
 
 RAG quality depends on corpus quality, permissions, embedding/retrieval choices, prompt design, and evaluation. Reassess the complete pipeline when any of these change.
 
@@ -187,4 +187,4 @@ RAG quality depends on corpus quality, permissions, embedding/retrieval choices,
 | Mitigation and recovery | restore prior index alias and isolate stale delete/ACL scope |
 | Exit and acceptance | ensure zero deleted or cross-tenant hits and meet evaluation target |
 
-This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md) · [Vector DB product failures and acceptance](../vector-databases/03-vector-failure-modes.md)
+This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../../reference-architectures/02-enterprise-adoption-delivery.md) · [Vector DB product failures and acceptance](../vector-databases/vector_database_professional_guide.md)

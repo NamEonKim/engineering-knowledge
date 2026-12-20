@@ -72,6 +72,6 @@ read-only 진단 근거 / 감지까지 걸린 시간:
 미검증 환경 및 잔여 위험 / owner / 검토 기한:
 ```
 
-[실행 가능한 장애 실습](../hands-on-labs/README.ko.md) · [Vector DB 장애와 검수](../ai-engineering/vector-databases/03-vector-failure-modes.ko.md).
+[실행 가능한 장애 실습](../hands-on-labs/README.ko.md) · [Vector DB 장애와 검수](../ai-engineering/vector-databases/vector_database_professional_guide.ko.md).
 
 공식 참고: [Kubernetes Pod 진단](https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/), [Docker daemon](https://docs.docker.com/engine/daemon/troubleshoot/), [PostgreSQL locks](https://www.postgresql.org/docs/current/monitoring-locks.html), [Prometheus 관제 원칙](https://prometheus.io/docs/practices/alerting/). 버전별 API 및 설치 방법은 해당 제품 문서와 지원 계약을 확인한다.

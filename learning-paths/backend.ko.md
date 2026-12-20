@@ -17,17 +17,17 @@ API → 도메인 → 거래 → 이벤트 → 관측; 업무·팀·런타임에
 
 ## 통합 실무 문서
 
-- [Go Professional](../backend/go/go-backend-professional.ko.md)
-- [Java Professional](../backend/java/java-backend-professional.ko.md)
-- [Spring Boot 실무 가이드](../backend/java/spring-boot/spring-boot-practical-guide.ko.md)
-- [백엔드 및 AI 엔지니어링을 위한 Python 실무 가이드](../backend/python/python-practical-guide.ko.md)
+- [Go Professional](../backend/go/go_professional_guide.ko.md)
+- [Java Professional](../backend/java/java_professional_guide.ko.md)
+- [Spring Boot Professional Guide](../backend/java/spring-boot/spring_boot_professional_guide.ko.md)
+- [Python Backend & AI Professional Guide](../backend/python/python_professional_guide.ko.md)
 - [MyBatis/JPA 복잡한 SQL 구현](../database/06-mybatis-jpa-complex-sql.ko.md)
-- [Node.js 백엔드 엔지니어링](../backend/nodejs/README.ko.md)
-- [C](../backend/c/README.ko.md)
-- [C++](../backend/cpp/README.ko.md)
-- [C#](../backend/csharp/README.ko.md)
-- [JavaScript](../backend/nodejs/01-javascript-language.ko.md)
-- [TypeScript](../backend/nodejs/02-typescript-language.ko.md)
+- [Node.js 백엔드 엔지니어링](../backend/nodejs/nodejs_professional_guide.ko.md)
+- [C](../backend/c/c_professional_guide.ko.md)
+- [C++](../backend/cpp/cpp_professional_guide.ko.md)
+- [C#](../backend/csharp/csharp_professional_guide.ko.md)
+- [JavaScript](../frontend/javascript/javascript_professional_guide.ko.md)
+- [TypeScript](../frontend/javascript/typescript_professional_guide.ko.md)
 
 다음: [테스트](../testing/README.ko.md), [실습](../hands-on-labs/README.ko.md), [표준 템플릿](../templates/README.ko.md).
 

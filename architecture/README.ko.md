@@ -3,7 +3,7 @@
 [English](README.md) · [시작하기](../start-here/README.ko.md)
 
 ## 도입 및 선수 지식
-아키텍처는 다이어그램 자체가 아니라 데이터 소유권·서비스 경계·장애·변경 비용에 관한 중요한 결정의 집합이다. [OS/네트워크 기초](../foundations/README.ko.md), [DB 트랜잭션](../database/database-practical-guide.ko.md), [시스템 연결 흐름](../start-here/01-system-lifecycle.ko.md)을 먼저 이해한다.
+아키텍처는 다이어그램 자체가 아니라 데이터 소유권·서비스 경계·장애·변경 비용에 관한 중요한 결정의 집합이다. [OS/네트워크 기초](../foundations/README.ko.md), [DB 트랜잭션](../database/database_professional_guide.ko.md), [시스템 연결 흐름](../start-here/01-system-lifecycle.ko.md)을 먼저 이해한다.
 
 ## 참조 문제: 재고 예약
 재고가 충분할 때만 주문을 승인하고 동일 요청으로 두 번 차감하지 않는다. 초기에는 하나의 DB 트랜잭션 안에서 모듈형 모놀리스로 구현한다. 재고 서비스의 독립 운영이 필요해지면 예약 상태 머신, 만료, 보상 해제, 조정 작업, 아웃박스를 설계한다. HTTP 타임아웃은 실패 확정이 아니라 결과 미확정이다.

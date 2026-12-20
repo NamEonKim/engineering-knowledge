@@ -15,19 +15,19 @@ API → domain → transaction → event → telemetry; select Java, Go or Pytho
 - Staff/Principal: compare tradeoffs, blast radius, cost and team ownership in an ADR; retain recovery and compatibility test evidence.
 - Enterprise Architect: connect business KPI/SLO, security approvals, transition strategy, owners and investment outcomes.
 
-## Canonical practical guides
+## Canonical professional guides
 
-- [Go Backend Senior Engineer Professional](../backend/go/go-backend-professional.md)
-- [Java Backend Senior Engineer Professional](../backend/java/java-backend-professional.md)
-- [Spring Boot Practical Guide](../backend/java/spring-boot/spring-boot-practical-guide.md)
-- [Practical Python Guide for Backend and AI Engineering](../backend/python/python-practical-guide.md)
+- [Go Backend Senior Engineer Professional](../backend/go/go_professional_guide.md)
+- [Java Backend Senior Engineer Professional](../backend/java/java_professional_guide.md)
+- [Spring Boot Professional Guide](../backend/java/spring-boot/spring_boot_professional_guide.md)
+- [Python Backend & AI Professional Guide](../backend/python/python_professional_guide.md)
 - [Complex SQL in MyBatis/JPA](../database/06-mybatis-jpa-complex-sql.md)
-- [Node.js backend engineering](../backend/nodejs/README.md)
-- [C](../backend/c/README.md)
-- [C++](../backend/cpp/README.md)
-- [C#](../backend/csharp/README.md)
-- [JavaScript](../backend/nodejs/01-javascript-language.md)
-- [TypeScript](../backend/nodejs/02-typescript-language.md)
+- [Node.js backend engineering](../backend/nodejs/nodejs_professional_guide.md)
+- [C](../backend/c/c_professional_guide.md)
+- [C++](../backend/cpp/cpp_professional_guide.md)
+- [C#](../backend/csharp/csharp_professional_guide.md)
+- [JavaScript](../frontend/javascript/javascript_professional_guide.md)
+- [TypeScript](../frontend/javascript/typescript_professional_guide.md)
 
 Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templates](../templates/README.md).
 
