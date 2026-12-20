@@ -119,3 +119,11 @@ A practical knowledge base for building, shipping, and operating software. Most 
 - English documents use `.md`; Korean editions use `.ko.md`.
 - Keep this index and the paired editions in sync when adding, moving, or renaming guides.
 - [한국어 README](README.ko.md)
+
+## Handbook v2: learning, depth and verification
+
+- [Domain introductions and prerequisites](learning-paths/README.md)
+- [Architecture and distributed systems](architecture/README.md)
+- [Runnable order service](hands-on-labs/README.md)
+- [20-section documentation standard and templates](templates/README.md)
+- [MkDocs and documentation CI](documentation.md)
