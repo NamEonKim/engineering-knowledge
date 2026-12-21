@@ -350,17 +350,45 @@ Install Go toolchain, save main.go, `go run main.go`, expect 1250 minor units. L
 ### Coding exercise
 
 ```go
+// DOC: Import or declare the named module, namespace or standard-library dependency.
 package main
-import ("fmt"; "strconv")
-type Order struct { ID int; Amount int64 }
+
+// DOC: Import or declare the named module, namespace or standard-library dependency.
+import (
+	"fmt"
+	"strconv"
+)
+
+// DOC: Declare typed order/request value object; fields define its data contract.
+type Order struct {
+	ID     int
+	Amount int64
+}
+
+// DOC: Executable entry point; initialize and invoke business example here.
 func main() {
- id, err := strconv.Atoi("42")
- if err != nil { panic(err) }
- rows := []Order{{ID:id, Amount:1250}}
- index := make(map[int]Order)
- var total int64
- for _, row := range rows { index[row.ID] = row; total += row.Amount }
- if _, ok := index[id]; ok { fmt.Println(total) }
+	// DOC: Convert textual input to numeric ID; check invalid type/range before use.
+	id, err := strconv.Atoi("42")
+	// DOC: Check conversion failure, integer precision and range before narrowing.
+	if err != nil {
+		panic(err)
+	}
+	// DOC: Initialize ordered collection of order data with declared element shape.
+	rows := []Order{{ID: id, Amount: 1250}}
+	// DOC: Construct key-to-value index for direct lookup rather than repeated linear scans.
+	index := make(map[int]Order)
+	// DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
+	var total int64
+	// DOC: Reduce rows into aggregate total using numeric type appropriate to amount.
+	for _, row := range rows {
+		index[row.ID] = row
+		total += row.Amount
+	}
+	// DOC: Look up key existence before reading corresponding value.
+	if _, ok := index[id]; ok {
+		fmt.Println(total)
+	}
+	// DOC: Close the current class, function or expression scope.
 }
 ```
 
@@ -395,102 +423,195 @@ Official references: https://go.dev/doc/ · https://pkg.go.dev/database/sql · h
 Run go run order_layers.go with Go SDK. net/http httptest invokes real handlers in-process; no public listener. Repository fixture scoped by tenant.
 
 ```go
+// Executable package name.
 package main
-import ("context";"encoding/json";"fmt";"net/http";"net/http/httptest";"sort";"strconv";"strings")
-type Query struct { Page int; Size int; Q string }
-type Money struct { minor int64 }
-func NewMoney(n int64)(Money,error){ if n<0{return Money{},fmt.Errorf("negative")};return Money{n},nil }
-type Row struct { Customer string; Amount Money }
-type Item struct { Customer string `json:"customer"`; Amount int64 `json:"amountMinor"` }
-type Page struct { Items []Item `json:"items"`; Total int `json:"total"` }
-type Repository interface { Rows(context.Context,string)([]Row,error) }
-type Service interface { Search(context.Context,string,Query)(Page,error) }
-type ServiceImpl struct { Repo Repository }
-func(s ServiceImpl) Search(ctx context.Context,tenant string,q Query)(Page,error){
- if q.Page<0||q.Page>1000||q.Size<1||q.Size>100||len(q.Q)>100{return Page{},fmt.Errorf("query")}
- rows,err:=s.Repo.Rows(ctx,tenant);if err!=nil{return Page{},err}
- totals:=make(map[string]int64)
- for _,row:=range rows {
-  if err:=ctx.Err();err!=nil{return Page{},err}
-  if !strings.Contains(row.Customer,q.Q){continue}
-  if row.Amount.minor<0||totals[row.Customer]>int64(^uint64(0)>>1)-row.Amount.minor{return Page{},fmt.Errorf("overflow")}
-  totals[row.Customer]+=row.Amount.minor
- }
- out:=make([]Item,0,len(totals))
- for k,v:=range totals{out=append(out,Item{k,v})}
- sort.Slice(out,func(i,j int)bool{return out[i].Customer<out[j].Customer})
- start:=min(len(out),q.Page*q.Size);end:=min(len(out),start+q.Size)
- return Page{out[start:end],len(out)},nil
+
+// Imports context, JSON encoder, HTTP interfaces, test recorder, sort, parse, search helpers.
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"sort"
+	"strconv"
+	"strings"
+)
+
+// Request DTO, int params and literal search.
+type Query struct {
+	Page int
+	Size int
+	Q    string
 }
-type Controller struct { Service Service; Tenant func(*http.Request)(string,error) }
-func(c Controller) ServeHTTP(w http.ResponseWriter,r *http.Request){
- if r.Method!="GET"{http.Error(w,"method",405);return}
- tenant,err:=c.Tenant(r);if err!=nil{http.Error(w,"unauthorized",401);return}
- p,e:=strconv.Atoi(r.URL.Query().Get("page"));if e!=nil{http.Error(w,"page",400);return}
- z,e:=strconv.Atoi(r.URL.Query().Get("size"));if e!=nil{http.Error(w,"size",400);return}
- if p<0||p>1000||z<1||z>100||len(r.URL.Query().Get("q"))>100{http.Error(w,"query",400);return}
- result,err:=c.Service.Search(r.Context(),tenant,Query{p,z,r.URL.Query().Get("q")});if err!=nil{http.Error(w,"request failed",500);return}
- w.Header().Set("Content-Type","application/json")
- _=json.NewEncoder(w).Encode(result)
+
+// Unexported field protects VO construction within package.
+type Money struct{ minor int64 }
+
+// Return value plus error; zero value on invalid amount.
+func NewMoney(n int64) (Money, error) {
+	if n < 0 {
+		return Money{}, fmt.Errorf("negative")
+	}
+	return Money{n}, nil
 }
+
+// Internal repository row.
+type Row struct {
+	Customer string
+	Amount   Money
+}
+
+// Response DTO fields, JSON tag selects wire key.
+type Item struct {
+	Customer string `json:"customer"`
+	Amount   int64  `json:"amountMinor"`
+}
+
+// Slice of items and group count.
+type Page struct {
+	Items []Item `json:"items"`
+	Total int    `json:"total"`
+}
+
+// Pass cancellation ctx and tenant, return rows or error.
+type Repository interface {
+	Rows(context.Context, string) ([]Row, error)
+}
+
+// Structural service contract.
+type Service interface {
+	Search(context.Context, string, Query) (Page, error)
+}
+
+// Inject repo into concrete struct.
+type ServiceImpl struct{ Repo Repository }
+
+// Receiver value, context and bound DTO params.
+func (s ServiceImpl) Search(ctx context.Context, tenant string, q Query) (Page, error) {
+	// Validate page size/search before work.
+	if q.Page < 0 || q.Page > 1000 || q.Size < 1 || q.Size > 100 || len(q.Q) > 100 {
+		return Page{}, fmt.Errorf("query")
+	}
+	// Multiple return assignment, propagate repo error.
+	rows, err := s.Repo.Rows(ctx, tenant)
+	if err != nil {
+		return Page{}, err
+	}
+	// Allocate local hash map; zero value missing sum.
+	totals := make(map[string]int64)
+	// Ignore index, iterate value copy.
+	for _, row := range rows {
+		// Respect canceled context each iteration.
+		if err := ctx.Err(); err != nil {
+			return Page{}, err
+		}
+		// Skip nonmatching customer text.
+		if !strings.Contains(row.Customer, q.Q) {
+			continue
+		}
+		// Check signed int64 addition before overflow; assumes nonnegative amount.
+		if row.Amount.minor < 0 || totals[row.Customer] > int64(^uint64(0)>>1)-row.Amount.minor {
+			return Page{}, fmt.Errorf("overflow")
+		}
+		// Accumulate by key expected O(1).
+		totals[row.Customer] += row.Amount.minor
+		// End aggregate loop.
+	}
+	// Allocate slice length zero capacity k.
+	out := make([]Item, 0, len(totals))
+	// Map iteration unordered; append returns new slice descriptor.
+	for k, v := range totals {
+		out = append(out, Item{k, v})
+	}
+	// Sort using indices of comparator, deterministic key order.
+	sort.Slice(out, func(i, j int) bool { return out[i].Customer < out[j].Customer })
+	// Clamp offset and exclusive end (Go 1.21+ min).
+	start := min(len(out), q.Page*q.Size)
+	end := min(len(out), start+q.Size)
+	// Return slice view and total; no error.
+	return Page{out[start:end], len(out)}, nil
+	// End service.
+}
+
+// Injected service and trusted resolver function.
+type Controller struct {
+	Service Service
+	Tenant  func(*http.Request) (string, error)
+}
+
+// net/http handler interface method; writer response and pointer request.
+func (c Controller) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	// Reject unsupported HTTP method.
+	if r.Method != "GET" {
+		http.Error(w, "method", 405)
+		return
+	}
+	// Verified tenant resolver, never query parameter.
+	tenant, err := c.Tenant(r)
+	if err != nil {
+		http.Error(w, "unauthorized", 401)
+		return
+	}
+	// Parse query string page; invalid/missing 400 for this contract.
+	p, e := strconv.Atoi(r.URL.Query().Get("page"))
+	if e != nil {
+		http.Error(w, "page", 400)
+		return
+	}
+	// Parse size identically.
+	z, e := strconv.Atoi(r.URL.Query().Get("size"))
+	if e != nil {
+		http.Error(w, "size", 400)
+		return
+	}
+	// Validate all incoming params before calling service.
+	if p < 0 || p > 1000 || z < 1 || z > 100 || len(r.URL.Query().Get("q")) > 100 {
+		http.Error(w, "query", 400)
+		return
+	}
+	// Propagate request cancellation; backend errors generic 500.
+	result, err := c.Service.Search(r.Context(), tenant, Query{p, z, r.URL.Query().Get("q")})
+	if err != nil {
+		http.Error(w, "request failed", 500)
+		return
+	}
+	// Set content type before body.
+	w.Header().Set("Content-Type", "application/json")
+	// Stream one JSON value; production log write failure after response start.
+	_ = json.NewEncoder(w).Encode(result)
+	// End handler.
+}
+
+// In-memory lab repository.
 type Fixture struct{}
-func(Fixture) Rows(_ context.Context,t string)([]Row,error){ if t!="a"{return []Row{},nil};a,_:=NewMoney(100);b,_:=NewMoney(200);return []Row{{"Kim",a},{"Kim",b}},nil }
-func main(){
- c:=Controller{ServiceImpl{Fixture{}},func(_ *http.Request)(string,error){return "a",nil}}
- w:=httptest.NewRecorder();c.ServeHTTP(w,httptest.NewRequest("GET","/api/orders?page=0&size=25&q=Kim",nil))
- if w.Code!=200||!strings.Contains(w.Body.String(),""+`"amountMinor":300`){panic(w.Body.String())}
- fmt.Println("Go order layers OK")
+
+// Only tenant a fixture; ignore known-valid constructor errors in test only.
+func (Fixture) Rows(_ context.Context, t string) ([]Row, error) {
+	if t != "a" {
+		return []Row{}, nil
+	}
+	a, _ := NewMoney(100)
+	b, _ := NewMoney(200)
+	return []Row{{"Kim", a}, {"Kim", b}}, nil
+}
+
+// Entry point runs HTTP test.
+func main() {
+	// Synthetic principal resolver only for in-process test, not production auth.
+	c := Controller{ServiceImpl{Fixture{}}, func(_ *http.Request) (string, error) { return "a", nil }}
+	// Create response recorder and request then invoke handler.
+	w := httptest.NewRecorder()
+	c.ServeHTTP(w, httptest.NewRequest("GET", "/api/orders?page=0&size=25&q=Kim", nil))
+	// Check real HTTP encoding and expected total.
+	if w.Code != 200 || !strings.Contains(w.Body.String(), ""+`"amountMinor":300`) {
+		panic(w.Body.String())
+	}
+	// Success output.
+	fmt.Println("Go order layers OK")
+	// End main.
 }
 ```
-
-| Line | Explanation of the code |
-|---|---|
-| 1 | Executable package name. |
-| 2 | Imports context, JSON encoder, HTTP interfaces, test recorder, sort, parse, search helpers. |
-| 3 | Request DTO, int params and literal search. |
-| 4 | Unexported field protects VO construction within package. |
-| 5 | Return value plus error; zero value on invalid amount. |
-| 6 | Internal repository row. |
-| 7 | Response DTO fields, JSON tag selects wire key. |
-| 8 | Slice of items and group count. |
-| 9 | Pass cancellation ctx and tenant, return rows or error. |
-| 10 | Structural service contract. |
-| 11 | Inject repo into concrete struct. |
-| 12 | Receiver value, context and bound DTO params. |
-| 13 | Validate page size/search before work. |
-| 14 | Multiple return assignment, propagate repo error. |
-| 15 | Allocate local hash map; zero value missing sum. |
-| 16 | Ignore index, iterate value copy. |
-| 17 | Respect canceled context each iteration. |
-| 18 | Skip nonmatching customer text. |
-| 19 | Check signed int64 addition before overflow; assumes nonnegative amount. |
-| 20 | Accumulate by key expected O(1). |
-| 21 | End aggregate loop. |
-| 22 | Allocate slice length zero capacity k. |
-| 23 | Map iteration unordered; append returns new slice descriptor. |
-| 24 | Sort using indices of comparator, deterministic key order. |
-| 25 | Clamp offset and exclusive end (Go 1.21+ min). |
-| 26 | Return slice view and total; no error. |
-| 27 | End service. |
-| 28 | Injected service and trusted resolver function. |
-| 29 | net/http handler interface method; writer response and pointer request. |
-| 30 | Reject unsupported HTTP method. |
-| 31 | Verified tenant resolver, never query parameter. |
-| 32 | Parse query string page; invalid/missing 400 for this contract. |
-| 33 | Parse size identically. |
-| 34 | Validate all incoming params before calling service. |
-| 35 | Propagate request cancellation; backend errors generic 500. |
-| 36 | Set content type before body. |
-| 37 | Stream one JSON value; production log write failure after response start. |
-| 38 | End handler. |
-| 39 | In-memory lab repository. |
-| 40 | Only tenant a fixture; ignore known-valid constructor errors in test only. |
-| 41 | Entry point runs HTTP test. |
-| 42 | Synthetic principal resolver only for in-process test, not production auth. |
-| 43 | Create response recorder and request then invoke handler. |
-| 44 | Check real HTTP encoding and expected total. |
-| 45 | Success output. |
-| 46 | End main. |
 
 Real repository uses db.QueryContext(ctx, "SELECT ... WHERE tenant_id=$1", tenant) for PostgreSQL driver; defer rows.Close(); loop rows.Next(); rows.Scan(&customer,&minor); check rows.Err(); transaction uses the same Tx handle and bounded timeout. Folder internal/{transport/http,service,domain,repository}, cmd/api, migrations, config.
 
@@ -500,51 +621,140 @@ Real repository uses db.QueryContext(ctx, "SELECT ... WHERE tenant_id=$1", tenan
 Use net/http Go 1.22+ route patterns, database/sql with configured PostgreSQL driver, Excelize v2 version compatible with your locked Go toolchain. Snippets are method-body examples using verified tenant from request context, validated SearchDTO and injected db/storage. Do not combine into a single function.
 
 ```go
-type SearchDTO struct { Q string; Page, Size int; Sort, Direction string }
-type OrderVO struct { ID int64; Customer, Day string; AmountMinor int64 }
-type PageVO struct { Items []OrderVO; Total int64 }
-type Repository interface { Search(context.Context,string,SearchDTO)(PageVO,error); Detail(context.Context,string,int64)(OrderVO,error); Import(context.Context,string,[]OrderVO)error }
-mux.HandleFunc("GET /api/orders",h.Search); mux.HandleFunc("GET /api/orders/{id}",h.Detail)
-mux.HandleFunc("POST /api/documents",h.Upload); mux.HandleFunc("GET /api/documents/{id}/content",h.Download)
-mux.HandleFunc("GET /api/orders/export",h.Export); mux.HandleFunc("POST /api/orders/import",h.Import)
-allowed:=map[string]string{"id":"id","customer":"customer","day":"day","amountMinor":"amount_minor"}
-col,ok:=allowed[q.Sort]; if !ok || (q.Direction!="asc"&&q.Direction!="desc"){return errors.New("sort")}
-rows,err:=db.QueryContext(ctx,"SELECT id,customer,day,amount_minor FROM orders WHERE tenant=$1 AND POSITION(LOWER($2) IN LOWER(customer))>0 ORDER BY "+col+" "+q.Direction+",id ASC LIMIT $3 OFFSET $4",tenant,q.Q,q.Size,(q.Page-1)*q.Size);if err!=nil{return err};defer rows.Close()
-items:=[]OrderVO{};for rows.Next(){var v OrderVO;if err:=rows.Scan(&v.ID,&v.Customer,&v.Day,&v.AmountMinor);err!=nil{return err};items=append(items,v)};if err:=rows.Err();err!=nil{return err}
-r.Body=http.MaxBytesReader(w,r.Body,1<<20+8192);file,header,err:=r.FormFile("file");if err!=nil{http.Error(w,"bad upload",400);return};defer file.Close()
-data,err:=io.ReadAll(io.LimitReader(file,(1<<20)+1));if err!=nil||len(data)==0||len(data)>1<<20{http.Error(w,"file size",400);return}
-id:=generatedUUID; if err:=os.WriteFile(filepath.Join(privateRoot,id),data,0600);err!=nil{return err}
-f,err:=os.Open(filepath.Join(privateRoot,authorizedObjectKey));if err!=nil{return err};defer f.Close();w.Header().Set("Content-Disposition","attachment; filename=document");_,err=io.Copy(w,f)
-book:=excelize.NewFile();defer book.Close();sheet:=book.GetSheetName(0);if err:=book.SetSheetRow(sheet,"A1",&[]any{"customer","day","amountMinor"});err!=nil{return err}
-for i,v:=range exportRows{cell:=fmt.Sprintf("A%d",i+2);if err:=book.SetSheetRow(sheet,cell,&[]any{v.Customer,v.Day,v.AmountMinor});err!=nil{return err}}
-w.Header().Set("Content-Type","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");w.Header().Set("Content-Disposition","attachment; filename=orders.xlsx");if err:=book.Write(w);err!=nil{return err}
-imported,err:=excelize.OpenReader(bytes.NewReader(data),excelize.Options{UnzipSizeLimit:8<<20,UnzipXMLSizeLimit:2<<20});if err!=nil{return err};defer imported.Close()
-records,err:=imported.GetRows(imported.GetSheetName(0));if err!=nil{return err};if len(records)<2||len(records)>1001{return errors.New("row count")}
-tx,err:=db.BeginTx(ctx,nil);if err!=nil{return err};defer tx.Rollback();for _,v:=range validatedRows{if _,err:=tx.ExecContext(ctx,"INSERT INTO orders(tenant,customer,day,amount_minor) VALUES($1,$2,$3,$4)",tenant,v.Customer,v.Day,v.AmountMinor);err!=nil{return err}};return tx.Commit()
-```
+// Request struct with explicit query fields; parse with strconv.Atoi and validate ranges.
+type SearchDTO struct {
+	Q               string
+	Page, Size      int
+	Sort, Direction string
+}
 
-| Line | Explanation of the code |
-|---|---|
-| 1 | Request struct with explicit query fields; parse with strconv.Atoi and validate ranges. |
-| 2 | Value struct, int64 minor units; add json tags matching API contract. |
-| 3 | Slice maintains order; separate total before pagination. |
-| 4 | Repository contract context cancellation, verified tenant, error as explicit return. |
-| 5 | Method and path routing to typed handler functions; r.PathValue("id"). |
-| 6 | Register file routes scoped by authenticated middleware. |
-| 7 | Distinct XLSX routes, not client-side grid export only. |
-| 8 | Map public names to static SQL identifier, never use arbitrary sort string. |
-| 9 | Two-value map lookup and direction validation; validate page/size separately. |
-| 10 | PostgreSQL placeholders and request context, rows closed on return. |
-| 11 | Pointer arguments Scan converts values; append ordered slice; check iterator error. |
-| 12 | Bound entire multipart body, parse file field, close stream; remove MultipartForm temp files after handler. |
-| 13 | Read at most limit+1; verify length; original header.Filename only advisory metadata. |
-| 14 | Generated ID (no user input), private file permission; persist hash/state with compensation. |
-| 15 | Authorize tenant/id/READY first, then stream private file; propagate copy errors. |
-| 16 | Create workbook, sheet name and header as typed slice; check error. |
-| 17 | Iterate bounded slice and write cells, no formula-setting API; safe integer range. |
-| 18 | Write XLSX to HTTP writer; after headers sent cannot return JSON error. |
-| 19 | Read bounded XLSX via reader after package validation, restrict decompression. |
-| 20 | GetRows string slice, header and row count; inspect formulas using GetCellFormula before parsing typed values. |
-| 21 | All rows validated first, rollback on any error, commit once; context cancels DB operation. |
+// Value struct, int64 minor units; add json tags matching API contract.
+type OrderVO struct {
+	ID            int64
+	Customer, Day string
+	AmountMinor   int64
+}
+
+// Slice maintains order; separate total before pagination.
+type PageVO struct {
+	Items []OrderVO
+	Total int64
+}
+
+// Repository contract context cancellation, verified tenant, error as explicit return.
+type Repository interface {
+	Search(context.Context, string, SearchDTO) (PageVO, error)
+	Detail(context.Context, string, int64) (OrderVO, error)
+	Import(context.Context, string, []OrderVO) error
+}
+
+// Method and path routing to typed handler functions; r.PathValue("id").
+mux.HandleFunc("GET /api/orders", h.Search)
+mux.HandleFunc("GET /api/orders/{id}", h.Detail)
+// Register file routes scoped by authenticated middleware.
+mux.HandleFunc("POST /api/documents", h.Upload)
+mux.HandleFunc("GET /api/documents/{id}/content", h.Download)
+// Distinct XLSX routes, not client-side grid export only.
+mux.HandleFunc("GET /api/orders/export", h.Export)
+mux.HandleFunc("POST /api/orders/import", h.Import)
+// Map public names to static SQL identifier, never use arbitrary sort string.
+allowed := map[string]string{"id": "id", "customer": "customer", "day": "day", "amountMinor": "amount_minor"}
+// Two-value map lookup and direction validation; validate page/size separately.
+col, ok := allowed[q.Sort]
+if !ok || (q.Direction != "asc" && q.Direction != "desc") {
+	return errors.New("sort")
+}
+// PostgreSQL placeholders and request context, rows closed on return.
+rows, err := db.QueryContext(ctx, "SELECT id,customer,day,amount_minor FROM orders WHERE tenant=$1 AND POSITION(LOWER($2) IN LOWER(customer))>0 ORDER BY "+col+" "+q.Direction+",id ASC LIMIT $3 OFFSET $4", tenant, q.Q, q.Size, (q.Page-1)*q.Size)
+if err != nil {
+	return err
+}
+defer rows.Close()
+// Pointer arguments Scan converts values; append ordered slice; check iterator error.
+items := []OrderVO{}
+for rows.Next() {
+	var v OrderVO
+	if err := rows.Scan(&v.ID, &v.Customer, &v.Day, &v.AmountMinor); err != nil {
+		return err
+	}
+	items = append(items, v)
+}
+if err := rows.Err(); err != nil {
+	return err
+}
+// Bound entire multipart body, parse file field, close stream; remove MultipartForm temp files after handler.
+r.Body = http.MaxBytesReader(w, r.Body, 1<<20+8192)
+file, header, err := r.FormFile("file")
+if err != nil {
+	http.Error(w, "bad upload", 400)
+	return
+}
+defer file.Close()
+// Read at most limit+1; verify length; original header.Filename only advisory metadata.
+data, err := io.ReadAll(io.LimitReader(file, (1<<20)+1))
+if err != nil || len(data) == 0 || len(data) > 1<<20 {
+	http.Error(w, "file size", 400)
+	return
+}
+// Generated ID (no user input), private file permission; persist hash/state with compensation.
+id := generatedUUID
+if err := os.WriteFile(filepath.Join(privateRoot, id), data, 0600); err != nil {
+	return err
+}
+// Authorize tenant/id/READY first, then stream private file; propagate copy errors.
+f, err := os.Open(filepath.Join(privateRoot, authorizedObjectKey))
+if err != nil {
+	return err
+}
+defer f.Close()
+w.Header().Set("Content-Disposition", "attachment; filename=document")
+_, err = io.Copy(w, f)
+// Create workbook, sheet name and header as typed slice; check error.
+book := excelize.NewFile()
+defer book.Close()
+sheet := book.GetSheetName(0)
+if err := book.SetSheetRow(sheet, "A1", &[]any{"customer", "day", "amountMinor"}); err != nil {
+	return err
+}
+// Iterate bounded slice and write cells, no formula-setting API; safe integer range.
+for i, v := range exportRows {
+	cell := fmt.Sprintf("A%d", i+2)
+	if err := book.SetSheetRow(sheet, cell, &[]any{v.Customer, v.Day, v.AmountMinor}); err != nil {
+		return err
+	}
+}
+// Write XLSX to HTTP writer; after headers sent cannot return JSON error.
+w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+w.Header().Set("Content-Disposition", "attachment; filename=orders.xlsx")
+if err := book.Write(w); err != nil {
+	return err
+}
+// Read bounded XLSX via reader after package validation, restrict decompression.
+imported, err := excelize.OpenReader(bytes.NewReader(data), excelize.Options{UnzipSizeLimit: 8 << 20, UnzipXMLSizeLimit: 2 << 20})
+if err != nil {
+	return err
+}
+defer imported.Close()
+// GetRows string slice, header and row count; inspect formulas using GetCellFormula before parsing typed values.
+records, err := imported.GetRows(imported.GetSheetName(0))
+if err != nil {
+	return err
+}
+if len(records) < 2 || len(records) > 1001 {
+	return errors.New("row count")
+}
+// All rows validated first, rollback on any error, commit once; context cancels DB operation.
+tx, err := db.BeginTx(ctx, nil)
+if err != nil {
+	return err
+}
+defer tx.Rollback()
+for _, v := range validatedRows {
+	if _, err := tx.ExecContext(ctx, "INSERT INTO orders(tenant,customer,day,amount_minor) VALUES($1,$2,$3,$4)", tenant, v.Customer, v.Day, v.AmountMinor); err != nil {
+		return err
+	}
+}
+return tx.Commit()
+```
 
 Imports as used: context, database/sql, net/http, strconv, errors, io, os, path/filepath, fmt, bytes, github.com/xuri/excelize/v2. h.* methods and generatedUUID, authorizedObjectKey, validatedRows, exportRows are application-owned inputs. In actual handlers map errors to HTTP statuses before writing any response. COUNT and detail use same tenant predicate. Large export cursor/stream; avoid io.ReadAll beyond bounded small device uploads.

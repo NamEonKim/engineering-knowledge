@@ -259,32 +259,89 @@ Flutter SDK 설치, flutter doctor, flutter create orders, flutter pub add http.
 ### 구현 예제
 
 ```dart
+// DOC: 명시 module/namespace/표준 library 의존성 선언.
 import 'dart:convert';
+// DOC: 명시 module/namespace/표준 library 의존성 선언.
 import 'package:flutter/material.dart';
+// DOC: 명시 module/namespace/표준 library 의존성 선언.
 import 'package:http/http.dart' as http;
+
+// DOC: 타입 주문/요청 VO 선언·필드 데이터 계약.
 class Orders extends StatefulWidget {
-  const Orders({super.key,required this.endpoint});
+  // DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
+  const Orders({super.key, required this.endpoint});
+  // DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
   final Uri endpoint;
-  @override State<Orders> createState()=>_OrdersState();
+  // DOC: framework/decorator metadata가 class/lifecycle/route/불변 data 계약 연결.
+  @override
+  State<Orders> createState() => _OrdersState();
+  // DOC: 현재 class/function/expression scope 종료.
 }
+
+// DOC: 클래스/interface 정의, 내부 메서드·필드는 해당 타입 소속.
 class _OrdersState extends State<Orders> {
-  final client=http.Client();
+  // DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
+  final client = http.Client();
+  // DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
   late Future<List<dynamic>> rows;
-  @override void initState(){super.initState();rows=load();}
-  Future<List<dynamic>> load() async {
-    final r=await client.get(widget.endpoint).timeout(const Duration(seconds:10));
-    if(r.statusCode!=200) throw Exception('HTTP failure');
-    return (jsonDecode(r.body) as Map<String,dynamic>)['items'] as List<dynamic>;
+  // DOC: framework/decorator metadata가 class/lifecycle/route/불변 data 계약 연결.
+  @override
+  void initState() {
+    super.initState();
+    rows = load();
   }
-  @override void dispose(){client.close();super.dispose();}
-  @override Widget build(BuildContext context)=>FutureBuilder<List<dynamic>>(
-    future:rows,builder:(context,snapshot){
-      if(snapshot.connectionState!=ConnectionState.done) return const CircularProgressIndicator();
-      if(snapshot.hasError) return FilledButton(onPressed:()=>setState(()=>rows=load()),child:const Text('Retry'));
-      final data=snapshot.data??[];
-      return ListView.builder(itemCount:data.length,itemBuilder:(context,i)=>ListTile(
-        title:Text(data[i]['id'].toString()),subtitle:Text(data[i]['amountMinor'].toString())));
-    });
+
+  // DOC: 함수 시그니처 입력·반환 계약, 호출 시 본문 실행.
+  Future<List<dynamic>> load() async {
+    // DOC: endpoint·선택 취소/timeout 비동기 HTTP 요청.
+    final r = await client
+        .get(widget.endpoint)
+        .timeout(const Duration(seconds: 10));
+    // DOC: 응답/비동기 오류 확인 후 결과 제공.
+    if (r.statusCode != 200) throw Exception('HTTP failure');
+    // DOC: wire JSON 파싱·런타임 shape 확인.
+    return (jsonDecode(r.body) as Map<String, dynamic>)['items']
+        as List<dynamic>;
+    // DOC: 현재 class/function/expression scope 종료.
+  }
+
+  // DOC: framework/decorator metadata가 class/lifecycle/route/불변 data 계약 연결.
+  @override
+  void dispose() {
+    client.close();
+    super.dispose();
+  }
+
+  // DOC: framework/decorator metadata가 class/lifecycle/route/불변 data 계약 연결.
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<dynamic>>(
+    // DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
+    future: rows,
+    builder: (context, snapshot) {
+      // DOC: 조건 guard 유효 상태에서만 다음 동작.
+      if (snapshot.connectionState != ConnectionState.done)
+        return const CircularProgressIndicator();
+      // DOC: 응답/비동기 오류 확인 후 결과 제공.
+      if (snapshot.hasError)
+        return FilledButton(
+          onPressed: () => setState(() => rows = load()),
+          child: const Text('Retry'),
+        );
+      // DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
+      final data = snapshot.data ?? [];
+      // DOC: 계산 결과 또는 응답 호출자 반환.
+      return ListView.builder(
+        itemCount: data.length,
+        itemBuilder: (context, i) => ListTile(
+          // DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
+          title: Text(data[i]['id'].toString()),
+          subtitle: Text(data[i]['amountMinor'].toString()),
+        ),
+      );
+      // DOC: 현재 class/function/expression scope 종료.
+    },
+  );
+  // DOC: 현재 class/function/expression scope 종료.
 }
 ```
 
@@ -320,18 +377,32 @@ Dart 또는 Flutter SDK 설치: `dart analyze`, `dart run orders.dart`; 1250. �
 ## 코딩 실습
 
 ```dart
+// DOC: 타입 주문/요청 VO 선언·필드 데이터 계약.
 class Order {
+  // DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
   final int id;
+  // DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
   final int amount;
+  // DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
   const Order({required this.id, required this.amount});
+  // DOC: 현재 class/function/expression scope 종료.
 }
+
+// DOC: 프로그램 진입점, 초기화·예제 실행.
 void main() {
+  // DOC: 문자열 입력 숫자 ID 변환, 타입/범위 검사 후 사용.
   final id = int.tryParse('42');
+  // DOC: 조건 guard 유효 상태에서만 다음 동작.
   if (id == null) throw FormatException('bad id');
-  final rows = <Order>[Order(id:id, amount:1250)];
-  final index = <int,Order>{for (final row in rows) row.id:row};
-  final total = rows.fold<int>(0,(sum,row) => sum+row.amount);
+  // DOC: 명시 요소 타입의 순서 있는 주문 컬렉션 초기화.
+  final rows = <Order>[Order(id: id, amount: 1250)];
+  // DOC: 반복 선형검색 대신 key-value index 생성.
+  final index = <int, Order>{for (final row in rows) row.id: row};
+  // DOC: 행을 금액 타입에 맞춰 total 집계.
+  final total = rows.fold<int>(0, (sum, row) => sum + row.amount);
+  // DOC: 해당 값 접근 전 key 존재 검사.
   if (index.containsKey(id)) print(total);
+  // DOC: 현재 class/function/expression scope 종료.
 }
 ```
 
@@ -350,61 +421,1257 @@ Flutter UI isolate에서 대량 응답 동기 파싱 금지; 플랫폼 지원 CP
 flutter create orders_app, flutter pub add http file_picker:13.6.3, 테스트된 SDK lock 및 lib/main.dart 교체. desktop 예제는 picker saveFile(bytes:...)와 loopback. Android emulator 10.0.2.2 및 개발 네트워크 권한; 운영 HTTPS, 플랫폼별 저장소·인증. Web 동일 origin/CORS 및 브라우저 저장 동작 별도. 실제 대상별 file picker 검증. CSS 대신 ThemeData 및 layout.
 
 ```dart
+// Dart SDK JSON decode/encode.
 import 'dart:convert';
+// 파일·응답 Uint8List.
 import 'dart:typed_data';
+// 공식 Material UI widget·theme·controller·dialog.
 import 'package:flutter/material.dart';
+// HTTP client package alias.
 import 'package:http/http.dart' as http;
+// native 파일 선택·저장 dialog plugin.
 import 'package:file_picker/file_picker.dart';
-void main()=>runApp(MaterialApp(theme:ThemeData(colorSchemeSeed:Colors.blue,useMaterial3:true),home:const Orders()));
-class Orders extends StatefulWidget{const Orders({super.key});@override State<Orders> createState()=>_OrdersState();}
-class _OrdersState extends State<Orders>{
- final client=http.Client();final search=TextEditingController();
- int page=1,size=25,total=0,epoch=0;double width=220;String sort='id',direction='asc',doc='',message='';bool busy=false;
- List<Map<String,dynamic>> rows=[];
- Uri url(String path,[Map<String,String>? params])=>Uri.http('127.0.0.1:8765','/api'+path,params);
- Map<String,String> get filters=>{'page':'$page','size':'$size','q':search.text,'sort':sort,'direction':direction};
- Future<http.Response> read(Uri uri) async{final r=await client.get(uri).timeout(const Duration(seconds:15));if(r.statusCode!=200)throw Exception('HTTP ${r.statusCode}');return r;}
- @override void initState(){super.initState();load();}
- @override void dispose(){epoch++;client.close();search.dispose();super.dispose();}
- Future<void> load() async{final n=++epoch;setState(()=>busy=true);try{final r=await read(url('/orders',filters));final data=jsonDecode(r.body) as Map<String,dynamic>;final result=(data['items'] as List).map((x)=>Map<String,dynamic>.from(x as Map)).toList();final count=data['total'] as int;if(result.any((x)=>x['id'] is! int||x['customer'] is! String||x['amountMinor'] is! int||x['day'] is! String)||count<0)throw FormatException('invalid response');if(mounted&&n==epoch)setState((){rows=result;total=count;});}catch(e){if(mounted&&n==epoch)setState((){message='Load failed';rows=[];total=0;});}finally{if(mounted&&n==epoch)setState(()=>busy=false);}}
- Future<void> detail(int id) async{try{final r=await read(url('/orders/$id'));final x=jsonDecode(r.body) as Map<String,dynamic>;if(!mounted)return;await showDialog<void>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Order detail'),content:Text("${x['customer']} / ${x['amountMinor']}"),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Close'))]));}catch(e){if(mounted)setState(()=>message='Detail failed');}}
- Future<void> selectAndSend(bool excel) async{try{final picked=await FilePicker.pickFiles(type:FileType.custom,allowedExtensions:excel?['xlsx']:['png','txt']);if(picked.isEmpty)return;final f=picked.single;final length=await f.length();if(length==null||length<1||length>1048576)throw FormatException('file size');final bytes=await f.readAsBytes();if(bytes.isEmpty||bytes.length>1048576)throw FormatException('file size');final m=http.MultipartRequest('POST',url(excel?'/orders/import':'/documents'));m.files.add(http.MultipartFile.fromBytes('file',bytes,filename:f.name));final streamed=await client.send(m).timeout(const Duration(seconds:30));final r=await http.Response.fromStream(streamed).timeout(const Duration(seconds:30));if(r.statusCode<200||r.statusCode>=300)throw Exception('upload');final result=jsonDecode(r.body) as Map<String,dynamic>;if(!mounted)return;setState((){if(excel){message='Imported ${result['imported']}';}else{doc=result['id'] as String;message=result['status'] as String;}});if(excel)await load();}catch(e){if(mounted)setState(()=>message='Upload failed');}}
- Future<void> save(bool excel) async{try{final uri=excel?url('/orders/export',filters):url('/documents/$doc/content');final r=await read(uri);final Uint8List bytes=r.bodyBytes;final path=await FilePicker.saveFile(dialogTitle:'Save file',fileName:excel?'orders.xlsx':'document',bytes:bytes);if(mounted)setState(()=>message=path==null?'Cancelled':'Saved');}catch(e){if(mounted)setState(()=>message='Download failed');}}
- @override Widget build(BuildContext context){return Scaffold(appBar:AppBar(title:const Text('Orders')),body:Padding(padding:const EdgeInsets.all(12),child:Column(children:[
- Wrap(spacing:8,runSpacing:8,crossAxisAlignment:WrapCrossAlignment.center,children:[SizedBox(width:220,child:TextField(controller:search,decoration:const InputDecoration(labelText:'Search'),onSubmitted:(_){page=1;load();})),DropdownButton<int>(value:size,items:[10,25,50].map((n)=>DropdownMenuItem(value:n,child:Text('$n'))).toList(),onChanged:(n){if(n!=null){size=n;page=1;load();}}),
- SizedBox(width:180,child:Slider(value:width,min:80,max:600,label:'Column width',onChanged:(n)=>setState(()=>width=n))),FilledButton(onPressed:()=>save(true),child:const Text('Export XLSX')),OutlinedButton(onPressed:()=>selectAndSend(true),child:const Text('Import XLSX')),OutlinedButton(onPressed:()=>selectAndSend(false),child:const Text('Upload file')),OutlinedButton(onPressed:doc.isEmpty?null:()=>save(false),child:const Text('Download'))]),
- Text(busy?'Loading':message),Expanded(child:SingleChildScrollView(child:SingleChildScrollView(scrollDirection:Axis.horizontal,child:DataTable(columns:[const DataColumn(label:Text('ID')),DataColumn(label:SizedBox(width:width,child:const Text('Customer')),onSort:(_,asc){sort='customer';direction=asc?'asc':'desc';page=1;load();}),const DataColumn(label:Text('Day')),const DataColumn(label:Text('Amount')),const DataColumn(label:Text('Detail'))],sortColumnIndex:sort=='customer'?1:null,sortAscending:direction=='asc',rows:rows.map((r)=>DataRow(cells:[DataCell(Text("${r['id']}")),DataCell(SizedBox(width:width,child:Text("${r['customer']}",overflow:TextOverflow.ellipsis))),DataCell(Text("${r['day']}")),DataCell(Text("${r['amountMinor']}")),DataCell(TextButton(onPressed:()=>detail(r['id'] as int),child:const Text('Open')))])).toList())))),
- Row(mainAxisAlignment:MainAxisAlignment.center,children:[TextButton(onPressed:busy||page<=1?null:(){page--;load();},child:const Text('Previous')),Text('$page / ${(total/size).ceil().clamp(1,10000)}'),TextButton(onPressed:busy||page*size>=total?null:(){page++;load();},child:const Text('Next'))])])));}
+
+// 진입점 Material app, ThemeData 공통 색/서체.
+void main() => runApp(
+  MaterialApp(
+    theme: ThemeData(colorSchemeSeed: Colors.blue, useMaterial3: true),
+    home: const Orders(),
+  ),
+);
+
+// StatefulWidget 불변 설정·State 변경 상태.
+class Orders extends StatefulWidget {
+  const Orders({super.key});
+  @override
+  State<Orders> createState() => _OrdersState();
+}
+
+// private State 클래스(underscore library 범위).
+class _OrdersState extends State<Orders> {
+  // HTTP Client·텍스트 controller 수명 관리.
+  final client = http.Client();
+  final search = TextEditingController();
+  // UI 상태, 정수 페이징·double 픽셀 폭.
+  int page = 1, size = 25, total = 0, epoch = 0;
+  double width = 220;
+  String sort = 'id', direction = 'asc', doc = '', message = '';
+  bool busy = false;
+  // 행 map list; dynamic 응답 렌더 전 확인.
+  List<Map<String, dynamic>> rows = [];
+  // 선택 위치 query map, Uri 인코딩.
+  Uri url(String path, [Map<String, String>? params]) =>
+      Uri.http('127.0.0.1:8765', '/api' + path, params);
+  // Uri query용 문자열 map getter.
+  Map<String, String> get filters => {
+    'page': '$page',
+    'size': '$size',
+    'q': search.text,
+    'sort': sort,
+    'direction': direction,
+  };
+  // 타입 Future await·timeout 및 HTTP 상태 검사.
+  Future<http.Response> read(Uri uri) async {
+    final r = await client.get(uri).timeout(const Duration(seconds: 15));
+    if (r.statusCode != 200) throw Exception('HTTP ${r.statusCode}');
+    return r;
+  }
+
+  // State 초기화 후 첫 조회.
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  // 결과 무효화·client/controller 해제.
+  @override
+  void dispose() {
+    epoch++;
+    client.close();
+    search.dispose();
+    super.dispose();
+  }
+
+  // JSON map/list 변환·필드 검사·epoch/mounted 보호, 로딩/오류.
+  Future<void> load() async {
+    final n = ++epoch;
+    setState(() => busy = true);
+    try {
+      final r = await read(url('/orders', filters));
+      final data = jsonDecode(r.body) as Map<String, dynamic>;
+      final result = (data['items'] as List)
+          .map((x) => Map<String, dynamic>.from(x as Map))
+          .toList();
+      final count = data['total'] as int;
+      if (result.any(
+            (x) =>
+                x['id'] is! int ||
+                x['customer'] is! String ||
+                x['amountMinor'] is! int ||
+                x['day'] is! String,
+          ) ||
+          count < 0)
+        throw FormatException('invalid response');
+      if (mounted && n == epoch)
+        setState(() {
+          rows = result;
+          total = count;
+        });
+    } catch (e) {
+      if (mounted && n == epoch)
+        setState(() {
+          message = 'Load failed';
+          rows = [];
+          total = 0;
+        });
+    } finally {
+      if (mounted && n == epoch) setState(() => busy = false);
+    }
+  }
+
+  // 타입 ID 상세·BuildContext mounted 검사, Material 모달.
+  Future<void> detail(int id) async {
+    try {
+      final r = await read(url('/orders/$id'));
+      final x = jsonDecode(r.body) as Map<String, dynamic>;
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Order detail'),
+          content: Text("${x['customer']} / ${x['amountMinor']}"),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      if (mounted) setState(() => message = 'Detail failed');
+    }
+  }
+
+  // picker 제한 바이트, MultipartRequest 필드/파일명, 응답 stream·HTTP 확인, import 새로고침/ID 저장.
+  Future<void> selectAndSend(bool excel) async {
+    try {
+      final picked = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: excel ? ['xlsx'] : ['png', 'txt'],
+      );
+      if (picked.isEmpty) return;
+      final f = picked.single;
+      final length = await f.length();
+      if (length == null || length < 1 || length > 1048576)
+        throw FormatException('file size');
+      final bytes = await f.readAsBytes();
+      if (bytes.isEmpty || bytes.length > 1048576)
+        throw FormatException('file size');
+      final m = http.MultipartRequest(
+        'POST',
+        url(excel ? '/orders/import' : '/documents'),
+      );
+      m.files.add(
+        http.MultipartFile.fromBytes('file', bytes, filename: f.name),
+      );
+      final streamed = await client
+          .send(m)
+          .timeout(const Duration(seconds: 30));
+      final r = await http.Response.fromStream(
+        streamed,
+      ).timeout(const Duration(seconds: 30));
+      if (r.statusCode < 200 || r.statusCode >= 300) throw Exception('upload');
+      final result = jsonDecode(r.body) as Map<String, dynamic>;
+      if (!mounted) return;
+      setState(() {
+        if (excel) {
+          message = 'Imported ${result['imported']}';
+        } else {
+          doc = result['id'] as String;
+          message = result['status'] as String;
+        }
+      });
+      if (excel) await load();
+    } catch (e) {
+      if (mounted) setState(() => message = 'Upload failed');
+    }
+  }
+
+  // JSON 아닌 바이너리, 지원 대상 picker 저장, 취소 처리.
+  Future<void> save(bool excel) async {
+    try {
+      final uri = excel
+          ? url('/orders/export', filters)
+          : url('/documents/$doc/content');
+      final r = await read(uri);
+      final Uint8List bytes = r.bodyBytes;
+      final path = await FilePicker.saveFile(
+        dialogTitle: 'Save file',
+        fileName: excel ? 'orders.xlsx' : 'document',
+        bytes: bytes,
+      );
+      if (mounted)
+        setState(() => message = path == null ? 'Cancelled' : 'Saved');
+    } catch (e) {
+      if (mounted) setState(() => message = 'Download failed');
+    }
+  }
+
+  // Material scaffold·padding·세로 layout.
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Orders')),
+      body: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            // 검색 submit·타입 DropdownButton·페이지 초기화.
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                SizedBox(
+                  width: 220,
+                  child: TextField(
+                    controller: search,
+                    decoration: const InputDecoration(labelText: 'Search'),
+                    onSubmitted: (_) {
+                      page = 1;
+                      load();
+                    },
+                  ),
+                ),
+                DropdownButton<int>(
+                  value: size,
+                  items: [10, 25, 50]
+                      .map((n) => DropdownMenuItem(value: n, child: Text('$n')))
+                      .toList(),
+                  onChanged: (n) {
+                    if (n != null) {
+                      size = n;
+                      page = 1;
+                      load();
+                    }
+                  },
+                ),
+                // 폭 slider·실제 파일/import/download, ID 없으면 비활성.
+                SizedBox(
+                  width: 180,
+                  child: Slider(
+                    value: width,
+                    min: 80,
+                    max: 600,
+                    label: 'Column width',
+                    onChanged: (n) => setState(() => width = n),
+                  ),
+                ),
+                FilledButton(
+                  onPressed: () => save(true),
+                  child: const Text('Export XLSX'),
+                ),
+                OutlinedButton(
+                  onPressed: () => selectAndSend(true),
+                  child: const Text('Import XLSX'),
+                ),
+                OutlinedButton(
+                  onPressed: () => selectAndSend(false),
+                  child: const Text('Upload file'),
+                ),
+                OutlinedButton(
+                  onPressed: doc.isEmpty ? null : () => save(false),
+                  child: const Text('Download'),
+                ),
+              ],
+            ),
+            // 공식 Material DataTable·가로세로 scroll, 서버 정렬·폭·말줄임, list map 셀·ID 상세.
+            Text(busy ? 'Loading' : message),
+            Expanded(
+              child: SingleChildScrollView(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: DataTable(
+                    columns: [
+                      const DataColumn(label: Text('ID')),
+                      DataColumn(
+                        label: SizedBox(
+                          width: width,
+                          child: const Text('Customer'),
+                        ),
+                        onSort: (_, asc) {
+                          sort = 'customer';
+                          direction = asc ? 'asc' : 'desc';
+                          page = 1;
+                          load();
+                        },
+                      ),
+                      const DataColumn(label: Text('Day')),
+                      const DataColumn(label: Text('Amount')),
+                      const DataColumn(label: Text('Detail')),
+                    ],
+                    sortColumnIndex: sort == 'customer' ? 1 : null,
+                    sortAscending: direction == 'asc',
+                    rows: rows
+                        .map(
+                          (r) => DataRow(
+                            cells: [
+                              DataCell(Text("${r['id']}")),
+                              DataCell(
+                                SizedBox(
+                                  width: width,
+                                  child: Text(
+                                    "${r['customer']}",
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                              DataCell(Text("${r['day']}")),
+                              DataCell(Text("${r['amountMinor']}")),
+                              DataCell(
+                                TextButton(
+                                  onPressed: () => detail(r['id'] as int),
+                                  child: const Text('Open'),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ),
+              ),
+            ),
+            // count 기반 페이징·null callback 비활성, ceil 마지막 페이지.
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                TextButton(
+                  onPressed: busy || page <= 1
+                      ? null
+                      : () {
+                          page--;
+                          load();
+                        },
+                  child: const Text('Previous'),
+                ),
+                Text('$page / ${(total / size).ceil().clamp(1, 10000)}'),
+                TextButton(
+                  onPressed: busy || page * size >= total
+                      ? null
+                      : () {
+                          page++;
+                          load();
+                        },
+                  child: const Text('Next'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // State 클래스 종료.
 }
 ```
 
-| 줄 | 코드별 상세 설명 |
-|---|---|
-| 1 | Dart SDK JSON decode/encode. |
-| 2 | 파일·응답 Uint8List. |
-| 3 | 공식 Material UI widget·theme·controller·dialog. |
-| 4 | HTTP client package alias. |
-| 5 | native 파일 선택·저장 dialog plugin. |
-| 6 | 진입점 Material app, ThemeData 공통 색/서체. |
-| 7 | StatefulWidget 불변 설정·State 변경 상태. |
-| 8 | private State 클래스(underscore library 범위). |
-| 9 | HTTP Client·텍스트 controller 수명 관리. |
-| 10 | UI 상태, 정수 페이징·double 픽셀 폭. |
-| 11 | 행 map list; dynamic 응답 렌더 전 확인. |
-| 12 | 선택 위치 query map, Uri 인코딩. |
-| 13 | Uri query용 문자열 map getter. |
-| 14 | 타입 Future await·timeout 및 HTTP 상태 검사. |
-| 15 | State 초기화 후 첫 조회. |
-| 16 | 결과 무효화·client/controller 해제. |
-| 17 | JSON map/list 변환·필드 검사·epoch/mounted 보호, 로딩/오류. |
-| 18 | 타입 ID 상세·BuildContext mounted 검사, Material 모달. |
-| 19 | picker 제한 바이트, MultipartRequest 필드/파일명, 응답 stream·HTTP 확인, import 새로고침/ID 저장. |
-| 20 | JSON 아닌 바이너리, 지원 대상 picker 저장, 취소 처리. |
-| 21 | Material scaffold·padding·세로 layout. |
-| 22 | 검색 submit·타입 DropdownButton·페이지 초기화. |
-| 23 | 폭 slider·실제 파일/import/download, ID 없으면 비활성. |
-| 24 | 공식 Material DataTable·가로세로 scroll, 서버 정렬·폭·말줄임, list map 셀·ID 상세. |
-| 25 | count 기반 페이징·null callback 비활성, ceil 마지막 페이지. |
-| 26 | State 클래스 종료. |
-
 대량은 DataTable(제공 행 전체 layout) 대신 가상화 widget. mobile picker bytes 미지원 시 플랫폼 save/share API. TLS 해제·URL credentials 금지.
+
+
+## 기업 그리드·차트·UI 컴포넌트 생태계
+
+
+
+### 업무 그리드와 차트 구현
+컬럼 스키마(field/title/type/format/editor), 고유 행 키, 빈값/로딩/오류, 페이지 크기 제한, 선택·정렬·필터. 제한된 데이터 client-side, 대량·권한 필터 server-side. 가상 스크롤은 DOM 비용만 줄이며 네트워크 크기는 별도. 그룹·피벗 상용 기능 가능. 전체 엑셀은 화면 DOM 대신 서버 비동기 작업. 키보드·포커스·스크린리더·반응형 폭·컬럼 라벨.
+
+GET /api/orders?page=1&size=25&sort=created_at&direction=desc → items,total. 대량 변경 데이터는 created_at,id 고유 tie-breaker 포함 keyset 커서. count 비용 크므로 근사치는 정확값으로 표시 금지. 차트 GET /api/orders/summary?from=2026-01-01&to=2026-02-01 → 일별 bucket,count,amountMinor; from 포함/to 미포함. 서버 업무 타임존 집계, 없는 날짜 0 채움 계약, 모르는 값은 빈값. 추세 line, 비교 bar, 구성 stacked; 그룹 많으면 파이 지양. 차트 dispose/resize/downsampling.
+
+### 장애 대응
+합계 불일치: 필터·권한·공통 API 계약; 페이지 중복: 안정 정렬·커서; 느린 화면: DOM과 DB 분리 프로파일·인덱스/explain; 차트 날짜 이동: 타임존·bucket; 이전 요청: 취소·generation guard; 메모리: widget/observer/구독 해제. 접근성 및 동일 권한으로 export 테스트.
+
+
+
+
+## 문서 업로드·다운로드·리포트·API/DB 연동
+
+
+
+### 아키텍처와 선택
+웹/모바일 파일 선택 → FormData 또는 서명 업로드 → API 권한 → 격리 오브젝트 저장소 → 체크섬/악성코드 검사 → 메타데이터 트랜잭션 → READY → 권한 스트리밍/단기 서명 다운로드. 대용량 multipart/resumable, part checksum·만료·정리. 바이너리는 객체 저장소(작고 제한된 트랜잭션 요구는 BLOB 가능), 메타데이터 DB. 파일명·확장자·MIME·클라이언트 tenant 불신. 매 객체 접근 인가, 파일명 정제, 미신뢰 콘텐츠 attachment. 경로 탈출·zip 폭탄·매크로·SVG 활성 콘텐츠·CSV 수식 삽입 방지. actor/action/object 감사, 본문 로그 금지.
+
+### HTTP 계약
+| 메서드/경로 | 입력 | 출력 |
+|---|---|---|
+| POST /api/documents | multipart file+title, Idempotency-Key | 202: id,status=QUARANTINED |
+| GET /api/documents/{id} | 권한 주체 | 메타데이터, 상태 |
+| GET /api/documents/{id}/content | 권한 주체, 선택 Range | 200/206 stream, Content-Type, Content-Disposition |
+| DELETE /api/documents/{id} | 권한·version | 204 또는 409 보존/충돌 |
+| POST /api/reports | 허용 필터, CSV/XLSX/PDF | 202 job id |
+| GET /api/reports/{id} | 소유자 또는 역할 | QUEUED/RUNNING/READY/FAILED |
+| GET /api/orders | page,size,sort,direction,q | items,total |
+| GET /api/orders/summary | from,to,timezone | 집계 items |
+
+격리→검사→ready/rejected; 보고서 queued→running→ready/failed, 취소/보존. 업로드 멱등키 tenant+key 및 요청 fingerprint, 같은 키 다른 입력 충돌. 객체저장소와 SQL 커밋 원자성 없음; outbox 재조정으로 고아 객체/행 복구. Range 구현 시 정확한 Content-Range. chunk 스트리밍 및 길이 알면 설정, 힙 전체 파일 로딩 금지. 보고서 quota/동시성/snapshot, 생성 시각 표시. PDF는 통제 템플릿·임의 외부 URL 금지, XLSX Apache POI/openpyxl/streaming writer·수식 이스케이프, CSV 라이브러리로 quoting.
+
+### 백엔드와 DB 연동
+Spring MultipartFile + service + MyBatis mapper/JPA repository, InputStream 격리 스트리밍, 무제한 getBytes 금지. JDBC/JPA native SQL DB별 집계·DTO projection; @Version 또는 UPDATE WHERE version. Node busboy+pg, Python FastAPI UploadFile+SQLAlchemy 바인딩, ASP.NET Core IFormFile 크기 제한+EF Core, Go multipart reader+database/sql. 게이트웨이/앱 본문 제한, 객체 권한, worker 기한. tenant 인증 주체로부터 도출. 브라우저 DB 직접 접근 금지.
+
+DB 스키마:
+
+
+### 구현 예제
+
+```sql
+CREATE TABLE document (
+  id varchar(64) PRIMARY KEY, tenant_id varchar(64) NOT NULL,
+  object_key varchar(256) NOT NULL UNIQUE, original_name varchar(255) NOT NULL,
+  sha256 char(64) NOT NULL, size_bytes bigint NOT NULL CHECK(size_bytes >= 0),
+  status varchar(20) NOT NULL CHECK(status IN ('QUARANTINED','READY','REJECTED')),
+  version bigint NOT NULL, created_at timestamp NOT NULL
+);
+CREATE INDEX doc_tenant_status ON document(tenant_id,status,created_at);
+-- Bind parameters; tenant comes from authenticated principal.
+SELECT object_key, original_name FROM document
+WHERE id = :id AND tenant_id = :tenant AND status = 'READY';
+-- For grid: allowlist sort field/direction before constructing SQL.
+SELECT id, created_at, amount_minor FROM orders
+WHERE tenant_id = :tenant
+ORDER BY created_at DESC, id DESC
+LIMIT :size OFFSET :offset;
+-- PostgreSQL example; adapt timestamp and dialect to business timezone contract.
+SELECT CAST(created_at AT TIME ZONE 'Asia/Seoul' AS date) AS bucket,
+       COUNT(*) AS count, SUM(amount_minor) AS amount_minor
+FROM orders
+WHERE tenant_id=:tenant AND created_at >= :from AND created_at < :to
+GROUP BY 1 ORDER BY 1;
+```
+
+
+### 공식 자료
+
+- https://swagger.io/specification/
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Disposition
+- https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
+
+
+### 장애 대응 및 검수
+
+413: gateway/app 제한 비교; 415: 지원 파일/실제 시그니처; 429: quota; 스캔 대기: worker backlog·DLQ; 403/404: 객체별 tenant/role 검사; 다운로드 잘림: Content-Length/Range/proxy timeout; DB 행만 존재: outbox 재조정; 리포트 합계 불일치: snapshot/timezone/필터. 실제 파일 대신 합성 문서로 검증. 멀티테넌트 교차 접근, 중복 요청, 파일 삭제 보존 정책, 대용량 메모리, 네트워크 단절, 악성 입력, CSV 수식, 접근성 테스트. 복구 전 데이터/객체 체크섬 확인.
+
+### OpenAPI 및 Swagger UI
+
+`openapi.yaml` 계약을 사내 Swagger UI로 게시하고 고정 schema에서 TypeScript/Java client 생성, CI 호환성 검사. Try it out은 호출자의 테스트 인증 사용; 운영 변경 요청 비활성화 또는 RBAC 제한. multipart 최소 계약:
+
+```yaml
+openapi: 3.0.3
+info: {title: Document API, version: 1.0.0}
+paths:
+  /api/documents:
+    post:
+      operationId: uploadDocument
+      security: [{bearerAuth: []}]
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary}
+                title: {type: string, maxLength: 255}
+      responses:
+        '202':
+          description: Accepted for scanning
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, status]
+                properties:
+                  id: {type: string}
+                  status: {type: string, enum: [QUARANTINED]}
+        '403': {description: Forbidden}
+        '409': {description: Idempotency conflict}
+        '413': {description: File size exceeds limit}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer}
+```
+
+RFC 9457 API 오류를 필드별 화면 메시지로 연결, trace ID 유지, 202/409 별도 상태 테스트. API 버전과 프론트 배포 독립; 선택 필드 추가 후 필수화.
+
+
+## 기업 업무 화면 이벤트: 페이지 인입·메뉴·검색·대시보드
+
+route/filter 상태·데이터 수명·선택·UI 전용 상태·업무 action 분리. 페이지 인입 route ID/URL filter 파싱 → 인가 조회 → widget 1회 초기화, 이탈 시 요청/timer/listener/chart 해제. 메뉴 업무 → 주문 → 상세: 안정 ID, parentId, route, permission key; 가시 2~3단계, breadcrumb·키보드·접기·deep link. cycle/orphan 검사, 메뉴 숨김은 API 인가 아님.
+
+로컬 API GET /api/search?q=Kim&customer=Kim&customer=Lee&start=2026-01-01&end=2026-01-31&page=1&size=25&sort=id&direction=asc&mode=sql. multi select customer 반복, 날짜 ISO 업무 날짜(실습 양끝 포함). 응답 items,total,series(day,count,amountMinor),mode. chart/count는 현재 page가 아닌 전체 인가·필터 결과. Elastic/vector/hybrid 미도입 상태 실습 501; 가짜 결과 금지.
+
+- SQL 정확/접두어: tenant/필터 bind, tenant/customer/id 또는 tenant/day/id 복합 B-tree, prefix collation/index 호환. contains scan 가능, PostgreSQL trigram/FTS 검토·EXPLAIN·p95·count 비용 측정.
+- Elasticsearch: 서버 bool.filter tenant/date + multi_match field, 한글 analyzer/mapping, refresh 지연, PIT+search_after deep paging. 브라우저 index credential 금지.
+- Vector DB: backend query embedding 모델·차원·metric 동일, topK/tenant metadata filter, 순위·score·출처, SQL 전체 count와 다름.
+- Hybrid: lexical/vector rank 결합(RRF)·제한 topK rerank, 양쪽 tenant filter·deadline/저하 모드.
+- 자동완성: 최소 입력 길이·IME guard·250~400ms debounce·abort+epoch·tenant/filter/version cache·쓰기 무효화. SQL/Elastic cursor/vector topK 페이지 의미 다름.
+- 대시보드: KPI 집계 API·bar 비교·line 추세·chart click filter·독립 오류/로딩·시간대/스냅샷 시간. 현재 DOM 페이지 합산 금지. ResizeObserver/프레임워크 크기 hook·scroll throttle·가상화·point 제한·키보드/라벨.
+- 리포트: POST /api/reports → 202 job ID, GET /api/reports/{id} backoff polling·이탈 취소·READY 인가 binary URL. 공통 filter 모델 및 metadata/audit, private bucket, 브라우저 DB credential 금지.
+공식: https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-multi-match-query · https://www.elastic.co/docs/reference/query-languages/querydsl
+
+
+
+Flutter SDK Material DropdownButton·FilterChip·Autocomplete·showDateRangePicker·DataTable·ScrollController 및 package:http·fl_chart. flutter pub add http fl_chart. route 인입 initState, parameter 변경 didUpdateWidget, 이탈 dispose, Navigator.pushNamed/go_router nested route. 공식 SDK Material/Cupertino, fl_chart 외부.
+
+
+### Flutter StatefulWidget: 페이지 인입·callback·calendar·grid·chart
+
+```dart
+// SDK JSON parse.
+import 'dart:convert';
+// debounce Timer.
+import 'dart:async';
+// 공식 Material component.
+import 'package:flutter/material.dart';
+// HTTP client.
+import 'package:http/http.dart' as http;
+// 외부 chart widget·검증 버전 lock.
+import 'package:fl_chart/fl_chart.dart';
+
+// Stateful 페이지, State 변경 상태.
+class AdvancedOrders extends StatefulWidget {
+  // const 생성자 key.
+  const AdvancedOrders({super.key});
+  // State instance 생성.
+  @override
+  State<AdvancedOrders> createState() => _AdvancedOrdersState();
+  // widget 종료.
+}
+
+// private State 구현.
+class _AdvancedOrdersState extends State<AdvancedOrders> {
+  // HTTP client·dispose.
+  final http.Client client = http.Client();
+  // 검색 text controller.
+  final TextEditingController text = TextEditingController();
+  // 가로 scroll controller.
+  final ScrollController horizontal = ScrollController();
+  // 세로 scroll controller.
+  final ScrollController vertical = ScrollController();
+  // Set multi select 중복 제거.
+  final Set<String> customers = {};
+  // 화면 filter, 서버 enum 검사.
+  String mode = 'sql',
+      combo = '',
+      start = '',
+      end = '',
+      sort = 'id',
+      direction = 'asc',
+      error = '';
+  // 1기반 page·total·요청 epoch.
+  int page = 1, size = 25, total = 0, epoch = 0;
+  // 컬럼 폭 double.
+  double width = 220;
+  // grid/chart DTO list·운영 응답 schema 확인.
+  List<Map<String, dynamic>> rows = [], points = [];
+  // nullable timer.
+  Timer? timer;
+  // 페이지 인입 lifecycle.
+  @override
+  void initState() {
+    // framework 초기화.
+    super.initState();
+    // 가로 scroll listener.
+    horizontal.addListener(onScroll);
+    // 세로 scroll listener.
+    vertical.addListener(onScroll);
+    // 첫 조회.
+    load();
+    // init 종료.
+  }
+
+  // 페이지 이탈 lifecycle.
+  @override
+  void dispose() {
+    // 예약 검색 취소.
+    timer?.cancel();
+    // 이전 요청 무효화.
+    epoch++;
+    // HTTP 연결 close.
+    client.close();
+    // 텍스트 controller 해제.
+    text.dispose();
+    // scroll controller/listener 해제.
+    horizontal.dispose();
+    vertical.dispose();
+    // 부모 lifecycle.
+    super.dispose();
+    // dispose 종료.
+  }
+
+  // 양축 scroll callback.
+  void onScroll() {
+    // attach 이전 안전 가로 offset.
+    final x = horizontal.hasClients ? horizontal.offset : 0;
+    // attach 이전 안전 세로 offset.
+    final y = vertical.hasClients ? vertical.offset : 0;
+    // 음수 overscroll 업무 처리 제외.
+    if (x < 0 || y < 0) return;
+    // scroll handler 종료.
+  }
+
+  // UTC 이동 없는 업무 날짜.
+  String day(DateTime d) =>
+      "${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}";
+  // 공통 filter 변경 callback.
+  void changed() {
+    // page 초기화.
+    page = 1;
+    // 이전 debounce 취소.
+    timer?.cancel();
+    // 300ms debounce.
+    timer = Timer(const Duration(milliseconds: 300), load);
+    // filter 종료.
+  }
+
+  // calendar dialog 비동기·nullable 선택.
+  Future<void> chooseDates() async {
+    // 공식 Material date range picker 범위.
+    final range = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2035),
+    );
+    // dispose/취소 후 state 변경 금지.
+    if (!mounted || range == null) return;
+    // 양쪽 날짜 ISO.
+    setState(() {
+      start = day(range.start);
+      end = day(range.end);
+    });
+    // 검색 trigger.
+    changed();
+    // calendar 종료.
+  }
+
+  // 비동기 HTTP 조회.
+  Future<void> load() async {
+    // 요청 epoch.
+    final n = ++epoch;
+    // Uri 반복 iterable multi select.
+    final p = <String, dynamic>{
+      'q': text.text,
+      'mode': mode,
+      'customer': [...customers, if (combo.isNotEmpty) combo],
+      'start': start,
+      'end': end,
+      'page': '$page',
+      'size': '$size',
+      'sort': sort,
+      'direction': direction,
+    };
+    // loopback 실습·운영 HTTPS 인증 gateway.
+    final uri = Uri.http('127.0.0.1:8765', '/api/search', p);
+    // 네트워크/parse 오류.
+    try {
+      // HTTP timeout.
+      final response = await client
+          .get(uri)
+          .timeout(const Duration(seconds: 15));
+      // HTTP 비성공·엔진 미설정 구분.
+      if (response.statusCode != 200) throw Exception('Search unavailable');
+      // JSON map parse.
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      // stale epoch/mounted 보호.
+      if (!mounted || n != epoch) return;
+      // grid/chart 함께 반영.
+      setState(() {
+        // List map 행 변환.
+        rows = (data['items'] as List)
+            .map((x) => Map<String, dynamic>.from(x as Map))
+            .toList();
+        // 전체 집계 list.
+        points = (data['series'] as List)
+            .map((x) => Map<String, dynamic>.from(x as Map))
+            .toList();
+        // 서버 total·오류 초기화.
+        total = data['total'] as int;
+        error = '';
+        // state 종료.
+      });
+      // 최신 실패만.
+    } catch (e) {
+      if (mounted && n == epoch) setState(() => error = 'Search unavailable');
+    }
+    // 조회 종료.
+  }
+
+  // 버튼 signed delta.
+  void nextPage(int delta) {
+    // 후보 page.
+    final target = page + delta;
+    // 서버 count 경계.
+    if (target < 1 || (target - 1) * size >= total) return;
+    // 페이지 갱신·조회.
+    setState(() => page = target);
+    load();
+    // paging 종료.
+  }
+
+  // gesture delta/slider 제한 px.
+  void resize(double delta) {
+    setState(() => width = (width + delta).clamp(80.0, 600.0).toDouble());
+  }
+
+  // grid 행 상세 ID.
+  Future<void> open(int id) async {
+    // backend 인가 상세.
+    final r = await client.get(Uri.http('127.0.0.1:8765', '/api/orders/$id'));
+    // context 살아있음·성공 확인.
+    if (!mounted || r.statusCode != 200) return;
+    // 상세 DTO decode.
+    final value = jsonDecode(r.body) as Map<String, dynamic>;
+    // Material popup builder·닫기 context.
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Detail'),
+        content: Text("${value['customer']} / ${value['amountMinor']}"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+    // 상세 종료.
+  }
+
+  // widget render.
+  @override
+  Widget build(BuildContext context) {
+    // AppBar·menu depth ExpansionTile·drawer.
+    return Scaffold(
+      appBar: AppBar(title: const Text('Orders')),
+      drawer: Drawer(
+        child: ListView(
+          children: [
+            ExpansionTile(
+              title: const Text('Operations'),
+              children: [
+                ListTile(
+                  title: const Text('Orders'),
+                  onTap: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      body: Column(
+        children: [
+          // 반응형 control wrap.
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              // input change/submit.
+              SizedBox(
+                width: 200,
+                child: TextField(
+                  controller: text,
+                  onChanged: (_) => changed(),
+                  onSubmitted: (_) => load(),
+                  decoration: const InputDecoration(labelText: 'Search'),
+                ),
+              ),
+              // 타입 select·nullable onChanged.
+              DropdownButton<String>(
+                value: mode,
+                items: ['sql', 'elastic', 'vector', 'hybrid']
+                    .map((v) => DropdownMenuItem(value: v, child: Text(v)))
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) {
+                    setState(() => mode = v);
+                    changed();
+                  }
+                },
+              ),
+              // Material multi 선택 Set add/remove.
+              ...['Kim', 'Lee'].map(
+                (v) => FilterChip(
+                  label: Text(v),
+                  selected: customers.contains(v),
+                  onSelected: (selected) {
+                    setState(
+                      () => selected ? customers.add(v) : customers.remove(v),
+                    );
+                    changed();
+                  },
+                ),
+              ),
+              // autocomplete optionsBuilder TextEditingValue·onSelected 문자열.
+              SizedBox(
+                width: 180,
+                child: Autocomplete<String>(
+                  optionsBuilder: (v) => ['Kim', 'Lee'].where(
+                    (x) => x.toLowerCase().contains(v.text.toLowerCase()),
+                  ),
+                  onSelected: (v) {
+                    setState(() => combo = v);
+                    changed();
+                  },
+                ),
+              ),
+              // 날짜 범위 picker button.
+              OutlinedButton(
+                onPressed: chooseDates,
+                child: Text(start.isEmpty ? 'Calendar' : '$start ~ $end'),
+              ),
+              // page size 선택·page 초기화.
+              DropdownButton<int>(
+                value: size,
+                items: [10, 25, 50]
+                    .map((v) => DropdownMenuItem(value: v, child: Text('$v')))
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) {
+                    setState(() => size = v);
+                    changed();
+                  }
+                },
+              ),
+              // 키보드/touch 폭 slider.
+              SizedBox(
+                width: 160,
+                child: Slider(
+                  value: width,
+                  min: 80,
+                  max: 600,
+                  onChanged: (v) => setState(() => width = v),
+                ),
+              ),
+              // 검색 버튼.
+              FilledButton(onPressed: load, child: const Text('Search')),
+              // toolbar 종료.
+            ],
+          ),
+          // 오류 텍스트.
+          Text(error),
+          // 가로세로 독립 scroll·DataTable.
+          Expanded(
+            child: Scrollbar(
+              controller: vertical,
+              child: SingleChildScrollView(
+                controller: vertical,
+                child: Scrollbar(
+                  controller: horizontal,
+                  notificationPredicate: (n) =>
+                      n.metrics.axis == Axis.horizontal,
+                  child: SingleChildScrollView(
+                    controller: horizontal,
+                    scrollDirection: Axis.horizontal,
+                    child: DataTable(
+                      // 정렬 표시.
+                      sortColumnIndex: sort == 'customer' ? 0 : null,
+                      sortAscending: direction == 'asc',
+                      // 헤더 drag 폭·sort index/ascending.
+                      columns: [
+                        DataColumn(
+                          label: GestureDetector(
+                            onHorizontalDragUpdate: (d) => resize(d.delta.dx),
+                            child: SizedBox(
+                              width: width,
+                              child: const Text('Customer'),
+                            ),
+                          ),
+                          onSort: (_, asc) {
+                            sort = 'customer';
+                            direction = asc ? 'asc' : 'desc';
+                            changed();
+                          },
+                        ),
+                        const DataColumn(label: Text('Day')),
+                        const DataColumn(label: Text('Amount')),
+                      ],
+                      // DataRow/DataCell 변환·상세 event.
+                      rows: rows
+                          .map(
+                            (r) => DataRow(
+                              cells: [
+                                DataCell(
+                                  SizedBox(
+                                    width: width,
+                                    child: Text(
+                                      "${r['customer']}",
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  onTap: () => open(r['id'] as int),
+                                ),
+                                DataCell(Text("${r['day']}")),
+                                DataCell(Text("${r['amountMinor']}")),
+                              ],
+                            ),
+                          )
+                          .toList(),
+                      // grid wrapper 종료.
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // fl_chart 일별 집계 bar group·운영 x 라벨.
+          SizedBox(
+            height: 180,
+            child: BarChart(
+              BarChartData(
+                barGroups: [
+                  for (int i = 0; i < points.length; i++)
+                    BarChartGroupData(
+                      x: i,
+                      barRods: [
+                        BarChartRodData(
+                          toY: (points[i]['count'] as num).toDouble(),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+          // 서버 total 페이지·null 버튼 비활성.
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              TextButton(
+                onPressed: page > 1 ? () => nextPage(-1) : null,
+                child: const Text('Previous'),
+              ),
+              Text('$page / ${(total / size).ceil()}'),
+              TextButton(
+                onPressed: page * size < total ? () => nextPage(1) : null,
+                child: const Text('Next'),
+              ),
+            ],
+          ),
+          // Scaffold 종료.
+        ],
+      ),
+    );
+    // build 종료.
+  }
+
+  // State 클래스 종료.
+}
+```
+
+
+### 이벤트 검증 체크리스트
+
+인입/이탈·빠른 route 변경·click/double-click·pointerdown/move/up/cancel·Enter/Escape/Tab·focus/blur·compositionstart/end(한글 IME)·input/change/submit/reset·checkbox/multi select·dropdown/combo·날짜 범위 오류/빈값·첫/마지막 페이지·정렬 양방향·폭 min/max·가로세로 scroll/가상화·loading/error/empty/stale·chart drill-down/resize·upload progress/cancel·download·import/export·dashboard 전체 합계·tenant 일치. API 단위 테스트만으로 프레임워크/런타임 UI E2E 통과 가정 금지.
+
+
+### Flutter 메뉴 tree·route 이벤트 메서드
+
+```dart
+// 불변 메뉴 DTO 클래스.
+class MenuNode {
+  // 보이는 메뉴명.
+  final String label;
+  // nullable leaf route.
+  final String? path;
+  // 선택 permission key.
+  final String? permission;
+  // 중첩 menu list.
+  final List<MenuNode> children;
+  // named 선택 생성자·기본 빈 children.
+  const MenuNode(
+    this.label, {
+    this.path,
+    this.permission,
+    this.children = const [],
+  });
+  // DTO 종료.
+}
+
+// 재귀 widget builder·사전 cycle 검사.
+Widget renderMenu(BuildContext context, MenuNode node, Set<String> granted) {
+  // 미인가 menu 숨김·API 별도 인가.
+  if (node.permission != null && !granted.contains(node.permission))
+    return const SizedBox.shrink();
+  // leaf click 등록 named route.
+  if (node.path != null)
+    return ListTile(
+      title: Text(node.label),
+      onTap: () => Navigator.pushNamed(context, node.path!),
+    );
+  // branch ExpansionTile·depth.
+  return ExpansionTile(
+    title: Text(node.label),
+    children: node.children
+        .map((c) => renderMenu(context, c, granted))
+        .toList(),
+  );
+  // 재귀 종료.
+}
+```
+
+
+## 리포트 생성 버튼, 비동기 상태 조회 및 XLSX 다운로드 실습
+
+로컬 `hands-on-labs/professional-screen/server.py` 를 실행한다. POST /api/reports는 검증된 검색조건으로 최대 1,000개의 테넌트 범위 전체 행을 스냅샷하여 작업을 등록하고 202 및 id를 반환한다. GET /api/reports/{id}에서 QUEUED/RUNNING/READY/FAILED 상태를 확인하고, READY일 때 GET /api/reports/{id}/content에서 XLSX를 받는다. 동일한 Idempotency-Key와 동일한 필터는 같은 작업을 반환하며 다른 필터는 409를 반환한다. 화면 이탈 시 로컬 폴링만 중단한다(서버 작업 취소와 구분). 최대 16개 작업의 메모리 기반 실습이며 서버 재시작 시 소멸한다. CSV/PDF, 지속성 큐, 실제 인증·권한·보존 기간은 별도 운영 구현이 필요하다. Elastic/vector 모드 리포트는 연결되지 않은 SQL 리포트로 대체하지 않는다.
+
+### 프레임워크 컴포넌트 및 등록 방법
+`report_button.dart`
+
+```dart
+import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:file_picker/file_picker.dart';
+import 'package:uuid/uuid.dart';
+
+// Typed widget contract: the parent supplies endpoint and selected filters.
+class ReportButton extends StatefulWidget {
+  final Uri baseUri;
+  final Map<String, dynamic> filters;
+  const ReportButton({super.key, required this.baseUri, required this.filters});
+
+  @override
+  State<ReportButton> createState() => _ReportButtonState();
+}
+
+class _ReportButtonState extends State<ReportButton> {
+  http.Client? active;
+  String status = '';
+  String fingerprint = '';
+  String retryKey = '';
+
+  // Only a verified report ID is used to construct the content endpoint.
+  Uri endpoint(String path) => widget.baseUri.resolve(path);
+
+  Future<void> start() async {
+    if (active != null) return;
+    final body = jsonEncode({...widget.filters, 'format': 'XLSX'});
+    // Generate one key per logical report request; preserve key when retrying.
+    if (fingerprint != body || retryKey.isEmpty) {
+      fingerprint = body;
+      retryKey = const Uuid().v4();
+    }
+    final client = http.Client();
+    active = client;
+    setState(() => status = 'QUEUED');
+    try {
+      // JSON submission, not a GET of only visible table rows.
+      final accepted = await client
+          .post(
+            endpoint('/api/reports'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Idempotency-Key': retryKey,
+            },
+            body: body,
+          )
+          .timeout(const Duration(seconds: 10));
+      if (accepted.statusCode != 202) throw StateError('Report rejected');
+      final job = jsonDecode(accepted.body) as Map<String, dynamic>;
+      final id = job['id'];
+      if (id is! String || !RegExp(r'^[0-9a-f-]{36}$').hasMatch(id)) {
+        throw FormatException('Invalid report ID');
+      }
+      final deadline = DateTime.now().add(const Duration(seconds: 60));
+      var delay = 250;
+      while (mounted &&
+          identical(active, client) &&
+          DateTime.now().isBefore(deadline)) {
+        final response = await client
+            .get(endpoint('/api/reports/$id'))
+            .timeout(const Duration(seconds: 5));
+        if (response.statusCode != 200) throw StateError('Status failed');
+        final result = jsonDecode(response.body) as Map<String, dynamic>;
+        if (result['id'] != id) throw FormatException('Invalid response ID');
+        final state = result['status'];
+        if (!['QUEUED', 'RUNNING', 'READY', 'FAILED'].contains(state)) {
+          throw FormatException('Invalid report state');
+        }
+        if (!mounted || !identical(active, client)) return;
+        setState(() => status = state as String);
+        if (state == 'FAILED') throw StateError('Report failed');
+        if (state == 'READY') {
+          final binary = await client
+              .get(endpoint('/api/reports/$id/content'))
+              .timeout(const Duration(seconds: 10));
+          if (binary.statusCode != 200 ||
+              binary.bodyBytes.length > 1024 * 1024) {
+            throw StateError('Invalid report data');
+          }
+          if (!mounted || !identical(active, client)) return;
+          // File picker writes the downloaded XLSX on the supported platform.
+          final saved = await FilePicker.saveFile(
+            fileName: 'report.xlsx',
+            bytes: binary.bodyBytes,
+          );
+          if (mounted && identical(active, client)) {
+            if (saved != null) retryKey = '';
+            setState(
+              () => status = saved == null ? 'Save cancelled' : 'Report saved',
+            );
+          }
+          return;
+        }
+        // Bound polling volume; stop on widget disposal or explicit cancel.
+        await Future<void>.delayed(Duration(milliseconds: delay));
+        delay = (delay * 2).clamp(250, 2000).toInt();
+      }
+      if (mounted && identical(active, client)) {
+        setState(() => status = 'Polling timeout; retry safely');
+      }
+    } catch (_) {
+      if (mounted && identical(active, client)) {
+        setState(() => status = 'Report unavailable; retry safely');
+      }
+    } finally {
+      client.close();
+      if (mounted && identical(active, client)) {
+        setState(() => active = null);
+      }
+    }
+  }
+
+  // Closing this client's connection stops local waiting; job may continue.
+  void stop() {
+    active?.close();
+    setState(() {
+      active = null;
+      status = 'Stopped waiting; server job may continue';
+    });
+  }
+
+  @override
+  void dispose() {
+    active?.close();
+    active = null;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      // Disable duplicate clicks while the current request is being handled.
+      FilledButton(
+        onPressed: active == null ? start : null,
+        child: const Text('Generate report'),
+      ),
+      TextButton(
+        onPressed: active != null ? stop : null,
+        child: const Text('Stop waiting'),
+      ),
+      Semantics(liveRegion: true, child: Text(status)),
+    ],
+  );
+}
+```
+
+```dart
+// Add http, file_picker and uuid to pubspec and import report_button.dart.
+// Insert inside the parent's build() using the current search fields.
+ReportButton(
+  baseUri: Uri.parse('http://127.0.0.1:8765'),
+  filters: {'q': text.text, 'customers': customers.toList(), 'start': start, 'end': end},
+)
+```
+
+검증: 준비/실행/실패/재시도/화면 이탈과 테넌트 격리, 다운로드 응답 및 실제 저장 파일 검증. Flutter의 실제 SDK 빌드와 플랫폼별 파일 저장은 별도로 테스트한다.
+
+
+### SQL / Elasticsearch / Vector DB 검색 어댑터 연결
+
+화면 이벤트 코드는 기존 `mode` 파라미터를 사용한다. 인증된 API 서버가 mode 별 어댑터를 선택하고, SQL은 bind parameter와 인덱스, Elasticsearch는 text/keyword/date mapping 및 tenant/date filter, Vector DB는 서버 임베딩 모델과 tenant payload filter를 적용한다. Elasticsearch 운영 환경에서는 서버가 신뢰할 수 있는 endpoint와 서비스 계정으로 검색 요청을 전송하고 PIT + search_after를 서명된 cursor로 소유한다. Qdrant 예시는 실제 in-memory collection에서 동작하며 고정된 합성 벡터를 사용한다. Hybrid는 중복된 ID를 RRF로 결합한 후 원본 DB에서 권한을 재검증한다. 외부 Elasticsearch 클러스터 및 embedding API는 이 실습에 연결되어 있지 않으며 화면 API는 미설정 mode에 501을 반환한다. 검색 방식별 total/score/cursor의 의미를 동일하게 가정하지 않는다.
+
+`hands-on-labs/professional-screen/search_adapters.py`
+
+```python
+"""Search adapter contracts; SQL screen API stays separate from unconfigured services."""
+from datetime import date
+
+
+def elastic_body(tenant, query, start, end, customers, after=None, size=25):
+    # Tenant is derived from authenticated server identity, not a browser parameter.
+    if not tenant or len(query) > 100 or not 1 <= size <= 100 or len(customers) > 20:
+        raise ValueError("invalid search")
+    first = date.fromisoformat(start)
+    last = date.fromisoformat(end)
+    if first > last or (last-first).days > 365:
+        raise ValueError("invalid date range")
+    # Mapping contract: tenant_id/customer.keyword are keyword, day is date,
+    # order_id is a unique sortable numeric field, customer/body are text.
+    filters = [
+        {"term": {"tenant_id": tenant}},
+        {"range": {"day": {"gte": start, "lte": end}}},
+    ]
+    if customers:
+        filters.append({"terms": {"customer.keyword": list(customers)}})
+    must = [{"multi_match": {"query": query, "fields": ["customer", "body"]}}] if query else [
+        {"match_all": {}}
+    ]
+    body = {
+        "query": {"bool": {"filter": filters, "must": must}},
+        "size": size,
+        # Stable tie-breaker for server-owned PIT + search_after cursor.
+        "sort": [{"_score": "desc"}, {"order_id": "asc"}],
+        "track_total_hits": True,
+        "aggs": {"daily": {
+            "date_histogram": {"field": "day", "calendar_interval": "day"},
+            "aggs": {"amountMinor": {"sum": {"field": "amount_minor"}}},
+        }},
+    }
+    # Decode/validate signed server cursor with PIT, tenant and filter fingerprint first.
+    if after is not None:
+        if not isinstance(after, list) or len(after) != 2:
+            raise ValueError("invalid cursor")
+        body["search_after"] = after
+    return body
+
+
+def vector_hits(client, tenant, embedding, customers, top_k=25):
+    # The server embeds search text with exactly the indexed model/dimension.
+    from qdrant_client import models
+    if not tenant or not 1 <= top_k <= 100 or len(customers) > 20:
+        raise ValueError("invalid vector search")
+    # Apply tenant constraint before nearest-neighbour ranking.
+    must = [models.FieldCondition(key="tenant_id", match=models.MatchValue(value=tenant))]
+    if customers:
+        must.append(models.FieldCondition(key="customer", match=models.MatchAny(any=list(customers))))
+    response = client.query_points(
+        collection_name="orders",
+        query=embedding,
+        query_filter=models.Filter(must=must),
+        limit=top_k,
+        with_payload=True,
+    )
+    # A vector top-k result is not an exact total of all SQL rows.
+    return [point.id for point in response.points]
+
+
+def reciprocal_rank_fusion(lexical, semantic, top_k=25, k=60):
+    # Merge already tenant-filtered lists of IDs; each input is a bounded ranking.
+    scores = {}
+    for ranking in (lexical, semantic):
+        for rank, item in enumerate(dict.fromkeys(ranking), 1):
+            scores[item] = scores.get(item, 0.0) + 1.0 / (k + rank)
+    # Deterministic tie breaker; re-authorize and hydrate IDs through source database.
+    return sorted(scores, key=lambda item: (-scores[item], str(item)))[:top_k]
+```

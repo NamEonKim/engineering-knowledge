@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from openpyxl import Workbook, load_workbook
+from reports import Reports, ReportConflict
 
 MAX_FILE = 1024 * 1024
 HEADERS = ("customer", "day", "amountMinor")
@@ -23,6 +24,7 @@ XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 class Store:
     def __init__(self, directory):
         self.root = Path(directory)
+        self.reports = Reports()
         self.db = sqlite3.connect(":memory:")
         self.db.executescript("""
         CREATE TABLE orders(id INTEGER PRIMARY KEY, tenant TEXT NOT NULL,
@@ -45,6 +47,53 @@ class Store:
         sql = f"SELECT id,customer,day,amount_minor FROM orders WHERE {where} ORDER BY {fields[sort]} {direction},id ASC LIMIT ? OFFSET ?"
         rows = self.db.execute(sql,(*args,1000 if all_rows else size,0 if all_rows else (page-1)*size)).fetchall()
         return {"items":[dict(zip(("id",*HEADERS),r)) for r in rows],"total":total}
+
+    def advanced_search(self,tenant,q="",customers=(),start="",end="",page=1,size=25,sort="id",direction="asc",mode="sql",all_rows=False):
+        """One filtered snapshot for rows and daily dashboard aggregates."""
+        fields={"id":"id","customer":"customer","day":"day","amountMinor":"amount_minor"}
+        if mode not in ("sql","elastic","vector","hybrid") or len(q)>100 or not 1<=page<=10000 or not 1<=size<=100:
+            raise ValueError("query")
+        if sort not in fields or direction not in ("asc","desc") or len(customers)>20 or any(not 1<=len(c)<=100 for c in customers):
+            raise ValueError("filters")
+        for value in (start,end):
+            if value and date.fromisoformat(value).isoformat()!=value:raise ValueError("date")
+        if start and end and start>end:raise ValueError("date range")
+        if mode!="sql":raise NotImplementedError("search engine not configured")
+        conditions=["tenant=?"];args=[tenant]
+        if q:conditions.append("instr(lower(customer),lower(?))>0");args.append(q)
+        if customers:
+            conditions.append("customer IN ("+",".join("?" for _ in customers)+")");args.extend(customers)
+        if start:conditions.append("day>=?");args.append(start)
+        if end:conditions.append("day<=?");args.append(end)
+        where=" AND ".join(conditions)
+        total=self.db.execute(f"SELECT count(*) FROM orders WHERE {where}",args).fetchone()[0]
+        if all_rows and total > 1000:
+            raise ValueError("report limit")
+        limit, offset = (1000, 0) if all_rows else (size, (page - 1) * size)
+        items=self.db.execute(f"SELECT id,customer,day,amount_minor FROM orders WHERE {where} ORDER BY {fields[sort]} {direction},id ASC LIMIT ? OFFSET ?",(*args,limit,offset)).fetchall()
+        points=self.db.execute(f"SELECT day,count(*),sum(amount_minor) FROM orders WHERE {where} GROUP BY day ORDER BY day LIMIT 367",args).fetchall()
+        if len(points)>366:raise ValueError("dashboard range exceeds 366 buckets")
+        return {"items":[dict(zip(("id",*HEADERS),r)) for r in items],"total":total,
+                "series":[dict(zip(("day","count","amountMinor"),r)) for r in points],"mode":"sql"}
+
+    def create_report(self, tenant, key, body):
+        # Whitelist request keys and allow only the implemented format.
+        if not isinstance(body, dict) or set(body) - {
+            "format", "q", "customers", "start", "end", "sort", "direction"
+        } or body.get("format") != "XLSX":
+            raise ValueError("report format or filters")
+        filters = {k: body.get(k, default) for k, default in (
+            ("q", ""), ("start", ""), ("end", ""), ("sort", "id"), ("direction", "asc")
+        )}
+        if any(not isinstance(value, str) for value in filters.values()):
+            raise ValueError("report filter types")
+        customers = body.get("customers", [])
+        if not isinstance(customers, list) or any(not isinstance(c, str) for c in customers):
+            raise ValueError("customers")
+        filters["customers"] = tuple(customers)
+        # Capture all matching authorized rows, never only the visible page.
+        result = self.advanced_search(tenant, **filters, all_rows=True)
+        return self.reports.submit(tenant, key, filters, result["items"])
 
     def detail(self,tenant,order_id):
         row=self.db.execute("SELECT id,customer,day,amount_minor FROM orders WHERE tenant=? AND id=?",(tenant,order_id)).fetchone()
@@ -118,6 +167,16 @@ def filters(query):
     return {"q":p.get("q",[""])[0],"sort":p.get("sort",["id"])[0],"direction":p.get("direction",["asc"])[0],
             "page":int(p.get("page",["1"])[0]),"size":int(p.get("size",["25"])[0])}
 
+def advanced_filters(query):
+    p=parse_qs(query,keep_blank_values=True,max_num_fields=35)
+    allowed={"q","customer","start","end","page","size","sort","direction","mode"}
+    if set(p)-allowed or any(len(v)!=1 for k,v in p.items() if k!="customer"):
+        raise ValueError("query")
+    first=lambda key,default:p.get(key,[default])[0]
+    return {"q":first("q",""),"customers":tuple(p.get("customer",[])),"start":first("start",""),
+            "end":first("end",""),"page":int(first("page","1")),"size":int(first("size","25")),
+            "sort":first("sort","id"),"direction":first("direction","asc"),"mode":first("mode","sql")}
+
 def multipart(handler):
     length=int(handler.headers.get("Content-Length","0"))
     if not 0<length<=MAX_FILE+8192:raise ValueError("request size")
@@ -145,12 +204,19 @@ class Handler(BaseHTTPRequestHandler):
         url=urlsplit(self.path);store=self.server.store;tenant="a"  # fixed local synthetic principal
         try:
             if url.path=="/api/orders":self.output(200,store.search(tenant,**filters(url.query)))
+            elif url.path=="/api/search":self.output(200,store.advanced_search(tenant,**advanced_filters(url.query)))
             elif url.path=="/api/orders/export":self.output(200,store.export(tenant,**filters(url.query)),XLSX,"orders.xlsx")
+            elif re.fullmatch(r"/api/reports/[0-9a-f-]{36}",url.path):
+                self.output(200,store.reports.status(tenant,url.path.split("/")[-1]))
+            elif re.fullmatch(r"/api/reports/[0-9a-f-]{36}/content",url.path):
+                self.output(200,store.reports.download(tenant,url.path.split("/")[-2]),XLSX,"report.xlsx")
             elif re.fullmatch(r"/api/orders/\d+",url.path):self.output(200,store.detail(tenant,int(url.path.rsplit("/",1)[1])))
             elif re.fullmatch(r"/api/documents/[0-9a-f-]{36}/content",url.path):
                 name,data=store.download(tenant,url.path.split("/")[-2]);self.output(200,data,"application/octet-stream",name)
             else:self.output(404,{"error":"not found"})
+        except NotImplementedError:self.output(501,{"error":"search engine not configured"})
         except LookupError:self.output(404,{"error":"not found"})
+        except ReportConflict:self.output(409,{"error":"report not ready"})
         except (ValueError,OverflowError):self.output(400,{"error":"invalid query"})
 
     def do_POST(self):
@@ -161,11 +227,24 @@ class Handler(BaseHTTPRequestHandler):
             self.output(403,{"error":"origin"});return
         try:
             path=urlsplit(self.path).path
+            if path == "/api/reports":
+                if self.headers.get_content_type() != "application/json":
+                    self.output(415, {"error": "JSON required"})
+                    return
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= 8192:
+                    raise ValueError("report JSON size")
+                body = json.loads(self.rfile.read(length))
+                job = self.server.store.create_report("a", self.headers.get("Idempotency-Key"), body)
+                self.output(202, job)
+                return
             if path not in ("/api/documents","/api/orders/import"):self.output(404,{"error":"not found"});return
             name,data=multipart(self)
             if path=="/api/documents":self.output(201,self.server.store.upload("a",name,data))
             elif not name.lower().endswith(".xlsx"):self.output(415,{"error":"xlsx required"})
             else:self.output(200,self.server.store.import_xlsx("a",data))
+        except ReportConflict:
+            self.output(409, {"error": "idempotency conflict"})
         except Exception:
             # Demo intentionally uses generic message; production log classified exception with trace ID.
             self.output(400,{"error":"invalid upload"})
@@ -175,6 +254,7 @@ class ScreenServer(HTTPServer):
         super().__init__(address,Handler)
         self.store=Store(directory)
     def server_close(self):
+        self.store.reports.close()
         self.store.db.close()
         super().server_close()
 

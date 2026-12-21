@@ -306,20 +306,35 @@ JDK 21 or later; save as Orders.java, `java Orders.java`. Expected 12.50. Learn 
 ### Coding exercise
 
 ```java
+// DOC: Import or declare the named module, namespace or standard-library dependency.
 import java.util.*;
+// DOC: Import or declare the named module, namespace or standard-library dependency.
 import java.math.BigDecimal;
+// DOC: Declare typed order/request value object; fields define its data contract.
 class Orders {
+  // DOC: Declare typed order/request value object; fields define its data contract.
   record Order(int id, BigDecimal amount) {}
+  // DOC: Executable entry point; initialize and invoke business example here.
   public static void main(String[] args) {
+    // DOC: Convert textual input to numeric ID; check invalid type/range before use.
     int id = Integer.parseInt("42");
+    // DOC: Initialize ordered collection of order data with declared element shape.
     List<Order> rows = new ArrayList<>();
+    // DOC: Add/update element with the supplied key/value or pointer parameter.
     rows.add(new Order(id, new BigDecimal("12.50")));
+    // DOC: Construct key-to-value index for direct lookup rather than repeated linear scans.
     Map<Integer, Order> index = new HashMap<>();
+    // DOC: Iterate bounded collection/stream; each iteration binds current element.
     for (Order o : rows) index.put(o.id(), o);
+    // DOC: Transform/filter collection via callback; avoid mutation of input while iterating.
     BigDecimal total = rows.stream().map(Order::amount)
+        // DOC: Reduce rows into aggregate total using numeric type appropriate to amount.
         .reduce(BigDecimal.ZERO, BigDecimal::add);
+    // DOC: Look up key existence before reading corresponding value.
     if (index.containsKey(id)) System.out.println(total);
+  // DOC: Close the current class, function or expression scope.
   }
+// DOC: Close the current class, function or expression scope.
 }
 ```
 
@@ -381,94 +396,106 @@ Official references: https://dev.java/learn/ · https://docs.spring.io/spring-fr
 Save OrderLayers.java and run java OrderLayers.java. JDK-only teaching controller boundary, not a running Spring server. Tenant is trusted adapter argument. Group by customer then page sorted groups.
 
 ```java
+// Import collection, comparator and Objects helpers; prefer explicit imports in production.
 import java.util.*;
+// Single launchable source file, default package for lab.
 class OrderLayers {
-    record Query(int page, int size, String q) {}
-    record Money(long minor) {
-        Money { if (minor < 0) throw new IllegalArgumentException("negative"); }
+  // Request DTO: zero-based page and literal search.
+  record Query(int page, int size, String q) {}
+  // VO: fixed minor currency unit, immutable record.
+  record Money(long minor) {
+    // Compact constructor checks invariant before assignment.
+    Money {
+      if (minor < 0)
+        throw new IllegalArgumentException("negative");
     }
-    record Row(String tenant, String customer, Money amount) {}
-    record Item(String customer, long amountMinor) {}
-    record Page(List<Item> items, int total) {}
-    interface Repository { List<Row> findByTenant(String tenant); }
-    interface Service { Page search(String tenant, Query request); }
-    static final class ServiceImpl implements Service {
-        private final Repository repo;
-        ServiceImpl(Repository repo) { this.repo=Objects.requireNonNull(repo); }
-        public Page search(String tenant, Query request) {
-            if (request.page()<0 || request.page()>1000 || request.size()<1 || request.size()>100) throw new IllegalArgumentException("page");
-            String q=Objects.requireNonNull(request.q()).strip();
-            Map<String,Long> totals=new HashMap<>();
-            for (Row row:repo.findByTenant(tenant)) {
-                if (!row.tenant().equals(tenant) || !row.customer().contains(q)) continue;
-                totals.merge(row.customer(),row.amount().minor(),Math::addExact);
-            }
-            List<Item> ordered=new ArrayList<>();
-            for (var e:totals.entrySet()) ordered.add(new Item(e.getKey(),e.getValue()));
-            ordered.sort(Comparator.comparing(Item::customer));
-            int from=Math.min(ordered.size(),request.page()*request.size());
-            int to=Math.min(ordered.size(),from+request.size());
-            return new Page(List.copyOf(ordered.subList(from,to)),ordered.size());
-        }
+    // End value object.
+  }
+  // Internal entity-like row scoped to tenant.
+  record Row(String tenant, String customer, Money amount) {}
+  // Response DTO hides tenant and internal VO.
+  record Item(String customer, long amountMinor) {}
+  // Page envelope, total before paging.
+  record Page(List<Item> items, int total) {}
+  // Persistence contract receives authenticated tenant.
+  interface Repository {
+    List<Row> findByTenant(String tenant);
+  }
+  // Use case interface returns response DTO.
+  interface Service {
+    Page search(String tenant, Query request);
+  }
+  // Stateless implementation; final class, implements contract.
+  static final class ServiceImpl implements Service {
+    // Private constructor-injected reference.
+    private final Repository repo;
+    // this field vs parameter; reject null.
+    ServiceImpl(Repository repo) {
+      this.repo = Objects.requireNonNull(repo);
     }
-    record Controller(Service service) {
-        Page get(String principalTenant,int page,int size,String q) {
-            return service.search(principalTenant,new Query(page,size,q));
-        }
+    // Public override with trusted tenant and request DTO.
+    public Page search(String tenant, Query request) {
+      // Short-circuit validation before integer arithmetic.
+      if (request.page() < 0 || request.page() > 1000 || request.size() < 1
+          || request.size() > 100)
+        throw new IllegalArgumentException("page");
+      // Validate nonnull and trim search text.
+      String q = Objects.requireNonNull(request.q()).strip();
+      // Local hash map keyed by customer; expected O(1) lookup.
+      Map<String, Long> totals = new HashMap<>();
+      // Enhanced for traverses rows once.
+      for (Row row : repo.findByTenant(tenant)) {
+        // Extra tenant check, continue skips unmatched row.
+        if (!row.tenant().equals(tenant) || !row.customer().contains(q))
+          continue;
+        // merge(key,value,BiFunction) inserts or checked-adds.
+        totals.merge(row.customer(), row.amount().minor(), Math::addExact);
+        // Expected O(n) aggregation and O(k) groups memory.
+      }
+      // Growable list of response items for sorting.
+      List<Item> ordered = new ArrayList<>();
+      // Iterate entries directly; add DTO.
+      for (var e : totals.entrySet()) ordered.add(new Item(e.getKey(), e.getValue()));
+      // Method reference sorts by customer deterministically O(k log k).
+      ordered.sort(Comparator.comparing(Item::customer));
+      // Clamp zero-based offset to end.
+      int from = Math.min(ordered.size(), request.page() * request.size());
+      // Exclusive end index, last page short.
+      int to = Math.min(ordered.size(), from + request.size());
+      // Copy subList view to immutable response list; total is all groups.
+      return new Page(List.copyOf(ordered.subList(from, to)), ordered.size());
+      // Close search method.
     }
-    public static void main(String[] args) {
-        Repository repo=t->List.of(new Row("a","Kim",new Money(100)),new Row("a","Kim",new Money(200)),new Row("b","Kim",new Money(999)));
-        Page p=new Controller(new ServiceImpl(repo)).get("a",0,10,"Kim");
-        if(p.total()!=1||p.items().get(0).amountMinor()!=300) throw new AssertionError(p);
-        System.out.println("Java order layers OK");
+    // Close implementation.
+  }
+  // Inject service interface rather than concrete DB.
+  record Controller(Service service) {
+    // HTTP adapter passes trusted tenant and bound query params.
+    Page get(String principalTenant, int page, int size, String q) {
+      // Build DTO, delegate rules.
+      return service.search(principalTenant, new Query(page, size, q));
+      // Close controller method.
     }
+    // Close controller.
+  }
+  // Entry point, command-line String array.
+  public static void main(String[] args) {
+    // Fixture lambda deliberately contains other tenant to test defense.
+    Repository repo = t
+        -> List.of(new Row("a", "Kim", new Money(100)), new Row("a", "Kim", new Money(200)),
+            new Row("b", "Kim", new Money(999)));
+    // Wire three layers and request first page.
+    Page p = new Controller(new ServiceImpl(repo)).get("a", 0, 10, "Kim");
+    // Assert grouping and isolation.
+    if (p.total() != 1 || p.items().get(0).amountMinor() != 300)
+      throw new AssertionError(p);
+    // Test evidence.
+    System.out.println("Java order layers OK");
+    // End main.
+  }
+  // End class.
 }
 ```
-
-| Line | Explanation of the code |
-|---|---|
-| 1 | Import collection, comparator and Objects helpers; prefer explicit imports in production. |
-| 2 | Single launchable source file, default package for lab. |
-| 3 | Request DTO: zero-based page and literal search. |
-| 4 | VO: fixed minor currency unit, immutable record. |
-| 5 | Compact constructor checks invariant before assignment. |
-| 6 | End value object. |
-| 7 | Internal entity-like row scoped to tenant. |
-| 8 | Response DTO hides tenant and internal VO. |
-| 9 | Page envelope, total before paging. |
-| 10 | Persistence contract receives authenticated tenant. |
-| 11 | Use case interface returns response DTO. |
-| 12 | Stateless implementation; final class, implements contract. |
-| 13 | Private constructor-injected reference. |
-| 14 | this field vs parameter; reject null. |
-| 15 | Public override with trusted tenant and request DTO. |
-| 16 | Short-circuit validation before integer arithmetic. |
-| 17 | Validate nonnull and trim search text. |
-| 18 | Local hash map keyed by customer; expected O(1) lookup. |
-| 19 | Enhanced for traverses rows once. |
-| 20 | Extra tenant check, continue skips unmatched row. |
-| 21 | merge(key,value,BiFunction) inserts or checked-adds. |
-| 22 | Expected O(n) aggregation and O(k) groups memory. |
-| 23 | Growable list of response items for sorting. |
-| 24 | Iterate entries directly; add DTO. |
-| 25 | Method reference sorts by customer deterministically O(k log k). |
-| 26 | Clamp zero-based offset to end. |
-| 27 | Exclusive end index, last page short. |
-| 28 | Copy subList view to immutable response list; total is all groups. |
-| 29 | Close search method. |
-| 30 | Close implementation. |
-| 31 | Inject service interface rather than concrete DB. |
-| 32 | HTTP adapter passes trusted tenant and bound query params. |
-| 33 | Build DTO, delegate rules. |
-| 34 | Close controller method. |
-| 35 | Close controller. |
-| 36 | Entry point, command-line String array. |
-| 37 | Fixture lambda deliberately contains other tenant to test defense. |
-| 38 | Wire three layers and request first page. |
-| 39 | Assert grouping and isolation. |
-| 40 | Test evidence. |
-| 41 | End main. |
-| 42 | End class. |
 
 For large data use SQL GROUP BY, bound WHERE tenant_id=?, stable ORDER BY and LIMIT/OFFSET; count grouped rows separately. Loading all DB rows into memory is not a production pattern.
 
@@ -478,64 +505,68 @@ For large data use SQL GROUP BY, bound WHERE tenant_id=?, stable ORDER BY and LI
 Spring Boot project: controller/OrderController.java, service/OrderService.java, service/impl/OrderServiceImpl.java, dto/OrderQuery.java, vo/Money.java, repository/OrderRepository.java, config/SecurityConfig.java. Move earlier contract types into public package classes. Fragment assumes Spring Boot Web/JDBC/Security and app-defined verified TenantPrincipal, public DTOs and service.
 
 ```java
-import org.springframework.web.bind.annotation.*;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.stereotype.Repository;
+// Route and parameter binding annotations.
+// Typed list return.
 import java.util.List;
+// Prepared parameter binding and row mapping helper.
+import org.springframework.jdbc.core.JdbcTemplate;
+// Inject verified principal from security context.
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+// Marks persistence component for scanning.
+import org.springframework.stereotype.Repository;
+import org.springframework.web.bind.annotation.*;
+// Serializes DTO to JSON via message converter.
 @RestController
+// Class-level route prefix.
 @RequestMapping("/api/orders")
+// HTTP boundary, not business logic.
 class OrderController {
-    private final OrderService service;
-    OrderController(OrderService service){this.service=service;}
-    @GetMapping
-    OrderPage list(@AuthenticationPrincipal TenantPrincipal principal,
-        @RequestParam(defaultValue="0") int page,
-        @RequestParam(defaultValue="25") int size,
-        @RequestParam(defaultValue="") String q){
-        return service.search(principal.tenantId(),new OrderQuery(page,size,q));
-    }
+  // Interface dependency.
+  private final OrderService service;
+  // Constructor injection from Spring container.
+  OrderController(OrderService service) {
+    this.service = service;
+  }
+  // Handle GET method.
+  @GetMapping
+  // Custom verified principal; configure auth separately.
+  OrderPage list(@AuthenticationPrincipal TenantPrincipal principal,
+      // Integer query default 0, bad format produces 400.
+      @RequestParam(defaultValue = "0") int page,
+      // Default 25; service caps to 100.
+      @RequestParam(defaultValue = "25") int size,
+      // Optional literal search, validate length in service.
+      @RequestParam(defaultValue = "") String q) {
+    // Tenant from auth only; construct DTO and delegate.
+    return service.search(principal.tenantId(), new OrderQuery(page, size, q));
+    // End action.
+  }
+  // End controller.
 }
+// Component scan persistence bean.
 @Repository
+// SQL adapter.
 class JdbcOrders {
-    private final JdbcTemplate jdbc;
-    JdbcOrders(JdbcTemplate jdbc){this.jdbc=jdbc;}
-    List<OrderRow> find(String tenant,int limit,int offset){
-        return jdbc.query("SELECT id,amount_minor FROM orders WHERE tenant_id=? ORDER BY id LIMIT ? OFFSET ?",
-            (rs,i)->new OrderRow(rs.getLong("id"),rs.getLong("amount_minor")),tenant,limit,offset);
-    }
+  // Injected configured template; pool manages connections.
+  private final JdbcTemplate jdbc;
+  // Constructor injection.
+  JdbcOrders(JdbcTemplate jdbc) {
+    this.jdbc = jdbc;
+  }
+  // Service validates paging before call.
+  List<OrderRow> find(String tenant, int limit, int offset) {
+    // Fixed SQL with bound placeholders (PostgreSQL-like dialect).
+    return jdbc.query(
+        "SELECT id,amount_minor FROM orders WHERE tenant_id=? ORDER BY id LIMIT ? OFFSET ?",
+        // RowMapper receives result set and row index; values bind in order.
+        (rs, i)
+            -> new OrderRow(rs.getLong("id"), rs.getLong("amount_minor")),
+        tenant, limit, offset);
+    // End query.
+  }
+  // End repository.
 }
 ```
-
-| Line | Explanation of the code |
-|---|---|
-| 1 | Route and parameter binding annotations. |
-| 2 | Prepared parameter binding and row mapping helper. |
-| 3 | Inject verified principal from security context. |
-| 4 | Marks persistence component for scanning. |
-| 5 | Typed list return. |
-| 6 | Serializes DTO to JSON via message converter. |
-| 7 | Class-level route prefix. |
-| 8 | HTTP boundary, not business logic. |
-| 9 | Interface dependency. |
-| 10 | Constructor injection from Spring container. |
-| 11 | Handle GET method. |
-| 12 | Custom verified principal; configure auth separately. |
-| 13 | Integer query default 0, bad format produces 400. |
-| 14 | Default 25; service caps to 100. |
-| 15 | Optional literal search, validate length in service. |
-| 16 | Tenant from auth only; construct DTO and delegate. |
-| 17 | End action. |
-| 18 | End controller. |
-| 19 | Component scan persistence bean. |
-| 20 | SQL adapter. |
-| 21 | Injected configured template; pool manages connections. |
-| 22 | Constructor injection. |
-| 23 | Service validates paging before call. |
-| 24 | Fixed SQL with bound placeholders (PostgreSQL-like dialect). |
-| 25 | RowMapper receives result set and row index; values bind in order. |
-| 26 | End query. |
-| 27 | End repository. |
 
 Define OrderQuery(int page,int size,String q), OrderRow(long id,long amountMinor), OrderPage(List<OrderRow> items,long total) records; OrderService interface and @Service implementation, @Transactional as needed and ControllerAdvice for 400. TenantPrincipal custom type must be mapped by verified auth; do not trust client tenant header. MyBatis binds #{value}, not string substitution.
 
@@ -545,42 +576,79 @@ Define OrderQuery(int page,int size,String q), OrderRow(long id,long amountMinor
 Adapter excerpt: add Spring Web, Validation, Security, JDBC and Apache POI. ScreenService is an injected contract; implement it using the following repository/workbook examples. Principal must be mapped from verified authentication, never from request body. Configure multipart size caps at gateway and Spring.
 
 ```java
-record SearchDto(String q,int page,int size,String sort,String direction) {}
-record OrderVo(long id,String customer,String day,long amountMinor) {}
-record PageVo(java.util.List<OrderVo> items,long total) {}
-record UploadVo(String id,String status) {}
-interface ScreenService {PageVo page(String tenant,SearchDto q);OrderVo detail(String tenant,long id);UploadVo upload(String tenant,MultipartFile file) throws java.io.IOException;byte[] download(String tenant,String id) throws java.io.IOException;byte[] export(String tenant,SearchDto q) throws java.io.IOException;int importXlsx(String tenant,MultipartFile file) throws java.io.IOException;}
-@RestController @RequestMapping("/api")
+// Request DTO record with immutable fields; validate page >=1, size <=100, sort allowlist.
+record SearchDto(String q, int page, int size, String sort, String direction) {}
+// Response value record with exact minor units; immutable, not JPA entity.
+record OrderVo(long id, String customer, String day, long amountMinor) {}
+// List preserves order and count before pagination.
+record PageVo(java.util.List<OrderVo> items, long total) {}
+// Object ID and state; never return internal filesystem path.
+record UploadVo(String id, String status) {}
+// Service contract fixes six operations and checked I/O exceptions; implementation owns
+// transactions and auth scope.
+interface ScreenService {
+  PageVo page(String tenant, SearchDto q);
+  OrderVo detail(String tenant, long id);
+  UploadVo upload(String tenant, MultipartFile file) throws java.io.IOException;
+  byte[] download(String tenant, String id) throws java.io.IOException;
+  byte[] export(String tenant, SearchDto q) throws java.io.IOException;
+  int importXlsx(String tenant, MultipartFile file) throws java.io.IOException;
+}
+// Spring maps JSON by default; relative API prefix.
+@RestController
+@RequestMapping("/api")
+// Controller maps HTTP to service, no SQL or storage credentials.
 class ScreenController {
- private final ScreenService service; ScreenController(ScreenService service){this.service=service;}
- @GetMapping("/orders") PageVo page(@AuthenticationPrincipal AppPrincipal p,@ModelAttribute SearchDto q){return service.page(p.tenant(),q);}
- @GetMapping("/orders/{id}") OrderVo detail(@AuthenticationPrincipal AppPrincipal p,@PathVariable long id){return service.detail(p.tenant(),id);}
- @PostMapping(value="/documents",consumes="multipart/form-data") UploadVo upload(@AuthenticationPrincipal AppPrincipal p,@RequestParam("file") MultipartFile file)throws java.io.IOException{return service.upload(p.tenant(),file);}
- @GetMapping("/documents/{id}/content") ResponseEntity<byte[]> download(@AuthenticationPrincipal AppPrincipal p,@PathVariable String id)throws java.io.IOException{return attachment(service.download(p.tenant(),id),"document","application/octet-stream");}
- @GetMapping("/orders/export") ResponseEntity<byte[]> export(@AuthenticationPrincipal AppPrincipal p,@ModelAttribute SearchDto q)throws java.io.IOException{return attachment(service.export(p.tenant(),q),"orders.xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");}
- @PostMapping(value="/orders/import",consumes="multipart/form-data") java.util.Map<String,Integer> load(@AuthenticationPrincipal AppPrincipal p,@RequestParam("file") MultipartFile file)throws java.io.IOException{return java.util.Map.of("imported",service.importXlsx(p.tenant(),file));}
- private static ResponseEntity<byte[]> attachment(byte[] bytes,String name,String mime){return ResponseEntity.ok().header("Content-Disposition","attachment; filename="+name).contentType(MediaType.parseMediaType(mime)).body(bytes);}
+  // Constructor injection interface, final reference.
+  private final ScreenService service;
+  ScreenController(ScreenService service) {
+    this.service = service;
+  }
+  // Bind query fields to DTO; authenticated principal supplies tenant.
+  @GetMapping("/orders")
+  PageVo page(@AuthenticationPrincipal AppPrincipal p, @ModelAttribute SearchDto q) {
+    return service.page(p.tenant(), q);
+  }
+  // Path variable long conversion; scope lookup by tenant/id.
+  @GetMapping("/orders/{id}")
+  OrderVo detail(@AuthenticationPrincipal AppPrincipal p, @PathVariable long id) {
+    return service.detail(p.tenant(), id);
+  }
+  // File part named file; size and content validated by service.
+  @PostMapping(value = "/documents", consumes = "multipart/form-data")
+  UploadVo upload(@AuthenticationPrincipal AppPrincipal p,
+      @RequestParam("file") MultipartFile file) throws java.io.IOException {
+    return service.upload(p.tenant(), file);
+  }
+  // Only authorized ready bytes; explicit binary media type.
+  @GetMapping("/documents/{id}/content")
+  ResponseEntity<byte[]> download(@AuthenticationPrincipal AppPrincipal p,
+      @PathVariable String id) throws java.io.IOException {
+    return attachment(service.download(p.tenant(), id), "document", "application/octet-stream");
+  }
+  // Stream bounded workbook bytes with correct media type and safe filename.
+  @GetMapping("/orders/export")
+  ResponseEntity<byte[]> export(@AuthenticationPrincipal AppPrincipal p,
+      @ModelAttribute SearchDto q) throws java.io.IOException {
+    return attachment(service.export(p.tenant(), q), "orders.xlsx",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  }
+  // Return committed row count as JSON map.
+  @PostMapping(value = "/orders/import", consumes = "multipart/form-data")
+  java.util.Map<String, Integer> load(@AuthenticationPrincipal AppPrincipal p,
+      @RequestParam("file") MultipartFile file) throws java.io.IOException {
+    return java.util.Map.of("imported", service.importXlsx(p.tenant(), file));
+  }
+  // Bounded binary response; names are fixed constants, not raw user headers.
+  private static ResponseEntity<byte[]> attachment(byte[] bytes, String name, String mime) {
+    return ResponseEntity.ok()
+        .header("Content-Disposition", "attachment; filename=" + name)
+        .contentType(MediaType.parseMediaType(mime))
+        .body(bytes);
+  }
+  // End controller.
 }
 ```
-
-| Line | Explanation of the code |
-|---|---|
-| 1 | Request DTO record with immutable fields; validate page >=1, size <=100, sort allowlist. |
-| 2 | Response value record with exact minor units; immutable, not JPA entity. |
-| 3 | List preserves order and count before pagination. |
-| 4 | Object ID and state; never return internal filesystem path. |
-| 5 | Service contract fixes six operations and checked I/O exceptions; implementation owns transactions and auth scope. |
-| 6 | Spring maps JSON by default; relative API prefix. |
-| 7 | Controller maps HTTP to service, no SQL or storage credentials. |
-| 8 | Constructor injection interface, final reference. |
-| 9 | Bind query fields to DTO; authenticated principal supplies tenant. |
-| 10 | Path variable long conversion; scope lookup by tenant/id. |
-| 11 | File part named file; size and content validated by service. |
-| 12 | Only authorized ready bytes; explicit binary media type. |
-| 13 | Stream bounded workbook bytes with correct media type and safe filename. |
-| 14 | Return committed row count as JSON map. |
-| 15 | Bounded binary response; names are fixed constants, not raw user headers. |
-| 16 | End controller. |
 
 Required imports: org.springframework.web.bind.annotation.*, org.springframework.web.multipart.MultipartFile, org.springframework.http.*, org.springframework.security.core.annotation.AuthenticationPrincipal; AppPrincipal is application-defined. Implement validation defaults (page 1,size 25,sort id,direction asc,q empty) in DTO binder/service; map validation to 400 and missing tenant-scoped object to 404 via ControllerAdvice. For large files return StreamingResponseBody or authorized presigned URL.
 
@@ -590,39 +658,73 @@ Required imports: org.springframework.web.bind.annotation.*, org.springframework
 Independent implementation excerpts for ScreenServiceImpl methods. The examples use a validated DTO, injected JdbcTemplate, private Path root, and repository metadata methods. For JPA use Pageable with fixed Sort enum and a tenant-scoped specification; for MyBatis use #{value} binding and choose for identifiers, never raw user dollar substitution.
 
 ```java
-var order = java.util.Map.of("id","id","customer","customer","day","day","amountMinor","amount_minor").get(q.sort());
-if(order==null||!java.util.Set.of("asc","desc").contains(q.direction())||q.page()<1||q.page()>10000||q.size()<1||q.size()>100)throw new IllegalArgumentException("filter");
-var sql="SELECT id,customer,day,amount_minor FROM orders WHERE tenant=? AND POSITION(LOWER(?) IN LOWER(customer))>0 ORDER BY "+order+" "+q.direction()+",id ASC LIMIT ? OFFSET ?";
-var items=jdbc.query(sql,(rs,n)->new OrderVo(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getLong(4)),tenant,q.q(),q.size(),(q.page()-1)*q.size());
-var total=jdbc.queryForObject("SELECT COUNT(*) FROM orders WHERE tenant=? AND POSITION(LOWER(?) IN LOWER(customer))>0",Long.class,tenant,q.q());
-String key=java.util.UUID.randomUUID().toString();
-try(var in=file.getInputStream()){java.nio.file.Files.copy(in,root.resolve(key));}
-try(var book=new org.apache.poi.xssf.usermodel.XSSFWorkbook();var out=new java.io.ByteArrayOutputStream()){
- var sheet=book.createSheet("Orders");var header=sheet.createRow(0);header.createCell(0).setCellValue("customer");header.createCell(1).setCellValue("day");header.createCell(2).setCellValue("amountMinor");
- int n=1;for(var row:exportRows){var r=sheet.createRow(n++);r.createCell(0).setCellValue(row.customer());r.createCell(1).setCellValue(row.day());r.createCell(2).setCellValue(row.amountMinor());}
- book.write(out); byte[] xlsx=out.toByteArray();
+// Map lookup resolves only allowed column names; reject null.
+var order =
+    java.util.Map
+        .of("id", "id", "customer", "customer", "day", "day", "amountMinor", "amount_minor")
+        .get(q.sort());
+// Validate sort, range and paging before SQL construction.
+if (order == null || !java.util.Set.of("asc", "desc").contains(q.direction()) || q.page() < 1
+    || q.page() > 10000 || q.size() < 1 || q.size() > 100)
+  throw new IllegalArgumentException("filter");
+// PostgreSQL literal substring, allowlisted identifier and stable order; use same predicate in
+// count/export.
+var sql = "SELECT id,customer,day,amount_minor FROM orders WHERE tenant=? AND "
+          + "POSITION(LOWER(?) IN LOWER(customer))>0 ORDER BY "
+    + order + " " + q.direction() + ",id ASC LIMIT ? OFFSET ?";
+// JdbcTemplate RowMapper maps ResultSet and positional prepared values; list ordered by query.
+var items = jdbc.query(sql,
+    (rs, n)
+        -> new OrderVo(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getLong(4)),
+    tenant, q.q(), q.size(), (q.page() - 1) * q.size());
+// Count before page, same tenant and search predicate.
+var total = jdbc.queryForObject(
+    "SELECT COUNT(*) FROM orders WHERE tenant=? AND POSITION(LOWER(?) IN LOWER(customer))>0",
+    Long.class, tenant, q.q());
+// Generate unpredictable object identifier after size/type/scan policy.
+String key = java.util.UUID.randomUUID().toString();
+// Try-with-resources closes MultipartFile stream; private root, no original filename; enforce
+// bounded bytes before copy.
+try (var in = file.getInputStream()) {
+  java.nio.file.Files.copy(in, root.resolve(key));
 }
-try(var in=file.getInputStream();var book=org.apache.poi.ss.usermodel.WorkbookFactory.create(in)){
- for(var row:book.getSheetAt(0)){for(var cell:row){if(cell.getCellType()==org.apache.poi.ss.usermodel.CellType.FORMULA)throw new IllegalArgumentException("formula");}/* Validate exact header, types, ISO day, amounts and collect immutable DTOs. */}
+// Create OOXML workbook and binary output stream; close both automatically.
+try (var book = new org.apache.poi.xssf.usermodel.XSSFWorkbook();
+    var out = new java.io.ByteArrayOutputStream()) {
+  // Explicit header order and zero-based cell indices.
+  var sheet = book.createSheet("Orders");
+  var header = sheet.createRow(0);
+  header.createCell(0).setCellValue("customer");
+  header.createCell(1).setCellValue("day");
+  header.createCell(2).setCellValue("amountMinor");
+  // Bounded List iteration; setCellValue(String) is text, not setCellFormula. Integer amounts
+  // limited to exact safe range.
+  int n = 1;
+  for (var row : exportRows) {
+    var r = sheet.createRow(n++);
+    r.createCell(0).setCellValue(row.customer());
+    r.createCell(1).setCellValue(row.day());
+    r.createCell(2).setCellValue(row.amountMinor());
+  }
+  // Serialize actual XLSX bytes (return from export method).
+  book.write(out);
+  byte[] xlsx = out.toByteArray();
+  // Close resources.
+}
+// Open validated, bounded XLSX after package safety inspection; WorkbookFactory may accept
+// non-XLSX so enforce format separately.
+try (var in = file.getInputStream();
+    var book = org.apache.poi.ss.usermodel.WorkbookFactory.create(in)) {
+  // Detect formula before reading value; validate all rows and reject malformed workbook before
+  // write.
+  for (var row : book.getSheetAt(0)) {
+    for (var cell : row) {
+      if (cell.getCellType() == org.apache.poi.ss.usermodel.CellType.FORMULA)
+        throw new IllegalArgumentException("formula");
+    } /* Validate exact header, types, ISO day, amounts and collect immutable DTOs. */
+  }
+  // Close import workbook; invoke transactional JDBC batch update only after validation.
 }
 ```
-
-| Line | Explanation of the code |
-|---|---|
-| 1 | Map lookup resolves only allowed column names; reject null. |
-| 2 | Validate sort, range and paging before SQL construction. |
-| 3 | PostgreSQL literal substring, allowlisted identifier and stable order; use same predicate in count/export. |
-| 4 | JdbcTemplate RowMapper maps ResultSet and positional prepared values; list ordered by query. |
-| 5 | Count before page, same tenant and search predicate. |
-| 6 | Generate unpredictable object identifier after size/type/scan policy. |
-| 7 | Try-with-resources closes MultipartFile stream; private root, no original filename; enforce bounded bytes before copy. |
-| 8 | Create OOXML workbook and binary output stream; close both automatically. |
-| 9 | Explicit header order and zero-based cell indices. |
-| 10 | Bounded List iteration; setCellValue(String) is text, not setCellFormula. Integer amounts limited to exact safe range. |
-| 11 | Serialize actual XLSX bytes (return from export method). |
-| 12 | Close resources. |
-| 13 | Open validated, bounded XLSX after package safety inspection; WorkbookFactory may accept non-XLSX so enforce format separately. |
-| 14 | Detect formula before reading value; validate all rows and reject malformed workbook before write. |
-| 15 | Close import workbook; invoke transactional JDBC batch update only after validation. |
 
 These are method-body fragments, not one compilable method. Use @Transactional on import service with jdbc.batchUpdate("INSERT INTO orders(tenant,customer,day,amount_minor) VALUES(?,?,?,?)", listOfObjectArrays). Object upload: persist PENDING, hash and scan, transition READY, compensate on failure; download lookup by tenant/id/READY then Files.newInputStream or S3 getObject. POI ZIP security policies and validation of formulas, external links, exact columns and row count are mandatory.

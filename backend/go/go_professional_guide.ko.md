@@ -350,17 +350,45 @@ Go 설치, main.go 저장, `go run main.go`, 결과 최소 화폐 단위 1250. �
 ### 코딩 실습
 
 ```go
+// DOC: 명시 module/namespace/표준 library 의존성 선언.
 package main
-import ("fmt"; "strconv")
-type Order struct { ID int; Amount int64 }
+
+// DOC: 명시 module/namespace/표준 library 의존성 선언.
+import (
+	"fmt"
+	"strconv"
+)
+
+// DOC: 타입 주문/요청 VO 선언·필드 데이터 계약.
+type Order struct {
+	ID     int
+	Amount int64
+}
+
+// DOC: 프로그램 진입점, 초기화·예제 실행.
 func main() {
- id, err := strconv.Atoi("42")
- if err != nil { panic(err) }
- rows := []Order{{ID:id, Amount:1250}}
- index := make(map[int]Order)
- var total int64
- for _, row := range rows { index[row.ID] = row; total += row.Amount }
- if _, ok := index[id]; ok { fmt.Println(total) }
+	// DOC: 문자열 입력 숫자 ID 변환, 타입/범위 검사 후 사용.
+	id, err := strconv.Atoi("42")
+	// DOC: 변환 실패·정수 정확도·범위 검사 후 좁히기.
+	if err != nil {
+		panic(err)
+	}
+	// DOC: 명시 요소 타입의 순서 있는 주문 컬렉션 초기화.
+	rows := []Order{{ID: id, Amount: 1250}}
+	// DOC: 반복 선형검색 대신 key-value index 생성.
+	index := make(map[int]Order)
+	// DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
+	var total int64
+	// DOC: 행을 금액 타입에 맞춰 total 집계.
+	for _, row := range rows {
+		index[row.ID] = row
+		total += row.Amount
+	}
+	// DOC: 해당 값 접근 전 key 존재 검사.
+	if _, ok := index[id]; ok {
+		fmt.Println(total)
+	}
+	// DOC: 현재 class/function/expression scope 종료.
 }
 ```
 
@@ -395,102 +423,195 @@ Go는 작은 interface·컴포지션·명시 오류 반환. HTTP handler → ser
 Go SDK에서 go run order_layers.go. net/http httptest 실제 handler in-process 호출, 공개 listener 없음. tenant별 fixture repository.
 
 ```go
+// 실행 패키지 이름.
 package main
-import ("context";"encoding/json";"fmt";"net/http";"net/http/httptest";"sort";"strconv";"strings")
-type Query struct { Page int; Size int; Q string }
-type Money struct { minor int64 }
-func NewMoney(n int64)(Money,error){ if n<0{return Money{},fmt.Errorf("negative")};return Money{n},nil }
-type Row struct { Customer string; Amount Money }
-type Item struct { Customer string `json:"customer"`; Amount int64 `json:"amountMinor"` }
-type Page struct { Items []Item `json:"items"`; Total int `json:"total"` }
-type Repository interface { Rows(context.Context,string)([]Row,error) }
-type Service interface { Search(context.Context,string,Query)(Page,error) }
-type ServiceImpl struct { Repo Repository }
-func(s ServiceImpl) Search(ctx context.Context,tenant string,q Query)(Page,error){
- if q.Page<0||q.Page>1000||q.Size<1||q.Size>100||len(q.Q)>100{return Page{},fmt.Errorf("query")}
- rows,err:=s.Repo.Rows(ctx,tenant);if err!=nil{return Page{},err}
- totals:=make(map[string]int64)
- for _,row:=range rows {
-  if err:=ctx.Err();err!=nil{return Page{},err}
-  if !strings.Contains(row.Customer,q.Q){continue}
-  if row.Amount.minor<0||totals[row.Customer]>int64(^uint64(0)>>1)-row.Amount.minor{return Page{},fmt.Errorf("overflow")}
-  totals[row.Customer]+=row.Amount.minor
- }
- out:=make([]Item,0,len(totals))
- for k,v:=range totals{out=append(out,Item{k,v})}
- sort.Slice(out,func(i,j int)bool{return out[i].Customer<out[j].Customer})
- start:=min(len(out),q.Page*q.Size);end:=min(len(out),start+q.Size)
- return Page{out[start:end],len(out)},nil
+
+// context, JSON, HTTP, recorder, 정렬·파싱·검색 import.
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"sort"
+	"strconv"
+	"strings"
+)
+
+// 요청 DTO 정수 페이지·검색.
+type Query struct {
+	Page int
+	Size int
+	Q    string
 }
-type Controller struct { Service Service; Tenant func(*http.Request)(string,error) }
-func(c Controller) ServeHTTP(w http.ResponseWriter,r *http.Request){
- if r.Method!="GET"{http.Error(w,"method",405);return}
- tenant,err:=c.Tenant(r);if err!=nil{http.Error(w,"unauthorized",401);return}
- p,e:=strconv.Atoi(r.URL.Query().Get("page"));if e!=nil{http.Error(w,"page",400);return}
- z,e:=strconv.Atoi(r.URL.Query().Get("size"));if e!=nil{http.Error(w,"size",400);return}
- if p<0||p>1000||z<1||z>100||len(r.URL.Query().Get("q"))>100{http.Error(w,"query",400);return}
- result,err:=c.Service.Search(r.Context(),tenant,Query{p,z,r.URL.Query().Get("q")});if err!=nil{http.Error(w,"request failed",500);return}
- w.Header().Set("Content-Type","application/json")
- _=json.NewEncoder(w).Encode(result)
+
+// 소문자 private 필드 VO 생성 보호.
+type Money struct{ minor int64 }
+
+// 값/error 반환, 잘못된 금액 zero 값.
+func NewMoney(n int64) (Money, error) {
+	if n < 0 {
+		return Money{}, fmt.Errorf("negative")
+	}
+	return Money{n}, nil
 }
+
+// 내부 repository 행.
+type Row struct {
+	Customer string
+	Amount   Money
+}
+
+// 응답 DTO 필드, JSON 태그 응답 키 지정.
+type Item struct {
+	Customer string `json:"customer"`
+	Amount   int64  `json:"amountMinor"`
+}
+
+// 항목 slice 및 그룹 count.
+type Page struct {
+	Items []Item `json:"items"`
+	Total int    `json:"total"`
+}
+
+// 취소 ctx와 tenant 전달, 행/error 반환.
+type Repository interface {
+	Rows(context.Context, string) ([]Row, error)
+}
+
+// 구조적 서비스 계약.
+type Service interface {
+	Search(context.Context, string, Query) (Page, error)
+}
+
+// 구체 struct repo 주입.
+type ServiceImpl struct{ Repo Repository }
+
+// 값 receiver, context 및 DTO 인자.
+func (s ServiceImpl) Search(ctx context.Context, tenant string, q Query) (Page, error) {
+	// 업무 전 page/size/search 검증.
+	if q.Page < 0 || q.Page > 1000 || q.Size < 1 || q.Size > 100 || len(q.Q) > 100 {
+		return Page{}, fmt.Errorf("query")
+	}
+	// 다중 반환 대입, repo 오류 전파.
+	rows, err := s.Repo.Rows(ctx, tenant)
+	if err != nil {
+		return Page{}, err
+	}
+	// 지역 hash map, 누락 합계 0.
+	totals := make(map[string]int64)
+	// 인덱스 생략, 값 복사 순회.
+	for _, row := range rows {
+		// 반복마다 context 취소 검사.
+		if err := ctx.Err(); err != nil {
+			return Page{}, err
+		}
+		// 검색 불일치 건너뜀.
+		if !strings.Contains(row.Customer, q.Q) {
+			continue
+		}
+		// signed int64 덧셈 오버플로 전 검사; 음수 금지.
+		if row.Amount.minor < 0 || totals[row.Customer] > int64(^uint64(0)>>1)-row.Amount.minor {
+			return Page{}, fmt.Errorf("overflow")
+		}
+		// 키별 합산 기대 O(1).
+		totals[row.Customer] += row.Amount.minor
+		// 집계 반복 종료.
+	}
+	// 길이 0 용량 k 슬라이스.
+	out := make([]Item, 0, len(totals))
+	// map 순서 미정, append 반환 슬라이스 재대입.
+	for k, v := range totals {
+		out = append(out, Item{k, v})
+	}
+	// 비교 함수 i/j 인덱스로 고객 순서 정렬.
+	sort.Slice(out, func(i, j int) bool { return out[i].Customer < out[j].Customer })
+	// offset·끝 제한(Go 1.21+ min).
+	start := min(len(out), q.Page*q.Size)
+	end := min(len(out), start+q.Size)
+	// slice view·total 및 nil 오류 반환.
+	return Page{out[start:end], len(out)}, nil
+	// 서비스 종료.
+}
+
+// service와 인증 resolver 함수 주입.
+type Controller struct {
+	Service Service
+	Tenant  func(*http.Request) (string, error)
+}
+
+// net/http handler 인터페이스, writer 응답·request 포인터.
+func (c Controller) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	// 지원하지 않는 메서드 405.
+	if r.Method != "GET" {
+		http.Error(w, "method", 405)
+		return
+	}
+	// 인증 tenant resolver, query 사용 금지.
+	tenant, err := c.Tenant(r)
+	if err != nil {
+		http.Error(w, "unauthorized", 401)
+		return
+	}
+	// query page 파싱, 누락/오류 400.
+	p, e := strconv.Atoi(r.URL.Query().Get("page"))
+	if e != nil {
+		http.Error(w, "page", 400)
+		return
+	}
+	// size 동일 파싱.
+	z, e := strconv.Atoi(r.URL.Query().Get("size"))
+	if e != nil {
+		http.Error(w, "size", 400)
+		return
+	}
+	// 서비스 호출 전 입력 범위 확인.
+	if p < 0 || p > 1000 || z < 1 || z > 100 || len(r.URL.Query().Get("q")) > 100 {
+		http.Error(w, "query", 400)
+		return
+	}
+	// request 취소 전파, 백엔드 오류 일반 500.
+	result, err := c.Service.Search(r.Context(), tenant, Query{p, z, r.URL.Query().Get("q")})
+	if err != nil {
+		http.Error(w, "request failed", 500)
+		return
+	}
+	// 본문 전 content type 설정.
+	w.Header().Set("Content-Type", "application/json")
+	// JSON 한 값 스트리밍, 운영 쓰기 오류 응답 시작 후 로그.
+	_ = json.NewEncoder(w).Encode(result)
+	// handler 종료.
+}
+
+// 메모리 실습 repository.
 type Fixture struct{}
-func(Fixture) Rows(_ context.Context,t string)([]Row,error){ if t!="a"{return []Row{},nil};a,_:=NewMoney(100);b,_:=NewMoney(200);return []Row{{"Kim",a},{"Kim",b}},nil }
-func main(){
- c:=Controller{ServiceImpl{Fixture{}},func(_ *http.Request)(string,error){return "a",nil}}
- w:=httptest.NewRecorder();c.ServeHTTP(w,httptest.NewRequest("GET","/api/orders?page=0&size=25&q=Kim",nil))
- if w.Code!=200||!strings.Contains(w.Body.String(),""+`"amountMinor":300`){panic(w.Body.String())}
- fmt.Println("Go order layers OK")
+
+// tenant a fixture, 검증된 상수 생성 오류 무시 실습만.
+func (Fixture) Rows(_ context.Context, t string) ([]Row, error) {
+	if t != "a" {
+		return []Row{}, nil
+	}
+	a, _ := NewMoney(100)
+	b, _ := NewMoney(200)
+	return []Row{{"Kim", a}, {"Kim", b}}, nil
+}
+
+// 진입점 HTTP 검증 실행.
+func main() {
+	// in-process 합성 principal resolver, 운영 인증 아님.
+	c := Controller{ServiceImpl{Fixture{}}, func(_ *http.Request) (string, error) { return "a", nil }}
+	// 응답 recorder와 request 생성, handler 직접 호출.
+	w := httptest.NewRecorder()
+	c.ServeHTTP(w, httptest.NewRequest("GET", "/api/orders?page=0&size=25&q=Kim", nil))
+	// HTTP 직렬화와 합계 검증.
+	if w.Code != 200 || !strings.Contains(w.Body.String(), ""+`"amountMinor":300`) {
+		panic(w.Body.String())
+	}
+	// 성공 출력.
+	fmt.Println("Go order layers OK")
+	// main 종료.
 }
 ```
-
-| 줄 | 코드별 상세 설명 |
-|---|---|
-| 1 | 실행 패키지 이름. |
-| 2 | context, JSON, HTTP, recorder, 정렬·파싱·검색 import. |
-| 3 | 요청 DTO 정수 페이지·검색. |
-| 4 | 소문자 private 필드 VO 생성 보호. |
-| 5 | 값/error 반환, 잘못된 금액 zero 값. |
-| 6 | 내부 repository 행. |
-| 7 | 응답 DTO 필드, JSON 태그 응답 키 지정. |
-| 8 | 항목 slice 및 그룹 count. |
-| 9 | 취소 ctx와 tenant 전달, 행/error 반환. |
-| 10 | 구조적 서비스 계약. |
-| 11 | 구체 struct repo 주입. |
-| 12 | 값 receiver, context 및 DTO 인자. |
-| 13 | 업무 전 page/size/search 검증. |
-| 14 | 다중 반환 대입, repo 오류 전파. |
-| 15 | 지역 hash map, 누락 합계 0. |
-| 16 | 인덱스 생략, 값 복사 순회. |
-| 17 | 반복마다 context 취소 검사. |
-| 18 | 검색 불일치 건너뜀. |
-| 19 | signed int64 덧셈 오버플로 전 검사; 음수 금지. |
-| 20 | 키별 합산 기대 O(1). |
-| 21 | 집계 반복 종료. |
-| 22 | 길이 0 용량 k 슬라이스. |
-| 23 | map 순서 미정, append 반환 슬라이스 재대입. |
-| 24 | 비교 함수 i/j 인덱스로 고객 순서 정렬. |
-| 25 | offset·끝 제한(Go 1.21+ min). |
-| 26 | slice view·total 및 nil 오류 반환. |
-| 27 | 서비스 종료. |
-| 28 | service와 인증 resolver 함수 주입. |
-| 29 | net/http handler 인터페이스, writer 응답·request 포인터. |
-| 30 | 지원하지 않는 메서드 405. |
-| 31 | 인증 tenant resolver, query 사용 금지. |
-| 32 | query page 파싱, 누락/오류 400. |
-| 33 | size 동일 파싱. |
-| 34 | 서비스 호출 전 입력 범위 확인. |
-| 35 | request 취소 전파, 백엔드 오류 일반 500. |
-| 36 | 본문 전 content type 설정. |
-| 37 | JSON 한 값 스트리밍, 운영 쓰기 오류 응답 시작 후 로그. |
-| 38 | handler 종료. |
-| 39 | 메모리 실습 repository. |
-| 40 | tenant a fixture, 검증된 상수 생성 오류 무시 실습만. |
-| 41 | 진입점 HTTP 검증 실행. |
-| 42 | in-process 합성 principal resolver, 운영 인증 아님. |
-| 43 | 응답 recorder와 request 생성, handler 직접 호출. |
-| 44 | HTTP 직렬화와 합계 검증. |
-| 45 | 성공 출력. |
-| 46 | main 종료. |
 
 실제 PostgreSQL driver db.QueryContext(ctx, SQL tenant_id=$1, tenant); defer rows.Close(); rows.Next 반복, rows.Scan(&customer,&minor), rows.Err 확인. 트랜잭션 동일 Tx, 기한 제한. 폴더 internal/{transport/http,service,domain,repository}, cmd/api, migrations, config.
 
@@ -500,51 +621,140 @@ func main(){
 net/http Go 1.22+ route 패턴, PostgreSQL driver database/sql, Go toolchain 호환 Excelize v2 lock. 인증 context tenant·검증 SearchDTO·주입 db/storage 메서드 본문 조각; 단일 함수 아님.
 
 ```go
-type SearchDTO struct { Q string; Page, Size int; Sort, Direction string }
-type OrderVO struct { ID int64; Customer, Day string; AmountMinor int64 }
-type PageVO struct { Items []OrderVO; Total int64 }
-type Repository interface { Search(context.Context,string,SearchDTO)(PageVO,error); Detail(context.Context,string,int64)(OrderVO,error); Import(context.Context,string,[]OrderVO)error }
-mux.HandleFunc("GET /api/orders",h.Search); mux.HandleFunc("GET /api/orders/{id}",h.Detail)
-mux.HandleFunc("POST /api/documents",h.Upload); mux.HandleFunc("GET /api/documents/{id}/content",h.Download)
-mux.HandleFunc("GET /api/orders/export",h.Export); mux.HandleFunc("POST /api/orders/import",h.Import)
-allowed:=map[string]string{"id":"id","customer":"customer","day":"day","amountMinor":"amount_minor"}
-col,ok:=allowed[q.Sort]; if !ok || (q.Direction!="asc"&&q.Direction!="desc"){return errors.New("sort")}
-rows,err:=db.QueryContext(ctx,"SELECT id,customer,day,amount_minor FROM orders WHERE tenant=$1 AND POSITION(LOWER($2) IN LOWER(customer))>0 ORDER BY "+col+" "+q.Direction+",id ASC LIMIT $3 OFFSET $4",tenant,q.Q,q.Size,(q.Page-1)*q.Size);if err!=nil{return err};defer rows.Close()
-items:=[]OrderVO{};for rows.Next(){var v OrderVO;if err:=rows.Scan(&v.ID,&v.Customer,&v.Day,&v.AmountMinor);err!=nil{return err};items=append(items,v)};if err:=rows.Err();err!=nil{return err}
-r.Body=http.MaxBytesReader(w,r.Body,1<<20+8192);file,header,err:=r.FormFile("file");if err!=nil{http.Error(w,"bad upload",400);return};defer file.Close()
-data,err:=io.ReadAll(io.LimitReader(file,(1<<20)+1));if err!=nil||len(data)==0||len(data)>1<<20{http.Error(w,"file size",400);return}
-id:=generatedUUID; if err:=os.WriteFile(filepath.Join(privateRoot,id),data,0600);err!=nil{return err}
-f,err:=os.Open(filepath.Join(privateRoot,authorizedObjectKey));if err!=nil{return err};defer f.Close();w.Header().Set("Content-Disposition","attachment; filename=document");_,err=io.Copy(w,f)
-book:=excelize.NewFile();defer book.Close();sheet:=book.GetSheetName(0);if err:=book.SetSheetRow(sheet,"A1",&[]any{"customer","day","amountMinor"});err!=nil{return err}
-for i,v:=range exportRows{cell:=fmt.Sprintf("A%d",i+2);if err:=book.SetSheetRow(sheet,cell,&[]any{v.Customer,v.Day,v.AmountMinor});err!=nil{return err}}
-w.Header().Set("Content-Type","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");w.Header().Set("Content-Disposition","attachment; filename=orders.xlsx");if err:=book.Write(w);err!=nil{return err}
-imported,err:=excelize.OpenReader(bytes.NewReader(data),excelize.Options{UnzipSizeLimit:8<<20,UnzipXMLSizeLimit:2<<20});if err!=nil{return err};defer imported.Close()
-records,err:=imported.GetRows(imported.GetSheetName(0));if err!=nil{return err};if len(records)<2||len(records)>1001{return errors.New("row count")}
-tx,err:=db.BeginTx(ctx,nil);if err!=nil{return err};defer tx.Rollback();for _,v:=range validatedRows{if _,err:=tx.ExecContext(ctx,"INSERT INTO orders(tenant,customer,day,amount_minor) VALUES($1,$2,$3,$4)",tenant,v.Customer,v.Day,v.AmountMinor);err!=nil{return err}};return tx.Commit()
-```
+// 명시 query struct, strconv.Atoi 범위 검사.
+type SearchDTO struct {
+	Q               string
+	Page, Size      int
+	Sort, Direction string
+}
 
-| 줄 | 코드별 상세 설명 |
-|---|---|
-| 1 | 명시 query struct, strconv.Atoi 범위 검사. |
-| 2 | 값 struct, int64 최소단위, API json tag 추가. |
-| 3 | slice 순서 유지·페이지 전 total. |
-| 4 | context 취소·인증 tenant·error 명시 반환 저장소 계약. |
-| 5 | 메서드·path 라우팅 handler, r.PathValue("id"). |
-| 6 | 인증 middleware 범위 파일 route. |
-| 7 | 별도 XLSX route, 화면 grid export만 아님. |
-| 8 | 공개 이름→고정 SQL 식별자 map, 임의 sort 금지. |
-| 9 | map 값/존재 두 반환·방향 검사, 페이지 별도 검사. |
-| 10 | PostgreSQL bind·요청 context·rows defer close. |
-| 11 | Scan 포인터·slice append·iterator 오류 확인. |
-| 12 | multipart 전체 제한·file 필드·defer close, handler 후 temp 제거. |
-| 13 | limit+1 읽기·길이 검증, header.Filename 안내 metadata만. |
-| 14 | 생성 ID·비공개 권한, hash/state metadata 및 보상. |
-| 15 | tenant/id/READY 먼저 인가 후 private stream, copy 오류. |
-| 16 | workbook·sheet명·typed slice 헤더, 오류 확인. |
-| 17 | 제한 slice 반복·셀 저장, formula API 금지·정확 정수. |
-| 18 | HTTP writer XLSX, 헤더 송신 후 JSON 오류 불가. |
-| 19 | package 검증 후 제한 XLSX reader·압축확장 제한. |
-| 20 | 문자열 2차원 slice·헤더/행 검사, GetCellFormula 후 typed parse. |
-| 21 | 전체 행 검증 후 오류 rollback·단일 commit·context DB 취소. |
+// 값 struct, int64 최소단위, API json tag 추가.
+type OrderVO struct {
+	ID            int64
+	Customer, Day string
+	AmountMinor   int64
+}
+
+// slice 순서 유지·페이지 전 total.
+type PageVO struct {
+	Items []OrderVO
+	Total int64
+}
+
+// context 취소·인증 tenant·error 명시 반환 저장소 계약.
+type Repository interface {
+	Search(context.Context, string, SearchDTO) (PageVO, error)
+	Detail(context.Context, string, int64) (OrderVO, error)
+	Import(context.Context, string, []OrderVO) error
+}
+
+// 메서드·path 라우팅 handler, r.PathValue("id").
+mux.HandleFunc("GET /api/orders", h.Search)
+mux.HandleFunc("GET /api/orders/{id}", h.Detail)
+// 인증 middleware 범위 파일 route.
+mux.HandleFunc("POST /api/documents", h.Upload)
+mux.HandleFunc("GET /api/documents/{id}/content", h.Download)
+// 별도 XLSX route, 화면 grid export만 아님.
+mux.HandleFunc("GET /api/orders/export", h.Export)
+mux.HandleFunc("POST /api/orders/import", h.Import)
+// 공개 이름→고정 SQL 식별자 map, 임의 sort 금지.
+allowed := map[string]string{"id": "id", "customer": "customer", "day": "day", "amountMinor": "amount_minor"}
+// map 값/존재 두 반환·방향 검사, 페이지 별도 검사.
+col, ok := allowed[q.Sort]
+if !ok || (q.Direction != "asc" && q.Direction != "desc") {
+	return errors.New("sort")
+}
+// PostgreSQL bind·요청 context·rows defer close.
+rows, err := db.QueryContext(ctx, "SELECT id,customer,day,amount_minor FROM orders WHERE tenant=$1 AND POSITION(LOWER($2) IN LOWER(customer))>0 ORDER BY "+col+" "+q.Direction+",id ASC LIMIT $3 OFFSET $4", tenant, q.Q, q.Size, (q.Page-1)*q.Size)
+if err != nil {
+	return err
+}
+defer rows.Close()
+// Scan 포인터·slice append·iterator 오류 확인.
+items := []OrderVO{}
+for rows.Next() {
+	var v OrderVO
+	if err := rows.Scan(&v.ID, &v.Customer, &v.Day, &v.AmountMinor); err != nil {
+		return err
+	}
+	items = append(items, v)
+}
+if err := rows.Err(); err != nil {
+	return err
+}
+// multipart 전체 제한·file 필드·defer close, handler 후 temp 제거.
+r.Body = http.MaxBytesReader(w, r.Body, 1<<20+8192)
+file, header, err := r.FormFile("file")
+if err != nil {
+	http.Error(w, "bad upload", 400)
+	return
+}
+defer file.Close()
+// limit+1 읽기·길이 검증, header.Filename 안내 metadata만.
+data, err := io.ReadAll(io.LimitReader(file, (1<<20)+1))
+if err != nil || len(data) == 0 || len(data) > 1<<20 {
+	http.Error(w, "file size", 400)
+	return
+}
+// 생성 ID·비공개 권한, hash/state metadata 및 보상.
+id := generatedUUID
+if err := os.WriteFile(filepath.Join(privateRoot, id), data, 0600); err != nil {
+	return err
+}
+// tenant/id/READY 먼저 인가 후 private stream, copy 오류.
+f, err := os.Open(filepath.Join(privateRoot, authorizedObjectKey))
+if err != nil {
+	return err
+}
+defer f.Close()
+w.Header().Set("Content-Disposition", "attachment; filename=document")
+_, err = io.Copy(w, f)
+// workbook·sheet명·typed slice 헤더, 오류 확인.
+book := excelize.NewFile()
+defer book.Close()
+sheet := book.GetSheetName(0)
+if err := book.SetSheetRow(sheet, "A1", &[]any{"customer", "day", "amountMinor"}); err != nil {
+	return err
+}
+// 제한 slice 반복·셀 저장, formula API 금지·정확 정수.
+for i, v := range exportRows {
+	cell := fmt.Sprintf("A%d", i+2)
+	if err := book.SetSheetRow(sheet, cell, &[]any{v.Customer, v.Day, v.AmountMinor}); err != nil {
+		return err
+	}
+}
+// HTTP writer XLSX, 헤더 송신 후 JSON 오류 불가.
+w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+w.Header().Set("Content-Disposition", "attachment; filename=orders.xlsx")
+if err := book.Write(w); err != nil {
+	return err
+}
+// package 검증 후 제한 XLSX reader·압축확장 제한.
+imported, err := excelize.OpenReader(bytes.NewReader(data), excelize.Options{UnzipSizeLimit: 8 << 20, UnzipXMLSizeLimit: 2 << 20})
+if err != nil {
+	return err
+}
+defer imported.Close()
+// 문자열 2차원 slice·헤더/행 검사, GetCellFormula 후 typed parse.
+records, err := imported.GetRows(imported.GetSheetName(0))
+if err != nil {
+	return err
+}
+if len(records) < 2 || len(records) > 1001 {
+	return errors.New("row count")
+}
+// 전체 행 검증 후 오류 rollback·단일 commit·context DB 취소.
+tx, err := db.BeginTx(ctx, nil)
+if err != nil {
+	return err
+}
+defer tx.Rollback()
+for _, v := range validatedRows {
+	if _, err := tx.ExecContext(ctx, "INSERT INTO orders(tenant,customer,day,amount_minor) VALUES($1,$2,$3,$4)", tenant, v.Customer, v.Day, v.AmountMinor); err != nil {
+		return err
+	}
+}
+return tx.Commit()
+```
 
 사용 import context,database/sql,net/http,strconv,errors,io,os,path/filepath,fmt,bytes,github.com/xuri/excelize/v2. h.* 메서드 및 generatedUUID/authorizedObjectKey/validatedRows/exportRows 앱 정의 입력. 실제 handler 응답 전 오류→HTTP 상태. COUNT/detail 동일 tenant 조건. 대량 cursor/stream, 작은 제한 업로드 외 io.ReadAll 지양.

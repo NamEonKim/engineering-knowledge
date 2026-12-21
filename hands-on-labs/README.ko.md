@@ -109,3 +109,11 @@ dotnet run --project /tmp/professional-dotnet
 - JS: Vite 프로젝트 생성 후 `orders.html`을 index.html body에 배치하고, grid.css link 및 orders.mjs module script 연결. vite.config.mjs 복사. jQuery는 npm install jquery 후 orders-jquery.mjs 사용. TS는 screenApi.ts + orders-ts.ts, npm install axios. React/Vue/Angular는 해당 가이드의 파일별 경로와 프레임워크 entry에 맞춰 연결; Angular proxy config에서 /api → 127.0.0.1:8765, 127.0.0.1:4200 사용.
 - Flutter는 해당 guide의 lib/main.dart, file_picker 버전과 desktop 환경 사용. 실제 브라우저/Flutter SDK 빌드와 UI E2E는 별도 검증 필요. JS 문법은 CI에서 node --check; API/Python 테스트는 CI 실행.
 - 스토리지 예제는 local UUID 파일·metadata·hash만 검증하며 실제 IAM/S3·악성코드 스캔·SSO 구현이 아니다. 각 언어 문서의 독립 구현 예제는 외부 SDK/DB 의존성을 환경에 맞춰 설치하여 검증한다.
+
+### 고급 이벤트·대시보드 실습
+서버 GET /api/search는 반복 customer, start/end, q, sort/direction, size/page, mode를 검증하고 전체 집계 series와 현재 page items를 동시에 반환한다. Elastic/vector/hybrid는 연결되지 않아 명시 501. event-controls.html + events-js.mjs 또는 events-jq.mjs, events-ts.ts(Chart.js 및 axios/jquery 설치)를 Vite 프로젝트에서 선택. advanced-react.ts, advanced-vue.ts, advanced-angular.ts와 advanced-orders.html, advanced-flutter.dart는 각각 문서의 프레임워크 환경에 적용. typecheck/verify.sh는 lockfile 기반 별도 임시 폴더에서 TypeScript/React/Vue SFC/Angular 클래스 타입을 검사한다. 실제 Angular template build, Flutter SDK·UI E2E, 외부 검색 엔진/상용 그리드 라이선스는 별도 검증.
+
+
+### 비동기 XLSX 보고서 실습
+
+`POST /api/reports` (JSON format=XLSX, q/customers/start/end, Idempotency-Key), 상태 및 content GET. ReportClient, ReportButton.tsx/vue, report-button.component.ts, report_button.dart. 이벤트 화면에서 Generate report 버튼으로 필터 전체 스냅샷 생성·조회·다운로드. SQL만 지원; 최대 16 작업, 메모리 큐. Angular strictTemplates 검증, 선택적 JS/jQuery/TS 실제 Chromium 브라우저 테스트: RUN_BROWSER_TESTS=1 bash typecheck/verify.sh (Playwright Chromium 설치 또는 CHROMIUM_BIN 지정). Flutter SDK 실기기 검증은 별도.

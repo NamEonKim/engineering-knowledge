@@ -1,0 +1,100 @@
+<!-- Authorized menu and breadcrumb container. -->
+<nav id="menu" aria-label="Main menu"></nav>
+<!-- Form submit handles Enter and search button. -->
+<form id="filters">
+  <!-- IME-aware text input. -->
+  <label>Keyword <input id="query" maxlength="100" /></label>
+  <!-- Search engine enum. -->
+  <label
+    >Engine
+    <select id="engine">
+      <option value="sql">SQL</option>
+      <option value="elastic">Elastic</option>
+      <option value="vector">Vector</option>
+      <option value="hybrid">Hybrid</option>
+    </select></label
+  >
+  <!-- Multi-select exposes selectedOptions. -->
+  <label
+    >Customers
+    <select id="customers" multiple>
+      <option>Kim</option>
+      <option>Lee</option>
+    </select></label
+  >
+  <!-- Native editable combobox. -->
+  <label>Combo <input id="combo" list="customer-options" /></label>
+  <!-- Suggestions; free text permitted and server validates. -->
+  <datalist id="customer-options">
+    <option value="Kim"></option>
+    <option value="Lee"></option>
+  </datalist>
+  <!-- ISO date input. -->
+  <label>From <input id="start" type="date" /></label>
+  <!-- End date; validate range. -->
+  <label>To <input id="end" type="date" /></label>
+  <!-- Changing size resets page. -->
+  <label
+    >Rows
+    <select id="size">
+      <option>10</option>
+      <option selected>25</option>
+      <option>50</option>
+    </select></label
+  >
+  <!-- Distinguish search/reset. -->
+  <button type="submit">Search</button><button type="reset">Reset</button>
+  <!-- Close form. -->
+</form>
+<!-- Generate from all matching rows, not the visible grid page. -->
+<button id="report-start" type="button">Generate report</button>
+<!-- Cancel local polling without claiming to cancel the server-side job. -->
+<button id="report-cancel" type="button" disabled>Stop waiting</button>
+<output id="report-status" role="status" aria-live="polite"></output>
+<!-- Live status and errors. -->
+<div id="status" role="status"></div>
+<!-- Vertical and horizontal scrolling. -->
+<div id="viewport" style="overflow: auto; max-height: 360px; max-width: 100%">
+  <!-- Fixed column width in colgroup. -->
+  <table style="min-width: 800px; table-layout: fixed">
+    <colgroup>
+      <col id="col-customer" style="width: 220px" />
+      <col />
+      <col />
+    </colgroup>
+    <!-- Header sort and keyboard/pointer resize. -->
+    <thead style="position: sticky; top: 0; background: white">
+      <tr>
+        <th>
+          <button id="sort">Customer</button
+          ><span
+            id="resize"
+            role="separator"
+            aria-orientation="vertical"
+            tabindex="0"
+            style="cursor: col-resize; touch-action: none"
+            >↔</span
+          >
+        </th>
+        <th>Day</th>
+        <th>Amount</th>
+      </tr>
+    </thead>
+    <!-- Safe text rows rendered by script. -->
+    <tbody id="results"></tbody>
+    <!-- Close table. -->
+  </table>
+  <!-- Close viewport. -->
+</div>
+<!-- Server count paging. -->
+<button id="previous">Previous</button><span id="page-label"></span
+><button id="next">Next</button>
+<!-- Chart canvas; text fallback below. -->
+<canvas id="chart" aria-label="Daily order count" role="img"></canvas>
+<!-- Accessible chart values. -->
+<ul id="chart-values" aria-label="Daily values"></ul>
+<!-- Native detail modal. -->
+<dialog id="detail">
+  <output id="detail-value"></output>
+  <form method="dialog"><button>Close</button></form>
+</dialog>

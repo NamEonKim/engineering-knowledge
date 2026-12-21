@@ -1,15 +1,106 @@
-.order-screen { --gap: 12px; --border: #cbd5e1; color: #1f2937; display: grid; gap: var(--gap); min-width: 0; }
-.order-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:var(--gap); }
-.order-toolbar input, .order-toolbar select, .order-toolbar button { font:inherit; padding:8px; }
-.order-scroll { max-height: 440px; max-width:100%; overflow:auto; border:1px solid var(--border); }
-.order-table { width:100%; min-width:680px; table-layout:fixed; border-collapse:separate; border-spacing:0; }
-.order-table th, .order-table td { padding:10px; border-bottom:1px solid var(--border); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
-.order-table th { position:sticky; top:0; background:#f1f5f9; z-index:1; }
-.order-table th { position:sticky; }
-.order-resize { position:absolute; right:0; top:0; bottom:0; width:10px; cursor:col-resize; touch-action:none; }
-.order-table button:focus-visible, .order-toolbar button:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
-.order-pages { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.order-detail { max-width:min(92vw,560px); padding:24px; border:1px solid var(--border); border-radius:8px; }
-.order-detail::backdrop { background:rgb(0 0 0 / 45%); }
-.order-error { color:#991b1b; }
-@media (max-width:600px) {.order-toolbar {align-items:stretch;} .order-scroll {max-height:360px;} }
+/* CSS custom properties, grid layout, min-width allows shrinking inside flex/grid parents. */
+.order-screen {
+  --gap: 12px;
+  --border: #cbd5e1;
+  color: #1f2937;
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+}
+/* Flex toolbar wraps controls for narrow screens. */
+.order-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap);
+}
+/* Inherit font and control padding; labels remain visible. */
+.order-toolbar input,
+.order-toolbar select,
+.order-toolbar button {
+  font: inherit;
+  padding: 8px;
+}
+/* One scroll container provides both horizontal/vertical bars when content overflows. */
+.order-scroll {
+  max-height: 440px;
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid var(--border);
+}
+/* Fixed layout honors colgroup widths, min-width triggers horizontal scrolling. */
+.order-table {
+  width: 100%;
+  min-width: 680px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+/* Cell formatting and ellipsis; expose full content in detail view/title. */
+.order-table th,
+.order-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+/* Sticky header within scroll container; opaque background. */
+.order-table th {
+  position: sticky;
+  top: 0;
+  background: #f1f5f9;
+  z-index: 1;
+}
+/* Sticky element also anchors absolute resize handle position. */
+.order-table th {
+  position: sticky;
+}
+/* Handle on header edge, pointer drag, no touch scroll capture on handle. */
+.order-resize {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+}
+/* Keyboard-visible focus, avoid outline removal. */
+.order-table button:focus-visible,
+.order-toolbar button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+/* Pagination controls responsive wrapping. */
+.order-pages {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+/* Native dialog max size responsive to viewport. */
+.order-detail {
+  max-width: min(92vw, 560px);
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+/* Modal backdrop dimming; native showModal handles inert background. */
+.order-detail::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+/* High contrast error; text and role alert, not color alone. */
+.order-error {
+  color: #991b1b;
+}
+/* Small viewport adjust controls and table height; preserve column scroll. */
+@media (max-width: 600px) {
+  .order-toolbar {
+    align-items: stretch;
+  }
+  .order-scroll {
+    max-height: 360px;
+  }
+}

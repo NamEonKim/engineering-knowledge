@@ -47,20 +47,33 @@ Spring Boot 의존성 플랫폼/BOM을 이용해 호환되는 Spring 구성요�
 ### Gradle Kotlin DSL
 
 ```kotlin
+// DOC: 주변 선언·메서드 안에서 표현식 평가, 입력/반환 계약 유지.
 plugins {
+    // DOC: 빌드 시 명시 Gradle dependency/plugin/repository 규칙 설정.
     java
+    // DOC: 빌드 시 명시 Gradle dependency/plugin/repository 규칙 설정.
     id("org.springframework.boot") version "4.2.0"
+// DOC: 현재 class/function/expression scope 종료.
 }
 
+// DOC: 주변 선언·메서드 안에서 표현식 평가, 입력/반환 계약 유지.
 dependencies {
+    // DOC: 빌드 시 명시 Gradle dependency/plugin/repository 규칙 설정.
     implementation(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
+    // DOC: 빌드 시 명시 Gradle dependency/plugin/repository 규칙 설정.
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    // DOC: 빌드 시 명시 Gradle dependency/plugin/repository 규칙 설정.
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    // DOC: 빌드 시 명시 Gradle dependency/plugin/repository 규칙 설정.
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+// DOC: 현재 class/function/expression scope 종료.
 }
 
+// DOC: 주변 선언·메서드 안에서 표현식 평가, 입력/반환 계약 유지.
 dependencyLocking {
+    // DOC: 빌드 시 명시 Gradle dependency/plugin/repository 규칙 설정.
     lockAllConfigurations()
+// DOC: 현재 class/function/expression scope 종료.
 }
 ```
 
@@ -105,13 +118,21 @@ Boot parent는 의존성과 플러그인 버전을 관리합니다. 상속할 �
 Maven Central에 직접 연결하지 말고 조직의 group endpoint를 사용합니다. 예를 들어 Gradle `settings.gradle.kts`에서 승인된 저장소 하나만 사용하도록 강제할 수 있습니다.
 
 ```kotlin
+// DOC: 주변 선언·메서드 안에서 표현식 평가, 입력/반환 계약 유지.
 dependencyResolutionManagement {
+    // DOC: 빌드 시 명시 Gradle dependency/plugin/repository 규칙 설정.
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    // DOC: 주변 선언·메서드 안에서 표현식 평가, 입력/반환 계약 유지.
     repositories {
+        // DOC: 주변 선언·메서드 안에서 표현식 평가, 입력/반환 계약 유지.
         maven {
+            // DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
             url = uri("https://nexus.example.invalid/repository/maven-group/")
+        // DOC: 현재 class/function/expression scope 종료.
         }
+    // DOC: 현재 class/function/expression scope 종료.
     }
+// DOC: 현재 class/function/expression scope 종료.
 }
 ```
 
@@ -214,8 +235,11 @@ MyBatis mapper 예:
 JPA 예:
 
 ```java
+// DOC: 클래스/interface 정의, 내부 메서드·필드는 해당 타입 소속.
 public interface OrderRepository extends JpaRepository<Order, UUID> {
+    // DOC: 주변 선언·메서드 안에서 표현식 평가, 입력/반환 계약 유지.
     Optional<Order> findByExternalReference(String externalReference);
+// DOC: 현재 class/function/expression scope 종료.
 }
 ```
 
