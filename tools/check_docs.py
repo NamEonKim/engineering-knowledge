@@ -4,8 +4,9 @@ from urllib.parse import unquote, urlsplit
 import argparse
 import re
 import json
+import hashlib
 import subprocess
-from document_consolidation import canonical, load, missing_content, validate_routes, retired_notice
+from document_consolidation import canonical, load, missing_content, validate_routes, retired_notice, content_units
 
 ROOT = Path(__file__).resolve().parents[1]
 LINK = re.compile(r"!?\[[^\]\n]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
@@ -43,6 +44,64 @@ def validate():
                     errors.append(f"{path.relative_to(ROOT)}:{number}: missing local target {link}")
     return paths, errors
 
+def source_tokens(block, language):
+    """Compare formatted Go/Dart fragments while keeping string literals intact.
+
+    Go allows implicit statement semicolons; dart_style adjusts trailing commas.
+    Other tokens (including original comments) must remain in the same order.
+    """
+    source = "\n".join(block.splitlines()[1:-1])
+    pattern = r'''//[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`|[\w$]+|[^\s]'''
+    tokens = [token.strip() for token in re.findall(pattern, source)]
+    if language == "go":
+        tokens = [token for token in tokens if token != ";"]
+    elif language == "dart":
+        tokens = [
+            token for i, token in enumerate(tokens)
+            if not (token == "," and i + 1 < len(tokens)
+                    and tokens[i + 1] in (")", "]", "}"))
+        ]
+    return tokens
+
+def annotation_preservation(old_text,name,new_text,routes,records):
+    """Only explicit before/after pairs may replace an annotated code + table.
+    Require both original hashes, the exact replacement code block, and every
+    former explanation inside that block. Other prose/code/links remain strict.
+    """
+    digest=lambda v:hashlib.sha256(v.encode()).hexdigest()
+    old_units,_=content_units(old_text,name,routes)
+    new_units,_=content_units(new_text,name,routes)
+    old_by_hash={digest(x):x for x in old_units}
+    new_by_hash={digest(x):x for x in new_units}
+    missing,refs=missing_content(old_text,name,new_text,name,routes)
+    compact=lambda v:re.sub(r"\s+","",v.replace("&#124;","|").replace("*/","* /").replace("-->","-- >"))
+    for entry in records:
+        code=old_by_hash.get(entry["old_code"])
+        table=old_by_hash.get(entry.get("old_table"))
+        replacement=new_by_hash.get(entry["new_code"])
+        if not code or not replacement:
+            continue
+        if entry.get("kind") in ("comment_only", "format_only"):
+            # Only our explicit DOC annotation lines may be removed; every
+            # original executable line (including indentation) must survive.
+            stripped = "\n".join(line for line in replacement.splitlines()
+                                 if not re.match(r"\s*(//|#|<!--|/\*|\{/\*) DOC:", line))
+            if stripped == code or (
+                entry.get("kind") == "format_only"
+                and entry.get("language") in ("go", "dart")
+                and source_tokens(stripped, entry["language"]) == source_tokens(code, entry["language"])
+            ):
+                missing.discard(code)
+            continue
+        if not table:
+            continue
+        lines=re.findall(r"^\| \d+ \| (.*?) \|$",table,re.M)
+        comment_text=re.sub(r"(?m)^\s*(?://|/\*|\*|#|<!--|\{/\*)\s?","",replacement)
+        if not lines or not all(compact(line) in compact(comment_text) for line in lines):continue
+        missing.discard(code)
+        missing.discard(table)
+    return missing,refs
+
 def preservation(base):
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=ROOT)
@@ -50,6 +109,8 @@ def preservation(base):
     mapping_path = ROOT / "tools/document-relocations.json"
     relocations = json.loads(mapping_path.read_text()) if mapping_path.exists() else {}
     config, routes = load()
+    annotation_path=ROOT / "tools/annotation-migrations.json"
+    annotation_records=json.loads(annotation_path.read_text()) if annotation_path.exists() else {}
     consolidated = set(config["routes"]) | set(config["routes"].values())
     for name in git("ls-tree", "-r", "--name-only", "-z", base).decode().split("\0"):
         if not name or not name.endswith(".md"):
@@ -57,6 +118,11 @@ def preservation(base):
         old = git("show", f"{base}:{name}")
         target = ROOT / name
         if target.exists() and old in target.read_bytes():
+            continue
+        if name in annotation_records and target.exists():
+            missing,refs=annotation_preservation(old.decode("utf-8"),name,target.read_text(),routes,annotation_records[name])
+            if not missing and not refs:continue
+            errors.append(f"Annotation refactor lost {len(missing)} code/prose blocks / {len(refs)} links: {name}")
             continue
         # Explicit rename only: the historical page remains and links to its
         # new same-language path, and every original byte must occur there.

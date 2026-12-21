@@ -38,14 +38,22 @@ python -m pip freeze
 Python은 동적 타입 언어이며 들여쓰기로 블록을 구분합니다. 이름은 객체를 가리키며 대입은 객체를 복사하는 대신 이름을 바인딩합니다.
 
 ```python
+# DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
 name = "Ada"
+# DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
 count = 3
+# DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
 enabled = True
+# DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
 items = ["a", "b", "c"]
+# DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
 settings = {"retries": 3, "enabled": enabled}
 
+# DOC: 조건 guard 유효 상태에서만 다음 동작.
 if enabled and count > 0:
+    # DOC: 제한 컬렉션/stream 반복, 현재 요소 바인딩.
     for item in items:
+        # DOC: 콘솔 결과 출력, 실제 비밀 정보 로그 금지.
         print(f"{name}: {item}")
 ```
 
@@ -56,8 +64,11 @@ if enabled and count > 0:
 순서가 있고 변경 가능한 시퀀스에는 list, 고정된 레코드/컬렉션에는 tuple, 키-값 조회에는 dict, 유일한 구성원 확인에는 set을 사용합니다. 읽기 쉬운 컴프리헨션은 유용합니다.
 
 ```python
+# DOC: 제한 컬렉션/stream 반복, 현재 요소 바인딩.
 active_names = [user.name for user in users if user.active]
+# DOC: 제한 컬렉션/stream 반복, 현재 요소 바인딩.
 user_by_id = {user.id: user for user in users}
+# DOC: 제한 컬렉션/stream 반복, 현재 요소 바인딩.
 unique_tags = {tag.lower() for tag in tags}
 ```
 
@@ -68,9 +79,13 @@ unique_tags = {tag.lower() for tag in tags}
 함수는 일급 객체입니다. 동작이 명확하게 드러나도록 위치/키워드 매개변수와 반환값을 사용합니다. 변경 가능한 기본 인자는 피하세요. 기본 객체는 함수 정의 시 한 번 만들어집니다.
 
 ```python
+# DOC: 함수 시그니처 입력·반환 계약, 호출 시 본문 실행.
 def normalize_tags(tags: list[str] | None = None) -> list[str]:
+    # DOC: 조건 guard 유효 상태에서만 다음 동작.
     if tags is None:
+        # DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
         tags = []
+    # DOC: 제한 컬렉션/stream 반복, 현재 요소 바인딩.
     return [tag.strip().lower() for tag in tags if tag.strip()]
 ```
 
@@ -81,10 +96,15 @@ def normalize_tags(tags: list[str] | None = None) -> list[str]:
 Iterator는 요청에 따라 값을 생성합니다. Generator 함수는 `yield`로 지연 시퀀스를 만들어 스트리밍 작업에서 메모리 사용량을 줄일 수 있습니다.
 
 ```python
+# DOC: 함수 시그니처 입력·반환 계약, 호출 시 본문 실행.
 def read_nonempty_lines(path):
+    # DOC: UTF-8 파일 context manager 열기·자동 close.
     with open(path, encoding="utf-8") as file:
+        # DOC: 제한 컬렉션/stream 반복, 현재 요소 바인딩.
         for line in file:
+            # DOC: 조건 guard 유효 상태에서만 다음 동작.
             if line.strip():
+                # DOC: 전체 파일 메모리화 대신 lazy 값 반환.
                 yield line.rstrip("\n")
 ```
 
@@ -95,23 +115,34 @@ Context manager(`with`)는 파일, lock, DB 연결 등 자원의 설정/정리 �
 예외적인 조건에는 구체적인 예외를 발생시키고, 처리할 수 있는 오류만 잡으며, 예외 chaining으로 유용한 맥락을 보존합니다. 일반적인 반복 제어나 조용한 오류 무시에 예외를 사용하지 않습니다.
 
 ```python
+# DOC: 클래스/interface 정의, 내부 메서드·필드는 해당 타입 소속.
 class MissingUserError(Exception):
+    # DOC: 주변 선언·메서드 안에서 표현식 평가, 입력/반환 계약 유지.
     pass
 
+# DOC: 예외 처리 또는 정리 경계.
 try:
+    # DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
     user = load_user(user_id)
+# DOC: 예외 처리 또는 정리 경계.
 except DatabaseError as exc:
+    # DOC: 타입 오류 발생·chaining 원인 보존.
     raise RuntimeError("Could not load user") from exc
 ```
 
 단순 구조화 데이터에는 `dataclass`를 사용할 수 있습니다. 신뢰할 수 없는 입력은 검증 라이브러리 또는 명시적 검사로 검증하세요. 타입 힌트는 런타임 값을 검증하지 않습니다.
 
 ```python
+# DOC: 명시 module/namespace/표준 library 의존성 선언.
 from dataclasses import dataclass
 
+# DOC: framework/decorator metadata가 class/lifecycle/route/불변 data 계약 연결.
 @dataclass(frozen=True)
+# DOC: 클래스/interface 정의, 내부 메서드·필드는 해당 타입 소속.
 class UserSummary:
+    # DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
     user_id: int
+    # DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
     display_name: str
 ```
 
@@ -122,7 +153,9 @@ class UserSummary:
 타입 힌트는 인터페이스를 설명하고 정적 분석, 편집기 지원, 안전한 리팩터링을 돕습니다. 런타임 강제가 아니므로 공개 함수와 중요한 경계를 주석으로 표현합니다. 프로젝트가 채택했다면 mypy나 Pyright 같은 타입 검사기를 사용합니다.
 
 ```python
+# DOC: 함수 시그니처 입력·반환 계약, 호출 시 본문 실행.
 def find_user(user_id: int) -> UserSummary | None:
+    # DOC: 주변 선언·메서드 안에서 표현식 평가, 입력/반환 계약 유지.
     ...
 ```
 
@@ -168,16 +201,24 @@ Django는 비동기 뷰와 ASGI 배포를 지원하지만 모든 미들웨어, O
 FastAPI는 Python 타입 주석과 Pydantic 기반 요청/응답 검증을 사용해 API를 구성합니다. OpenAPI 문서와 의존성 주입을 제공해 타입이 있는 서비스 API와 모델 서빙 엔드포인트에 유용합니다.
 
 ```python
+# DOC: 명시 module/namespace/표준 library 의존성 선언.
 from fastapi import FastAPI
+# DOC: 명시 module/namespace/표준 library 의존성 선언.
 from pydantic import BaseModel
 
+# DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
 app = FastAPI()
 
+# DOC: 클래스/interface 정의, 내부 메서드·필드는 해당 타입 소속.
 class PredictRequest(BaseModel):
+    # DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
     text: str
 
+# DOC: framework/decorator metadata가 class/lifecycle/route/불변 data 계약 연결.
 @app.post("/predict")
+# DOC: 함수 시그니처 입력·반환 계약, 호출 시 본문 실행.
 async def predict(request: PredictRequest) -> dict[str, str]:
+    # DOC: 계산 결과 또는 응답 호출자 반환.
     return {"result": request.text}
 ```
 
@@ -190,19 +231,31 @@ async def predict(request: PredictRequest) -> dict[str, str]:
 PyTorch는 tensor와 머신러닝 프레임워크입니다. Tensor에는 shape, dtype, device, gradient 추적 동작이 있습니다. 학습은 보통 모델, loss 함수, optimizer, 데이터 파이프라인, 명시적 학습 루프를 조합합니다.
 
 ```python
+# DOC: 명시 module/namespace/표준 library 의존성 선언.
 import torch
+# DOC: 명시 module/namespace/표준 library 의존성 선언.
 from torch import nn
 
+# DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
 model = nn.Linear(8, 2)
+# DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
 optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
+# DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
 features = torch.randn(16, 8)
+# DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
 labels = torch.randint(0, 2, (16,))
 
+# DOC: PyTorch dropout/batch norm 등 train 모드.
 model.train()
+# DOC: gradient 축적 전 이전 gradient 제거.
 optimizer.zero_grad(set_to_none=True)
+# DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
 logits = model(features)
+# DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
 loss = nn.CrossEntropyLoss()(logits, labels)
+# DOC: loss 역전파로 parameter gradient 계산.
 loss.backward()
+# DOC: optimizer gradient로 model parameter 갱신.
 optimizer.step()
 ```
 
@@ -325,19 +378,33 @@ Python 3.12, `python -m venv .venv`, `python orders.py`; 12.50. import·venv·�
 ### 코딩 실습
 
 ```python
+# DOC: 명시 module/namespace/표준 library 의존성 선언.
 from dataclasses import dataclass
+# DOC: 명시 module/namespace/표준 library 의존성 선언.
 from decimal import Decimal
+# DOC: framework/decorator metadata가 class/lifecycle/route/불변 data 계약 연결.
 @dataclass(frozen=True)
+# DOC: 타입 주문/요청 VO 선언·필드 데이터 계약.
 class Order:
+    # DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
     id: int
+    # DOC: 표시된 명시/추론 타입 변수 선언·대입, scope와 수명은 해당 block.
     amount: Decimal
+# DOC: 프로그램 진입점, 초기화·예제 실행.
 def main():
+    # DOC: 명시 요소 타입의 순서 있는 주문 컬렉션 초기화.
     rows = [Order(int("42"), Decimal("12.50"))]
+    # DOC: 반복 선형검색 대신 key-value index 생성.
     index = {row.id: row for row in rows}
+    # DOC: 행을 금액 타입에 맞춰 total 집계.
     total = sum((row.amount for row in rows), Decimal("0"))
+    # DOC: 해당 값 접근 전 key 존재 검사.
     if 42 in index:
+        # DOC: 콘솔 결과 출력, 실제 비밀 정보 로그 금지.
         print(total)
+# DOC: 조건 guard 유효 상태에서만 다음 동작.
 if __name__ == "__main__":
+    # DOC: 주변 선언·메서드 안에서 표현식 평가, 입력/반환 계약 유지.
     main()
 ```
 
@@ -373,104 +440,151 @@ Controller(FastAPI router/Django view) → service → repository. Protocol 구�
 python order_layers.py 실행. 메모리 SQLite, 호출자 연결 수명. 소량 검색·집계 실습이며 대량은 SQL 집계와 페이징.
 
 ```python
+# 생성자·동등성 생성 decorator.
 from dataclasses import dataclass
-from typing import Protocol
-import sqlite3
-@dataclass(frozen=True)
-class Query:
-    page: int
-    size: int
-    q: str
-@dataclass(frozen=True)
-class Money:
-    minor: int
-    def __post_init__(self):
-        if type(self.minor) is not int or self.minor<0: raise ValueError("amount")
-class Repository(Protocol):
-    def rows(self,tenant:str)->list[tuple[str,int]]: ...
-class SqlRepository:
-    def __init__(self,conn:sqlite3.Connection): self.conn=conn
-    def rows(self,tenant:str)->list[tuple[str,int]]:
-        return self.conn.execute("SELECT customer,amount_minor FROM orders WHERE tenant=?", (tenant,)).fetchall()
-@dataclass(frozen=True)
-class Item:
-    customer:str
-    amount_minor:int
-class ServiceImpl:
-    def __init__(self,repo:Repository): self.repo=repo
-    def search(self,tenant:str,query:Query)->dict:
-        if type(query.page) is not int or type(query.size) is not int or not 0<=query.page<=1000 or not 1<=query.size<=100: raise ValueError("page")
-        if not isinstance(query.q,str) or len(query.q)>100: raise ValueError("search")
-        totals:dict[str,int]={}
-        for customer,amount in self.repo.rows(tenant):
-            if query.q.strip().casefold() not in customer.casefold(): continue
-            totals[customer]=totals.get(customer,0)+Money(amount).minor
-        ordered=[Item(k,v) for k,v in sorted(totals.items())]
-        start=query.page*query.size
-        return {"items":[{"customer":x.customer,"amountMinor":x.amount_minor} for x in ordered[start:start+query.size]],"total":len(ordered)}
-def controller(service:ServiceImpl,principal_tenant:str,page:int,size:int,q:str):
-    return service.search(principal_tenant,Query(page,size,q))
-def main():
-    conn=sqlite3.connect(":memory:")
-    try:
-        conn.execute("CREATE TABLE orders(tenant TEXT,customer TEXT,amount_minor INTEGER)")
-        conn.executemany("INSERT INTO orders VALUES(?,?,?)",[("a","Kim",100),("a","Kim",200),("b","Kim",999)])
-        result=controller(ServiceImpl(SqlRepository(conn)),"a",0,10,"kim")
-        assert result=={"items":[{"customer":"Kim","amountMinor":300}],"total":1},result
-        print("Python order layers OK")
-    finally: conn.close()
-if __name__=="__main__": main()
-```
 
-| 줄 | 코드별 상세 설명 |
-|---|---|
-| 1 | 생성자·동등성 생성 decorator. |
-| 2 | 구조 인터페이스. |
-| 3 | 표준 SQL driver. |
-| 4 | 초기화 뒤 필드 변경 금지. |
-| 5 | 요청 DTO. |
-| 6 | 0기반 page 타입 힌트, 런타임 검증 아님. |
-| 7 | 서비스 size 검증. |
-| 8 | 문자열 검색. |
-| 9 | 불변 VO. |
-| 10 | 최소 단위 값, entity 식별자 아님. |
-| 11 | 최소 단위 정수. |
-| 12 | dataclass init 뒤 hook. |
-| 13 | bool/비정수 및 음수 거부. |
-| 14 | 구조 계약 구현 가능. |
-| 15 | tenant 범위 행 tuple 반환. |
-| 16 | SQL 구현체. |
-| 17 | 인스턴스 필드에 연결 주입. |
-| 18 | 타입 지정 인자·반환 힌트. |
-| 19 | 단일 tuple bind; fetchall 소량만. |
-| 20 | 불변 응답 DTO. |
-| 21 | 영속 entity 아닌 응답. |
-| 22 | 그룹 키. |
-| 23 | 집계 금액. |
-| 24 | 업무 구현체. |
-| 25 | Protocol 의존 주입. |
-| 26 | 요청 단위 집계 및 envelope 반환. |
-| 27 | 타입·범위 검증 bool 거부. |
-| 28 | 검색 입력 검증. |
-| 29 | 요청 지역 해시 map. |
-| 30 | 행 tuple unpack. |
-| 31 | 대소문자 무시 검색, 불일치 건너뜀. |
-| 32 | dict.get(key,기본값) 최초 행, VO 검증. |
-| 33 | entry tuple 정렬·comprehension 리스트 생성. |
-| 34 | 0기반 offset. |
-| 35 | 슬라이스 끝 제한, 명시 DTO 매핑. |
-| 36 | adapter 인자; tenant 인증, 나머지 미신뢰. |
-| 37 | DTO 생성·위임. |
-| 38 | main 격리 연결 생성. |
-| 39 | 임시 SQLite. |
-| 40 | 검증 실패 시도 연결 종료. |
-| 41 | 합성 스키마 생성. |
-| 42 | tuple별 bind, 타 tenant fixture. |
-| 43 | 계층 주입 후 조회. |
-| 44 | 집계·tenant 격리 검증. |
-| 45 | 검증 성공 출력. |
-| 46 | 항상 획득한 자원 닫기. |
-| 47 | 직접 실행만, import 부작용 없음. |
+# 구조 인터페이스.
+from typing import Protocol
+
+# 표준 SQL driver.
+import sqlite3
+
+
+# 초기화 뒤 필드 변경 금지.
+@dataclass(frozen=True)
+# 요청 DTO.
+class Query:
+    # 0기반 page 타입 힌트, 런타임 검증 아님.
+    page: int
+    # 서비스 size 검증.
+    size: int
+    # 문자열 검색.
+    q: str
+
+
+# 불변 VO.
+@dataclass(frozen=True)
+# 최소 단위 값, entity 식별자 아님.
+class Money:
+    # 최소 단위 정수.
+    minor: int
+
+    # dataclass init 뒤 hook.
+    def __post_init__(self):
+        # bool/비정수 및 음수 거부.
+        if type(self.minor) is not int or self.minor < 0:
+            raise ValueError("amount")
+
+
+# 구조 계약 구현 가능.
+class Repository(Protocol):
+    # tenant 범위 행 tuple 반환.
+    def rows(self, tenant: str) -> list[tuple[str, int]]: ...
+
+
+# SQL 구현체.
+class SqlRepository:
+    # 인스턴스 필드에 연결 주입.
+    def __init__(self, conn: sqlite3.Connection):
+        self.conn = conn
+
+    # 타입 지정 인자·반환 힌트.
+    def rows(self, tenant: str) -> list[tuple[str, int]]:
+        # 단일 tuple bind; fetchall 소량만.
+        return self.conn.execute(
+            "SELECT customer,amount_minor FROM orders WHERE tenant=?", (tenant,)
+        ).fetchall()
+
+
+# 불변 응답 DTO.
+@dataclass(frozen=True)
+# 영속 entity 아닌 응답.
+class Item:
+    # 그룹 키.
+    customer: str
+    # 집계 금액.
+    amount_minor: int
+
+
+# 업무 구현체.
+class ServiceImpl:
+    # Protocol 의존 주입.
+    def __init__(self, repo: Repository):
+        self.repo = repo
+
+    # 요청 단위 집계 및 envelope 반환.
+    def search(self, tenant: str, query: Query) -> dict:
+        # 타입·범위 검증 bool 거부.
+        if (
+            type(query.page) is not int
+            or type(query.size) is not int
+            or not 0 <= query.page <= 1000
+            or not 1 <= query.size <= 100
+        ):
+            raise ValueError("page")
+        # 검색 입력 검증.
+        if not isinstance(query.q, str) or len(query.q) > 100:
+            raise ValueError("search")
+        # 요청 지역 해시 map.
+        totals: dict[str, int] = {}
+        # 행 tuple unpack.
+        for customer, amount in self.repo.rows(tenant):
+            # 대소문자 무시 검색, 불일치 건너뜀.
+            if query.q.strip().casefold() not in customer.casefold():
+                continue
+            # dict.get(key,기본값) 최초 행, VO 검증.
+            totals[customer] = totals.get(customer, 0) + Money(amount).minor
+        # entry tuple 정렬·comprehension 리스트 생성.
+        ordered = [Item(k, v) for k, v in sorted(totals.items())]
+        # 0기반 offset.
+        start = query.page * query.size
+        # 슬라이스 끝 제한, 명시 DTO 매핑.
+        return {
+            "items": [
+                {"customer": x.customer, "amountMinor": x.amount_minor}
+                for x in ordered[start : start + query.size]
+            ],
+            "total": len(ordered),
+        }
+
+
+# adapter 인자; tenant 인증, 나머지 미신뢰.
+def controller(service: ServiceImpl, principal_tenant: str, page: int, size: int, q: str):
+    # DTO 생성·위임.
+    return service.search(principal_tenant, Query(page, size, q))
+
+
+# main 격리 연결 생성.
+def main():
+    # 임시 SQLite.
+    conn = sqlite3.connect(":memory:")
+    # 검증 실패 시도 연결 종료.
+    try:
+        # 합성 스키마 생성.
+        conn.execute("CREATE TABLE orders(tenant TEXT,customer TEXT,amount_minor INTEGER)")
+        # tuple별 bind, 타 tenant fixture.
+        conn.executemany(
+            "INSERT INTO orders VALUES(?,?,?)",
+            [("a", "Kim", 100), ("a", "Kim", 200), ("b", "Kim", 999)],
+        )
+        # 계층 주입 후 조회.
+        result = controller(ServiceImpl(SqlRepository(conn)), "a", 0, 10, "kim")
+        # 집계·tenant 격리 검증.
+        assert result == {
+            "items": [{"customer": "Kim", "amountMinor": 300}],
+            "total": 1,
+        }, result
+        # 검증 성공 출력.
+        print("Python order layers OK")
+    # 항상 획득한 자원 닫기.
+    finally:
+        conn.close()
+
+
+# 직접 실행만, import 부작용 없음.
+if __name__ == "__main__":
+    main()
+```
 
 
 
@@ -480,50 +594,62 @@ if __name__=="__main__": main()
 폴더: api/orders.py, services/orders.py, domain/money.py, schemas/orders.py, repositories/sql.py, core/auth.py, tests/. 앱 정의 인증 검증·연결 의존 전제 부분 코드. 동기 sqlite3는 sync def endpoint.
 
 ```python
+# 타입 및 메타데이터.
 from typing import Annotated
-from fastapi import APIRouter,Depends,Query as Param,HTTPException
-from pydantic import BaseModel
-from .services import ServiceImpl,Query
-from .dependencies import require_tenant,get_service
-router=APIRouter(prefix="/api/orders",tags=["orders"])
-class ItemResponse(BaseModel):
-    customer:str
-    amountMinor:int
-class PageResponse(BaseModel):
-    items:list[ItemResponse]
-    total:int
-@router.get("",response_model=PageResponse)
-def list_orders(tenant:Annotated[str,Depends(require_tenant)],
-    service:Annotated[ServiceImpl,Depends(get_service)],
-    page:Annotated[int,Param(ge=0,le=1000)]=0,
-    size:Annotated[int,Param(ge=1,le=100)]=25,
-    q:Annotated[str,Param(max_length=100)]=""):
-    try: return service.search(tenant,Query(page,size,q))
-    except ValueError as exc: raise HTTPException(status_code=400,detail="Invalid query") from exc
-```
 
-| 줄 | 코드별 상세 설명 |
-|---|---|
-| 1 | 타입 및 메타데이터. |
-| 2 | 라우터·의존·쿼리 검증·예외, Param 별칭. |
-| 3 | 런타임 스키마 검증. |
-| 4 | 앱 service/DTO import. |
-| 5 | 앱 정의 인증 tenant·요청 service. |
-| 6 | 공통 prefix 및 OpenAPI 태그. |
-| 7 | 내부 필드 노출 방지 schema. |
-| 8 | 고객 그룹. |
-| 9 | 응답 camelCase. |
-| 10 | envelope schema. |
-| 11 | 타입 중첩 리스트. |
-| 12 | 그룹 수. |
-| 13 | GET 경로 및 응답 검증. |
-| 14 | 의존에서 인증 principal 및 인가. |
-| 15 | factory repo 주입·DB 수명 관리. |
-| 16 | 호출 전 범위·기본값. |
-| 17 | 페이지 크기 제한. |
-| 18 | 검색 길이 검증. |
-| 19 | use case 위임 후 응답 직렬화. |
-| 20 | 잘못된 입력 매핑, 내부 예외 노출 금지. |
+# 라우터·의존·쿼리 검증·예외, Param 별칭.
+from fastapi import APIRouter, Depends, Query as Param, HTTPException
+
+# 런타임 스키마 검증.
+from pydantic import BaseModel
+
+# 앱 service/DTO import.
+from .services import ServiceImpl, Query
+
+# 앱 정의 인증 tenant·요청 service.
+from .dependencies import require_tenant, get_service
+
+# 공통 prefix 및 OpenAPI 태그.
+router = APIRouter(prefix="/api/orders", tags=["orders"])
+
+
+# 내부 필드 노출 방지 schema.
+class ItemResponse(BaseModel):
+    # 고객 그룹.
+    customer: str
+    # 응답 camelCase.
+    amountMinor: int
+
+
+# envelope schema.
+class PageResponse(BaseModel):
+    # 타입 중첩 리스트.
+    items: list[ItemResponse]
+    # 그룹 수.
+    total: int
+
+
+# GET 경로 및 응답 검증.
+@router.get("", response_model=PageResponse)
+# 의존에서 인증 principal 및 인가.
+def list_orders(
+    tenant: Annotated[str, Depends(require_tenant)],
+    # factory repo 주입·DB 수명 관리.
+    service: Annotated[ServiceImpl, Depends(get_service)],
+    # 호출 전 범위·기본값.
+    page: Annotated[int, Param(ge=0, le=1000)] = 0,
+    # 페이지 크기 제한.
+    size: Annotated[int, Param(ge=1, le=100)] = 25,
+    # 검색 길이 검증.
+    q: Annotated[str, Param(max_length=100)] = "",
+):
+    # use case 위임 후 응답 직렬화.
+    try:
+        return service.search(tenant, Query(page, size, q))
+    # 잘못된 입력 매핑, 내부 예외 노출 금지.
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Invalid query") from exc
+```
 
 앱 router 등록, require_tenant는 검증 세션/토큰에서 식별, get_service 연결 yield/close. 인증 401/403, schema 검증 422, 업무 query 400.
 
@@ -533,32 +659,38 @@ def list_orders(tenant:Annotated[str,Depends(require_tenant)],
 실행 파일 hands-on-labs/professional-screen/server.py의 저장소 코드. 실제 파일 sqlite3, Path, io, hashlib, uuid, openpyxl import. Store는 순차 실습 서버 연결. 운영 FastAPI dependency 인증 tenant·요청별 연결/트랜잭션. 응답 DTO items/total, 행 id/customer/day/amountMinor.
 
 ```python
+# 인증 tenant·기본 필터·1기반 페이지·export 모드 매개변수.
 def search(self, tenant, q="", sort="id", direction="asc", page=1, size=25, all_rows=False):
-    fields = {"id":"id","customer":"customer","day":"day","amountMinor":"amount_minor"}
-    if sort not in fields or direction not in {"asc","desc"} or not 1<=page<=10000 or not 1<=size<=100 or len(q)>100:
+    # dict API 이름을 고정 SQL 식별자로 매핑.
+    fields = {"id": "id", "customer": "customer", "day": "day", "amountMinor": "amount_minor"}
+    # set 포함·연쇄비교로 정렬/자원 제한.
+    if (
+        sort not in fields
+        or direction not in {"asc", "desc"}
+        or not 1 <= page <= 10000
+        or not 1 <= size <= 100
+        or len(q) > 100
+    ):
+        # Controller 검증 오류 400.
         raise ValueError("invalid query")
+    # 고정 WHERE 분기, LIKE wildcard 아닌 부분 문자열; SQLite lower Unicode 제한.
     where = "tenant=? AND instr(lower(customer),lower(?))>0" if q else "tenant=?"
-    args = (tenant,q) if q else (tenant,)
-    total = self.db.execute(f"SELECT count(*) FROM orders WHERE {where}",args).fetchone()[0]
-    if all_rows and total>1000: raise ValueError("export limit")
+    # bind tuple, trailing comma 단일 원소 tuple.
+    args = (tenant, q) if q else (tenant,)
+    # 동일 tenant/filter count, tuple 첫 필드.
+    total = self.db.execute(f"SELECT count(*) FROM orders WHERE {where}", args).fetchone()[0]
+    # 무제한 workbook 메모리 방지, 대량 비동기 export.
+    if all_rows and total > 1000:
+        raise ValueError("export limit")
+    # allowlist 식별자/방향만 보간, id 안정 tie-breaker.
     sql = f"SELECT id,customer,day,amount_minor FROM orders WHERE {where} ORDER BY {fields[sort]} {direction},id ASC LIMIT ? OFFSET ?"
-    rows = self.db.execute(sql,(*args,1000 if all_rows else size,0 if all_rows else (page-1)*size)).fetchall()
-    return {"items":[dict(zip(("id",*HEADERS),r)) for r in rows],"total":total}
+    # tuple unpacking 제한/offset bind, export 동일 filter.
+    rows = self.db.execute(
+        sql, (*args, 1000 if all_rows else size, 0 if all_rows else (page - 1) * size)
+    ).fetchall()
+    # list comprehension 행 tuple→DTO dict, 페이지 전 total.
+    return {"items": [dict(zip(("id", *HEADERS), r)) for r in rows], "total": total}
 ```
-
-| 줄 | 코드별 상세 설명 |
-|---|---|
-| 1 | 인증 tenant·기본 필터·1기반 페이지·export 모드 매개변수. |
-| 2 | dict API 이름을 고정 SQL 식별자로 매핑. |
-| 3 | set 포함·연쇄비교로 정렬/자원 제한. |
-| 4 | Controller 검증 오류 400. |
-| 5 | 고정 WHERE 분기, LIKE wildcard 아닌 부분 문자열; SQLite lower Unicode 제한. |
-| 6 | bind tuple, trailing comma 단일 원소 tuple. |
-| 7 | 동일 tenant/filter count, tuple 첫 필드. |
-| 8 | 무제한 workbook 메모리 방지, 대량 비동기 export. |
-| 9 | allowlist 식별자/방향만 보간, id 안정 tie-breaker. |
-| 10 | tuple unpacking 제한/offset bind, export 동일 filter. |
-| 11 | list comprehension 행 tuple→DTO dict, 페이지 전 total. |
 
 
 
@@ -568,60 +700,84 @@ def search(self, tenant, q="", sort="id", direction="asc", page=1, size=25, all_
 실습 Store의 직접 구현. 운영 격리/스캔 생략 금지; 실습 합성 TXT/PNG READY. 메타데이터 tenant, UUID, SHA-256, status; 사용자 경로 금지.
 
 ```python
+# 인증 tenant, 신뢰불가 이름, 제한 byte sequence.
 def upload(self, tenant, name, content):
-    if not 0<len(content)<=MAX_FILE: raise ValueError("file size")
-    suffix=Path(name).suffix.lower()
-    if suffix not in (".txt",".png"): raise ValueError("unsupported file")
-    if suffix==".png" and not content.startswith(b"\x89PNG\r\n\x1a\n"): raise ValueError("invalid PNG signature")
-    if suffix==".txt": content.decode("utf-8")
-    doc=str(uuid.uuid4()); name="document"+suffix; key=self.root/doc
+    # zero/초과 저장 전 거부.
+    if not 0 < len(content) <= MAX_FILE:
+        raise ValueError("file size")
+    # suffix만 검사, 전달 경로 미사용.
+    suffix = Path(name).suffix.lower()
+    # 실습 allowlist 형식.
+    if suffix not in (".txt", ".png"):
+        raise ValueError("unsupported file")
+    # signature는 decoding/악성 검사 대체 아님.
+    if suffix == ".png" and not content.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("invalid PNG signature")
+    # 잘못된 UTF-8 거부.
+    if suffix == ".txt":
+        content.decode("utf-8")
+    # UUID 경로·안전 다운로드명 생성.
+    doc = str(uuid.uuid4())
+    name = "document" + suffix
+    key = self.root / doc
+    # 비공개 디렉터리 byte 저장.
     key.write_bytes(content)
+    # metadata 실패 보상.
     try:
-        with self.db: self.db.execute("INSERT INTO documents VALUES(?,?,?,?,?)",(doc,tenant,name,hashlib.sha256(content).hexdigest(),"READY"))
+        # 트랜잭션 bind metadata·checksum, 합성 READY만.
+        with self.db:
+            self.db.execute(
+                "INSERT INTO documents VALUES(?,?,?,?,?)",
+                (doc, tenant, name, hashlib.sha256(content).hexdigest(), "READY"),
+            )
+    # 오류 시 orphan object 정리 후 전파.
     except Exception:
-        key.unlink(missing_ok=True); raise
-    return {"id":doc,"status":"READY"}
-def download(self, tenant, doc):
-    row=self.db.execute("SELECT filename,checksum FROM documents WHERE id=? AND tenant=? AND status='READY'",(doc,tenant)).fetchone()
-    if not row: raise LookupError("not found")
-    data=(self.root/doc).read_bytes()
-    if hashlib.sha256(data).hexdigest()!=row[1]: raise ValueError("checksum")
-    return row[0],data
-def export(self, tenant, **filters):
-    rows=self.search(tenant,all_rows=True,**filters)["items"]
-    book=Workbook(); sheet=book.active; sheet.title="Orders"; sheet.append(HEADERS)
-    for row in rows:
-        sheet.append([row[k] for k in HEADERS]); sheet.cell(sheet.max_row,1).data_type="s"
-    output=io.BytesIO(); book.save(output); book.close(); return output.getvalue()
-```
+        # 없어도 삭제 가능, 원래 오류 재발생.
+        key.unlink(missing_ok=True)
+        raise
+    # 경로 대신 metadata ID.
+    return {"id": doc, "status": "READY"}
 
-| 줄 | 코드별 상세 설명 |
-|---|---|
-| 1 | 인증 tenant, 신뢰불가 이름, 제한 byte sequence. |
-| 2 | zero/초과 저장 전 거부. |
-| 3 | suffix만 검사, 전달 경로 미사용. |
-| 4 | 실습 allowlist 형식. |
-| 5 | signature는 decoding/악성 검사 대체 아님. |
-| 6 | 잘못된 UTF-8 거부. |
-| 7 | UUID 경로·안전 다운로드명 생성. |
-| 8 | 비공개 디렉터리 byte 저장. |
-| 9 | metadata 실패 보상. |
-| 10 | 트랜잭션 bind metadata·checksum, 합성 READY만. |
-| 11 | 오류 시 orphan object 정리 후 전파. |
-| 12 | 없어도 삭제 가능, 원래 오류 재발생. |
-| 13 | 경로 대신 metadata ID. |
-| 14 | 인증 tenant·문서 ID 계약. |
-| 15 | ID·tenant bind, READY만. |
-| 16 | 다른 tenant 존재 노출 금지. |
-| 17 | repository 조회 후 생성 key 읽기. |
-| 18 | 바이트 반환 전 무결성 확인. |
-| 19 | 안전 첨부 이름·raw bytes tuple. |
-| 20 | keyword 인자 동일 조회 전달. |
-| 21 | 현재 페이지가 아닌 제한 전체. |
-| 22 | openpyxl workbook 및 헤더. |
-| 23 | DTO dict list 반복. |
-| 24 | 헤더 순서, 사용자 입력 수식 아닌 문자열. |
-| 25 | 메모리 바이너리 stream save/close/bytes 반환. |
+
+# 인증 tenant·문서 ID 계약.
+def download(self, tenant, doc):
+    # ID·tenant bind, READY만.
+    row = self.db.execute(
+        "SELECT filename,checksum FROM documents WHERE id=? AND tenant=? AND status='READY'",
+        (doc, tenant),
+    ).fetchone()
+    # 다른 tenant 존재 노출 금지.
+    if not row:
+        raise LookupError("not found")
+    # repository 조회 후 생성 key 읽기.
+    data = (self.root / doc).read_bytes()
+    # 바이트 반환 전 무결성 확인.
+    if hashlib.sha256(data).hexdigest() != row[1]:
+        raise ValueError("checksum")
+    # 안전 첨부 이름·raw bytes tuple.
+    return row[0], data
+
+
+# keyword 인자 동일 조회 전달.
+def export(self, tenant, **filters):
+    # 현재 페이지가 아닌 제한 전체.
+    rows = self.search(tenant, all_rows=True, **filters)["items"]
+    # openpyxl workbook 및 헤더.
+    book = Workbook()
+    sheet = book.active
+    sheet.title = "Orders"
+    sheet.append(HEADERS)
+    # DTO dict list 반복.
+    for row in rows:
+        # 헤더 순서, 사용자 입력 수식 아닌 문자열.
+        sheet.append([row[k] for k in HEADERS])
+        sheet.cell(sheet.max_row, 1).data_type = "s"
+    # 메모리 바이너리 stream save/close/bytes 반환.
+    output = io.BytesIO()
+    book.save(output)
+    book.close()
+    return output.getvalue()
+```
 
 동일 디렉터리 import 소스는 ZIP 확장량·macro/external·header/formula/type 확인 및 트랜잭션 rollback. 다음은 검증 경계와 트랜잭션.
 
@@ -631,57 +787,77 @@ def export(self, tenant, **filters):
 로컬 실습의 실제 import 메서드. HEADERS=("customer","day","amountMinor"). openpyxl 전 ZIP package 검사.
 
 ```python
-def import_xlsx(self,tenant,data):
-    if not 0<len(data)<=MAX_FILE:raise ValueError("file size")
+# 인증 tenant 및 workbook byte; 전부 성공 또는 rollback.
+def import_xlsx(self, tenant, data):
+    # 압축 byte 제한.
+    if not 0 < len(data) <= MAX_FILE:
+        raise ValueError("file size")
+    # 파일시스템 경로 풀지 않고 ZIP 열기.
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
-        entries=archive.infolist()
-        if len(entries)>100 or sum(i.file_size for i in entries)>8*MAX_FILE:raise ValueError("ZIP limit")
-        if any("vbaproject" in i.filename.lower() or "externallinks/" in i.filename.lower() for i in entries):raise ValueError("active/external workbook")
-    book=load_workbook(io.BytesIO(data),read_only=True,data_only=False,keep_links=False)
+        # ZipInfo metadata list.
+        entries = archive.infolist()
+        # 항목 수·확장 크기 제한, 운영 프로세스 quota 병행.
+        if len(entries) > 100 or sum(i.file_size for i in entries) > 8 * MAX_FILE:
+            raise ValueError("ZIP limit")
+        # active/external link 금지.
+        if any(
+            "vbaproject" in i.filename.lower() or "externallinks/" in i.filename.lower()
+            for i in entries
+        ):
+            raise ValueError("active/external workbook")
+    # read-only, cached 결과 대신 수식 표시 유지.
+    book = load_workbook(io.BytesIO(data), read_only=True, data_only=False, keep_links=False)
+    # 오류 시에도 workbook close.
     try:
-        if len(book.sheetnames)!=1:raise ValueError("one sheet only")
-        sheet=book.active; iterator=sheet.iter_rows()
-        if sheet.max_row is None or sheet.max_column!=3 or sheet.max_row>1001:raise ValueError("sheet limit")
-        if tuple(c.value for c in next(iterator,()))!=HEADERS:raise ValueError("header mismatch")
-        rows=[]
+        # 한 시트 계약.
+        if len(book.sheetnames) != 1:
+            raise ValueError("one sheet only")
+        # 셀 iterator, 수식 평가 금지.
+        sheet = book.active
+        iterator = sheet.iter_rows()
+        # 컬럼 폭·행 제한 검증.
+        if sheet.max_row is None or sheet.max_column != 3 or sheet.max_row > 1001:
+            raise ValueError("sheet limit")
+        # 정확한 헤더 tuple·순서.
+        if tuple(c.value for c in next(iterator, ())) != HEADERS:
+            raise ValueError("header mismatch")
+        # 제한된 검증 tuple list.
+        rows = []
+        # 후속 데이터 행 순회.
         for cells in iterator:
-            if len(cells)!=3 or any(c.data_type=="f" for c in cells):raise ValueError("formula/column")
-            customer,day,amount=(c.value for c in cells)
-            if not isinstance(customer,str) or not 1<=len(customer)<=100 or customer.startswith(("=","+","-","@","\t","\r")):raise ValueError("customer")
-            if not isinstance(day,str) or date.fromisoformat(day).isoformat()!=day:raise ValueError("ISO day")
-            if type(amount) is not int or not 0<=amount<=10**12:raise ValueError("amount")
-            rows.append((tenant,customer,day,amount))
-        if not rows:raise ValueError("no data")
-        with self.db:self.db.executemany("INSERT INTO orders(tenant,customer,day,amount_minor) VALUES(?,?,?,?)",rows)
-        return {"imported":len(rows)}
-    finally:book.close()
+            # 수식 셀·잘못된 컬럼 수 금지.
+            if len(cells) != 3 or any(c.data_type == "f" for c in cells):
+                raise ValueError("formula/column")
+            # generator 3 변수 unpack.
+            customer, day, amount = (c.value for c in cells)
+            # 텍스트·후속 수식형 prefix 거부.
+            if (
+                not isinstance(customer, str)
+                or not 1 <= len(customer) <= 100
+                or customer.startswith(("=", "+", "-", "@", "\t", "\r"))
+            ):
+                raise ValueError("customer")
+            # 엄격 ISO 날짜 파싱·roundtrip.
+            if not isinstance(day, str) or date.fromisoformat(day).isoformat() != day:
+                raise ValueError("ISO day")
+            # bool/float·범위 초과 거부.
+            if type(amount) is not int or not 0 <= amount <= 10**12:
+                raise ValueError("amount")
+            # 검증 tenant 추가, 엑셀 tenant 미사용.
+            rows.append((tenant, customer, day, amount))
+        # 빈 import 거부.
+        if not rows:
+            raise ValueError("no data")
+        # SQLite transaction context 오류 rollback·bind batch.
+        with self.db:
+            self.db.executemany(
+                "INSERT INTO orders(tenant,customer,day,amount_minor) VALUES(?,?,?,?)", rows
+            )
+        # commit 후 성공 건수.
+        return {"imported": len(rows)}
+    # workbook 자원 해제.
+    finally:
+        book.close()
 ```
-
-| 줄 | 코드별 상세 설명 |
-|---|---|
-| 1 | 인증 tenant 및 workbook byte; 전부 성공 또는 rollback. |
-| 2 | 압축 byte 제한. |
-| 3 | 파일시스템 경로 풀지 않고 ZIP 열기. |
-| 4 | ZipInfo metadata list. |
-| 5 | 항목 수·확장 크기 제한, 운영 프로세스 quota 병행. |
-| 6 | active/external link 금지. |
-| 7 | read-only, cached 결과 대신 수식 표시 유지. |
-| 8 | 오류 시에도 workbook close. |
-| 9 | 한 시트 계약. |
-| 10 | 셀 iterator, 수식 평가 금지. |
-| 11 | 컬럼 폭·행 제한 검증. |
-| 12 | 정확한 헤더 tuple·순서. |
-| 13 | 제한된 검증 tuple list. |
-| 14 | 후속 데이터 행 순회. |
-| 15 | 수식 셀·잘못된 컬럼 수 금지. |
-| 16 | generator 3 변수 unpack. |
-| 17 | 텍스트·후속 수식형 prefix 거부. |
-| 18 | 엄격 ISO 날짜 파싱·roundtrip. |
-| 19 | bool/float·범위 초과 거부. |
-| 20 | 검증 tenant 추가, 엑셀 tenant 미사용. |
-| 21 | 빈 import 거부. |
-| 22 | SQLite transaction context 오류 rollback·bind batch. |
-| 23 | commit 후 성공 건수. |
-| 24 | workbook 자원 해제. |
 
 

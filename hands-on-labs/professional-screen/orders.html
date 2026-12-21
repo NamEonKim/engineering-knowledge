@@ -1,11 +1,54 @@
+<!-- Semantic root for scoped styling. -->
 <section class="order-screen">
-  <label>Search<input id="q" maxlength="100"></label><label>Page size<select id="size"><option>10</option><option selected>25</option><option>50</option></select></label>
-  <label>Column width<input type="range" id="width" min="80" max="600" value="220"></label>
-  <button id="export">Export XLSX</button><label>Excel<input id="excel" type="file" accept=".xlsx"></label>
-  <label>File<input id="file" type="file" accept=".png,.txt"></label><button disabled id="download">Download document</button>
-  <p id="status" role="status"></p><p id="error" role="alert"></p>
-  <div class="order-scroll"><table class="order-table"><colgroup><col><col id="customer-col" style="width:220px"><col><col><col></colgroup>
-  <thead><tr><th>ID</th><th><button id="sort">Customer</button></th><th>Day</th><th>Amount</th><th>Detail</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <!-- Search and page-size inputs are labeled; input values are strings. -->
+  <label>Search<input id="q" maxlength="100" /></label
+  ><label
+    >Page size<select id="size">
+      <option>10</option>
+      <option selected>25</option>
+      <option>50</option>
+    </select></label
+  >
+  <!-- Keyboard-accessible pixel width. -->
+  <label>Column width<input type="range" id="width" min="80" max="600" value="220" /></label>
+  <!-- Export button and XLSX chooser; accept is advisory. -->
+  <button id="export">Export XLSX</button
+  ><label>Excel<input id="excel" type="file" accept=".xlsx" /></label>
+  <!-- Document chooser; download stays disabled until ID returned. -->
+  <label>File<input id="file" type="file" accept=".png,.txt" /></label
+  ><button disabled id="download">Download document</button>
+  <!-- Status/error live regions. -->
+  <p id="status" role="status"></p>
+  <p id="error" role="alert"></p>
+  <!-- Two-axis overflow with fixed column widths and tbody target. -->
+  <div class="order-scroll">
+    <table class="order-table">
+      <colgroup>
+        <col />
+        <col id="customer-col" style="width: 220px" />
+        <col />
+        <col />
+        <col />
+      </colgroup>
+      <!-- Sort button and table headers; rows populated using safe text nodes. -->
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th><button id="sort">Customer</button></th>
+          <th>Day</th>
+          <th>Amount</th>
+          <th>Detail</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <!-- Server paging controls and page count indicator. -->
   <button id="prev">Previous</button><span id="pages"></span><button id="next">Next</button>
-  <dialog id="detail" class="order-detail"><p id="detail-text"></p><form method="dialog"><button>Close</button></form></dialog>
+  <!-- Native dialog detail; form method dialog closes it. -->
+  <dialog id="detail" class="order-detail">
+    <p id="detail-text"></p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+  <!-- End root. -->
 </section>

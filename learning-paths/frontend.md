@@ -25,8 +25,6 @@ UI → browser/mobile runtime → BFF/API → data; choose a framework by produc
 - [TypeScript Professional Guide](../frontend/js_ts_jquery/typescript_professional_guide.md)
 - [jQuery Professional Guide](../frontend/js_ts_jquery/jquery_professional_guide.md)
 - [AJAX / Axios](../frontend/01-ajax-http-client.md)
-- [Grid, chart and UI libraries](../frontend/02-grid-chart-ui.md)
-- [File, report, API and database integration](../frontend/03-document-report-api.md)
 
 Next: [testing](../testing/README.md), [lab](../hands-on-labs/README.md), [templates](../templates/README.md).
 

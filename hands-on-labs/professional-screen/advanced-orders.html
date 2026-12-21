@@ -1,0 +1,100 @@
+<!-- Breadcrumb route depth. -->
+<nav aria-label="Breadcrumb">Operations / Orders</nav>
+<!-- Reactive form group submit binding. -->
+<form [formGroup]="filters" (ngSubmit)="reload()">
+  <!-- Text control valueChanges handled by class. -->
+  <input formControlName="q" aria-label="Search" />
+  <!-- Single select bound to form. -->
+  <select formControlName="mode" aria-label="Engine">
+    <option>sql</option>
+    <option>elastic</option>
+    <option>vector</option>
+    <option>hybrid</option>
+  </select>
+  <!-- Multi select array control. -->
+  <select multiple formControlName="customers" aria-label="Customers">
+    <option>Kim</option>
+    <option>Lee</option>
+  </select>
+  <!-- Editable native combo and list. -->
+  <input
+    formControlName="combo"
+    list="angular-customers"
+    aria-label="Customer combo"
+  /><datalist id="angular-customers">
+    <option value="Kim"></option>
+    <option value="Lee"></option>
+  </datalist>
+  <!-- ISO date calendar controls. -->
+  <input type="date" formControlName="start" aria-label="From" /><input
+    type="date"
+    formControlName="end"
+    aria-label="To"
+  />
+  <!-- Submit and explicit reset action. -->
+  <button type="submit">Search</button><button type="button" (click)="reset()">Reset</button>
+  <!-- End form. -->
+</form>
+<!-- Numeric range value, keyboard resizing. -->
+<input
+  #w
+  type="range"
+  min="80"
+  max="600"
+  [value]="width"
+  (input)="onResize(w.valueAsNumber)"
+  aria-label="Column width"
+/>
+<!-- Both scroll axes and event object. -->
+<div style="overflow: auto; max-height: 400px" (scroll)="onScroll($event)">
+  <!-- Material server sort event; raw page rows not MatTableDataSource client filtering. -->
+  <table
+    mat-table
+    [dataSource]="rows"
+    matSort
+    (matSortChange)="onSort($event)"
+    style="min-width: 800px; table-layout: fixed"
+  >
+    <!-- Header sort/width and row detail click. -->
+    <ng-container matColumnDef="customer"
+      ><th mat-header-cell *matHeaderCellDef mat-sort-header [style.width.px]="width">
+        Customer
+      </th>
+      <td mat-cell *matCellDef="let row">
+        <button (click)="open(row.id)">{{row.customer}}</button>
+      </td></ng-container
+    >
+    <!-- Date grid column. -->
+    <ng-container matColumnDef="day"
+      ><th mat-header-cell *matHeaderCellDef mat-sort-header>Day</th>
+      <td mat-cell *matCellDef="let row">{{row.day}}</td></ng-container
+    >
+    <!-- Numeric amount grid column. -->
+    <ng-container matColumnDef="amountMinor"
+      ><th mat-header-cell *matHeaderCellDef mat-sort-header>Amount</th>
+      <td mat-cell *matCellDef="let row">{{row.amountMinor}}</td></ng-container
+    >
+    <!-- Sticky header and typed column list. -->
+    <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    <!-- Close grid. -->
+  </table>
+  <!-- Close scroll wrapper. -->
+</div>
+<!-- Remote pagination receives full count and event DTO. -->
+<mat-paginator
+  [length]="total"
+  [pageIndex]="page"
+  [pageSize]="size"
+  [pageSizeOptions]="[10,25,50]"
+  (page)="onPage($event)"
+></mat-paginator>
+<!-- Chart view ref. -->
+<canvas #chart aria-label="Daily orders"></canvas>
+<!-- Error message. -->
+<p role="alert">{{error}}</p>
+<!-- Detail popup with close dialog form. -->
+<dialog #detailDialog>
+  <p>{{detail?.customer}}</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>

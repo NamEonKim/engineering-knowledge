@@ -38,14 +38,22 @@ python -m pip freeze
 Python is dynamically typed and uses indentation to delimit blocks. Names refer to objects; assignment binds a name rather than copying an object.
 
 ```python
+# DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
 name = "Ada"
+# DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
 count = 3
+# DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
 enabled = True
+# DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
 items = ["a", "b", "c"]
+# DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
 settings = {"retries": 3, "enabled": enabled}
 
+# DOC: Conditional guard ensures following action only for valid state.
 if enabled and count > 0:
+    # DOC: Iterate bounded collection/stream; each iteration binds current element.
     for item in items:
+        # DOC: Emit result to console; never log confidential real work data.
         print(f"{name}: {item}")
 ```
 
@@ -56,8 +64,11 @@ Common built-in types include `str`, `int`, `float`, `bool`, `None`, `list`, `tu
 Use lists for ordered mutable sequences, tuples for fixed records/collections, dictionaries for key/value lookup, and sets for unique membership. Comprehensions are useful when they stay readable:
 
 ```python
+# DOC: Iterate bounded collection/stream; each iteration binds current element.
 active_names = [user.name for user in users if user.active]
+# DOC: Iterate bounded collection/stream; each iteration binds current element.
 user_by_id = {user.id: user for user in users}
+# DOC: Iterate bounded collection/stream; each iteration binds current element.
 unique_tags = {tag.lower() for tag in tags}
 ```
 
@@ -68,9 +79,13 @@ Prefer a loop or named helper over deeply nested comprehensions. Dictionary/set 
 Functions are first-class values. Use positional/keyword parameters and return values to make behavior clear. Avoid mutable default arguments: the default object is created once when the function is defined.
 
 ```python
+# DOC: Function signature declares inputs and return type/behavior; invocation runs body.
 def normalize_tags(tags: list[str] | None = None) -> list[str]:
+    # DOC: Conditional guard ensures following action only for valid state.
     if tags is None:
+        # DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
         tags = []
+    # DOC: Iterate bounded collection/stream; each iteration binds current element.
     return [tag.strip().lower() for tag in tags if tag.strip()]
 ```
 
@@ -81,10 +96,15 @@ Use `*args`/`**kwargs` only when a variable argument contract is useful. Keep fu
 An iterator produces values on demand. A generator function uses `yield` to produce a lazy sequence, which can reduce memory use for streaming workloads.
 
 ```python
+# DOC: Function signature declares inputs and return type/behavior; invocation runs body.
 def read_nonempty_lines(path):
+    # DOC: Open UTF-8 text file using context manager; closes automatically.
     with open(path, encoding="utf-8") as file:
+        # DOC: Iterate bounded collection/stream; each iteration binds current element.
         for line in file:
+            # DOC: Conditional guard ensures following action only for valid state.
             if line.strip():
+                # DOC: Yield one value lazily rather than materializing entire file.
                 yield line.rstrip("\n")
 ```
 
@@ -95,23 +115,34 @@ Context managers (`with`) define setup/cleanup boundaries for files, locks, data
 Raise specific exceptions for exceptional conditions, catch only errors you can handle, and preserve useful context with exception chaining. Do not use exceptions for ordinary loop control or silently ignore them.
 
 ```python
+# DOC: Define a class/interface; methods and fields belong to this type.
 class MissingUserError(Exception):
+    # DOC: Evaluate this expression within the surrounding declaration or method; preserve its input/output contract.
     pass
 
+# DOC: Establish exception handling or guaranteed cleanup boundary.
 try:
+    # DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
     user = load_user(user_id)
+# DOC: Establish exception handling or guaranteed cleanup boundary.
 except DatabaseError as exc:
+    # DOC: Raise typed error, preserve cause when chaining.
     raise RuntimeError("Could not load user") from exc
 ```
 
 Use `dataclass` for simple structured data. Use validation libraries or explicit checks for untrusted input; type hints do not validate runtime values.
 
 ```python
+# DOC: Import or declare the named module, namespace or standard-library dependency.
 from dataclasses import dataclass
 
+# DOC: Framework/decorator metadata binds class, lifecycle, route or immutable data contract.
 @dataclass(frozen=True)
+# DOC: Define a class/interface; methods and fields belong to this type.
 class UserSummary:
+    # DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
     user_id: int
+    # DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
     display_name: str
 ```
 
@@ -122,7 +153,9 @@ A module is a Python file; a package organizes related modules. Keep imports acy
 Type hints document interfaces and enable static analysis, editor support, and safer refactoring. They are not runtime enforcement. Annotate public functions and important boundaries, and use a type checker such as mypy or Pyright if the project adopts one.
 
 ```python
+# DOC: Function signature declares inputs and return type/behavior; invocation runs body.
 def find_user(user_id: int) -> UserSummary | None:
+    # DOC: Evaluate this expression within the surrounding declaration or method; preserve its input/output contract.
     ...
 ```
 
@@ -168,16 +201,24 @@ Django supports asynchronous views and ASGI deployment, but not every middleware
 FastAPI builds APIs around Python type annotations and Pydantic-based request/response validation. It provides OpenAPI documentation and dependency injection, making it useful for typed service APIs and model-serving endpoints.
 
 ```python
+# DOC: Import or declare the named module, namespace or standard-library dependency.
 from fastapi import FastAPI
+# DOC: Import or declare the named module, namespace or standard-library dependency.
 from pydantic import BaseModel
 
+# DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
 app = FastAPI()
 
+# DOC: Define a class/interface; methods and fields belong to this type.
 class PredictRequest(BaseModel):
+    # DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
     text: str
 
+# DOC: Framework/decorator metadata binds class, lifecycle, route or immutable data contract.
 @app.post("/predict")
+# DOC: Function signature declares inputs and return type/behavior; invocation runs body.
 async def predict(request: PredictRequest) -> dict[str, str]:
+    # DOC: Return computed result or response to caller.
     return {"result": request.text}
 ```
 
@@ -190,19 +231,31 @@ Use FastAPI dependencies for shared resources such as authenticated identity and
 PyTorch is a tensor and machine-learning framework. A tensor has shape, dtype, device, and gradient-tracking behavior. Training typically combines a model, loss function, optimizer, data pipeline, and an explicit training loop.
 
 ```python
+# DOC: Import or declare the named module, namespace or standard-library dependency.
 import torch
+# DOC: Import or declare the named module, namespace or standard-library dependency.
 from torch import nn
 
+# DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
 model = nn.Linear(8, 2)
+# DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
 optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
+# DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
 features = torch.randn(16, 8)
+# DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
 labels = torch.randint(0, 2, (16,))
 
+# DOC: Set PyTorch training behavior for modules such as dropout/batch norm.
 model.train()
+# DOC: Clear existing gradients before accumulation.
 optimizer.zero_grad(set_to_none=True)
+# DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
 logits = model(features)
+# DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
 loss = nn.CrossEntropyLoss()(logits, labels)
+# DOC: Backpropagate loss to populate parameter gradients.
 loss.backward()
+# DOC: Update model parameters according to optimizer gradients.
 optimizer.step()
 ```
 
@@ -325,19 +378,33 @@ Python 3.12, `python -m venv .venv`, `python orders.py`; expect 12.50. Learn imp
 ### Coding exercise
 
 ```python
+# DOC: Import or declare the named module, namespace or standard-library dependency.
 from dataclasses import dataclass
+# DOC: Import or declare the named module, namespace or standard-library dependency.
 from decimal import Decimal
+# DOC: Framework/decorator metadata binds class, lifecycle, route or immutable data contract.
 @dataclass(frozen=True)
+# DOC: Declare typed order/request value object; fields define its data contract.
 class Order:
+    # DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
     id: int
+    # DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
     amount: Decimal
+# DOC: Executable entry point; initialize and invoke business example here.
 def main():
+    # DOC: Initialize ordered collection of order data with declared element shape.
     rows = [Order(int("42"), Decimal("12.50"))]
+    # DOC: Construct key-to-value index for direct lookup rather than repeated linear scans.
     index = {row.id: row for row in rows}
+    # DOC: Reduce rows into aggregate total using numeric type appropriate to amount.
     total = sum((row.amount for row in rows), Decimal("0"))
+    # DOC: Look up key existence before reading corresponding value.
     if 42 in index:
+        # DOC: Emit result to console; never log confidential real work data.
         print(total)
+# DOC: Conditional guard ensures following action only for valid state.
 if __name__ == "__main__":
+    # DOC: Evaluate this expression within the surrounding declaration or method; preserve its input/output contract.
     main()
 ```
 
@@ -373,104 +440,151 @@ Official references: https://docs.python.org/3/library/ · https://fastapi.tiang
 Run python order_layers.py; uses in-memory SQLite and request-scoped connection in caller. Search and aggregation are deliberately small in-memory lab; push grouping/paging to SQL for large data.
 
 ```python
+# Decorator creates constructor and equality.
 from dataclasses import dataclass
-from typing import Protocol
-import sqlite3
-@dataclass(frozen=True)
-class Query:
-    page: int
-    size: int
-    q: str
-@dataclass(frozen=True)
-class Money:
-    minor: int
-    def __post_init__(self):
-        if type(self.minor) is not int or self.minor<0: raise ValueError("amount")
-class Repository(Protocol):
-    def rows(self,tenant:str)->list[tuple[str,int]]: ...
-class SqlRepository:
-    def __init__(self,conn:sqlite3.Connection): self.conn=conn
-    def rows(self,tenant:str)->list[tuple[str,int]]:
-        return self.conn.execute("SELECT customer,amount_minor FROM orders WHERE tenant=?", (tenant,)).fetchall()
-@dataclass(frozen=True)
-class Item:
-    customer:str
-    amount_minor:int
-class ServiceImpl:
-    def __init__(self,repo:Repository): self.repo=repo
-    def search(self,tenant:str,query:Query)->dict:
-        if type(query.page) is not int or type(query.size) is not int or not 0<=query.page<=1000 or not 1<=query.size<=100: raise ValueError("page")
-        if not isinstance(query.q,str) or len(query.q)>100: raise ValueError("search")
-        totals:dict[str,int]={}
-        for customer,amount in self.repo.rows(tenant):
-            if query.q.strip().casefold() not in customer.casefold(): continue
-            totals[customer]=totals.get(customer,0)+Money(amount).minor
-        ordered=[Item(k,v) for k,v in sorted(totals.items())]
-        start=query.page*query.size
-        return {"items":[{"customer":x.customer,"amountMinor":x.amount_minor} for x in ordered[start:start+query.size]],"total":len(ordered)}
-def controller(service:ServiceImpl,principal_tenant:str,page:int,size:int,q:str):
-    return service.search(principal_tenant,Query(page,size,q))
-def main():
-    conn=sqlite3.connect(":memory:")
-    try:
-        conn.execute("CREATE TABLE orders(tenant TEXT,customer TEXT,amount_minor INTEGER)")
-        conn.executemany("INSERT INTO orders VALUES(?,?,?)",[("a","Kim",100),("a","Kim",200),("b","Kim",999)])
-        result=controller(ServiceImpl(SqlRepository(conn)),"a",0,10,"kim")
-        assert result=={"items":[{"customer":"Kim","amountMinor":300}],"total":1},result
-        print("Python order layers OK")
-    finally: conn.close()
-if __name__=="__main__": main()
-```
 
-| Line | Explanation of the code |
-|---|---|
-| 1 | Decorator creates constructor and equality. |
-| 2 | Structural interface contract. |
-| 3 | Standard SQL driver. |
-| 4 | Prevent field rebinding after init. |
-| 5 | Request DTO. |
-| 6 | Zero-based page type hint, not runtime check. |
-| 7 | Size validated in service. |
-| 8 | Literal search. |
-| 9 | Immutable value object. |
-| 10 | Represents minor units, not entity identity. |
-| 11 | Integer minor units. |
-| 12 | Hook after dataclass init. |
-| 13 | Reject bool/non-int and negative. |
-| 14 | Dependencies can implement structurally. |
-| 15 | Return row tuples scoped to tenant. |
-| 16 | Concrete SQL implementation. |
-| 17 | Inject connection via instance field. |
-| 18 | Typed parameter and return hints. |
-| 19 | One-element tuple binds value; fetchall only tiny lab. |
-| 20 | Response DTO with immutable fields. |
-| 21 | Output not persistent entity. |
-| 22 | Group key. |
-| 23 | Sum amount. |
-| 24 | Business implementation. |
-| 25 | Inject dependency by Protocol. |
-| 26 | Request scoped aggregate, returns envelope. |
-| 27 | Validate type and range incl bool rejection. |
-| 28 | Validate search input. |
-| 29 | Hash map per request. |
-| 30 | Tuple unpacking per row. |
-| 31 | Case-insensitive literal search; skip unmatched. |
-| 32 | dict.get(key,default) handles first amount; VO validates. |
-| 33 | sorted entry tuples; comprehension creates list. |
-| 34 | Zero-based offset. |
-| 35 | Slice clamps end and maps DTO explicitly. |
-| 36 | Adapter signature; tenant trusted principal, other inputs untrusted. |
-| 37 | Build DTO and delegate. |
-| 38 | Main creates isolated connection. |
-| 39 | Ephemeral SQLite. |
-| 40 | Ensure close even if assertion fails. |
-| 41 | Create synthetic schema. |
-| 42 | Bind each tuple, cross-tenant fixture. |
-| 43 | Inject layers and invoke query. |
-| 44 | Check aggregation and tenant isolation. |
-| 45 | Success evidence. |
-| 46 | Close acquired resource always. |
-| 47 | Direct execution only, no side effects on import. |
+# Structural interface contract.
+from typing import Protocol
+
+# Standard SQL driver.
+import sqlite3
+
+
+# Prevent field rebinding after init.
+@dataclass(frozen=True)
+# Request DTO.
+class Query:
+    # Zero-based page type hint, not runtime check.
+    page: int
+    # Size validated in service.
+    size: int
+    # Literal search.
+    q: str
+
+
+# Immutable value object.
+@dataclass(frozen=True)
+# Represents minor units, not entity identity.
+class Money:
+    # Integer minor units.
+    minor: int
+
+    # Hook after dataclass init.
+    def __post_init__(self):
+        # Reject bool/non-int and negative.
+        if type(self.minor) is not int or self.minor < 0:
+            raise ValueError("amount")
+
+
+# Dependencies can implement structurally.
+class Repository(Protocol):
+    # Return row tuples scoped to tenant.
+    def rows(self, tenant: str) -> list[tuple[str, int]]: ...
+
+
+# Concrete SQL implementation.
+class SqlRepository:
+    # Inject connection via instance field.
+    def __init__(self, conn: sqlite3.Connection):
+        self.conn = conn
+
+    # Typed parameter and return hints.
+    def rows(self, tenant: str) -> list[tuple[str, int]]:
+        # One-element tuple binds value; fetchall only tiny lab.
+        return self.conn.execute(
+            "SELECT customer,amount_minor FROM orders WHERE tenant=?", (tenant,)
+        ).fetchall()
+
+
+# Response DTO with immutable fields.
+@dataclass(frozen=True)
+# Output not persistent entity.
+class Item:
+    # Group key.
+    customer: str
+    # Sum amount.
+    amount_minor: int
+
+
+# Business implementation.
+class ServiceImpl:
+    # Inject dependency by Protocol.
+    def __init__(self, repo: Repository):
+        self.repo = repo
+
+    # Request scoped aggregate, returns envelope.
+    def search(self, tenant: str, query: Query) -> dict:
+        # Validate type and range incl bool rejection.
+        if (
+            type(query.page) is not int
+            or type(query.size) is not int
+            or not 0 <= query.page <= 1000
+            or not 1 <= query.size <= 100
+        ):
+            raise ValueError("page")
+        # Validate search input.
+        if not isinstance(query.q, str) or len(query.q) > 100:
+            raise ValueError("search")
+        # Hash map per request.
+        totals: dict[str, int] = {}
+        # Tuple unpacking per row.
+        for customer, amount in self.repo.rows(tenant):
+            # Case-insensitive literal search; skip unmatched.
+            if query.q.strip().casefold() not in customer.casefold():
+                continue
+            # dict.get(key,default) handles first amount; VO validates.
+            totals[customer] = totals.get(customer, 0) + Money(amount).minor
+        # sorted entry tuples; comprehension creates list.
+        ordered = [Item(k, v) for k, v in sorted(totals.items())]
+        # Zero-based offset.
+        start = query.page * query.size
+        # Slice clamps end and maps DTO explicitly.
+        return {
+            "items": [
+                {"customer": x.customer, "amountMinor": x.amount_minor}
+                for x in ordered[start : start + query.size]
+            ],
+            "total": len(ordered),
+        }
+
+
+# Adapter signature; tenant trusted principal, other inputs untrusted.
+def controller(service: ServiceImpl, principal_tenant: str, page: int, size: int, q: str):
+    # Build DTO and delegate.
+    return service.search(principal_tenant, Query(page, size, q))
+
+
+# Main creates isolated connection.
+def main():
+    # Ephemeral SQLite.
+    conn = sqlite3.connect(":memory:")
+    # Ensure close even if assertion fails.
+    try:
+        # Create synthetic schema.
+        conn.execute("CREATE TABLE orders(tenant TEXT,customer TEXT,amount_minor INTEGER)")
+        # Bind each tuple, cross-tenant fixture.
+        conn.executemany(
+            "INSERT INTO orders VALUES(?,?,?)",
+            [("a", "Kim", 100), ("a", "Kim", 200), ("b", "Kim", 999)],
+        )
+        # Inject layers and invoke query.
+        result = controller(ServiceImpl(SqlRepository(conn)), "a", 0, 10, "kim")
+        # Check aggregation and tenant isolation.
+        assert result == {
+            "items": [{"customer": "Kim", "amountMinor": 300}],
+            "total": 1,
+        }, result
+        # Success evidence.
+        print("Python order layers OK")
+    # Close acquired resource always.
+    finally:
+        conn.close()
+
+
+# Direct execution only, no side effects on import.
+if __name__ == "__main__":
+    main()
+```
 
 
 
@@ -480,50 +594,62 @@ if __name__=="__main__": main()
 Project: api/orders.py, services/orders.py, domain/money.py, schemas/orders.py, repositories/sql.py, core/auth.py, tests/. Router fragment relies on application-specific verified auth and connection dependencies. Blocking sqlite3 requires sync def endpoint.
 
 ```python
+# Type plus metadata.
 from typing import Annotated
-from fastapi import APIRouter,Depends,Query as Param,HTTPException
-from pydantic import BaseModel
-from .services import ServiceImpl,Query
-from .dependencies import require_tenant,get_service
-router=APIRouter(prefix="/api/orders",tags=["orders"])
-class ItemResponse(BaseModel):
-    customer:str
-    amountMinor:int
-class PageResponse(BaseModel):
-    items:list[ItemResponse]
-    total:int
-@router.get("",response_model=PageResponse)
-def list_orders(tenant:Annotated[str,Depends(require_tenant)],
-    service:Annotated[ServiceImpl,Depends(get_service)],
-    page:Annotated[int,Param(ge=0,le=1000)]=0,
-    size:Annotated[int,Param(ge=1,le=100)]=25,
-    q:Annotated[str,Param(max_length=100)]=""):
-    try: return service.search(tenant,Query(page,size,q))
-    except ValueError as exc: raise HTTPException(status_code=400,detail="Invalid query") from exc
-```
 
-| Line | Explanation of the code |
-|---|---|
-| 1 | Type plus metadata. |
-| 2 | Router, dependencies, query constraints, errors; Param alias. |
-| 3 | Runtime schema validation. |
-| 4 | Import application service and DTO. |
-| 5 | App-defined verified tenant and request-scoped services. |
-| 6 | Prefix and OpenAPI tags. |
-| 7 | Response schema prevents internal field leak. |
-| 8 | Customer group. |
-| 9 | Wire format camelCase. |
-| 10 | Envelope schema. |
-| 11 | Typed nested list. |
-| 12 | Group count. |
-| 13 | Route GET and response validation. |
-| 14 | Dependency authenticates principal and authorizes access. |
-| 15 | Factory injects repo and manages DB lifetime. |
-| 16 | Bounds and default before call. |
-| 17 | Bounded page size. |
-| 18 | Validate search text length. |
-| 19 | Delegate to use case and serialize response. |
-| 20 | Map invalid input; do not expose exception detail. |
+# Router, dependencies, query constraints, errors; Param alias.
+from fastapi import APIRouter, Depends, Query as Param, HTTPException
+
+# Runtime schema validation.
+from pydantic import BaseModel
+
+# Import application service and DTO.
+from .services import ServiceImpl, Query
+
+# App-defined verified tenant and request-scoped services.
+from .dependencies import require_tenant, get_service
+
+# Prefix and OpenAPI tags.
+router = APIRouter(prefix="/api/orders", tags=["orders"])
+
+
+# Response schema prevents internal field leak.
+class ItemResponse(BaseModel):
+    # Customer group.
+    customer: str
+    # Wire format camelCase.
+    amountMinor: int
+
+
+# Envelope schema.
+class PageResponse(BaseModel):
+    # Typed nested list.
+    items: list[ItemResponse]
+    # Group count.
+    total: int
+
+
+# Route GET and response validation.
+@router.get("", response_model=PageResponse)
+# Dependency authenticates principal and authorizes access.
+def list_orders(
+    tenant: Annotated[str, Depends(require_tenant)],
+    # Factory injects repo and manages DB lifetime.
+    service: Annotated[ServiceImpl, Depends(get_service)],
+    # Bounds and default before call.
+    page: Annotated[int, Param(ge=0, le=1000)] = 0,
+    # Bounded page size.
+    size: Annotated[int, Param(ge=1, le=100)] = 25,
+    # Validate search text length.
+    q: Annotated[str, Param(max_length=100)] = "",
+):
+    # Delegate to use case and serialize response.
+    try:
+        return service.search(tenant, Query(page, size, q))
+    # Map invalid input; do not expose exception detail.
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Invalid query") from exc
+```
 
 Mount router in app; require_tenant derives identity from verified session/token, get_service yields and closes connection. Return 401/403 for auth, 422 validation, 400 business query.
 
@@ -533,32 +659,38 @@ Mount router in app; require_tenant derives identity from verified session/token
 Actual local adapter from hands-on-labs/professional-screen/server.py. Imports sqlite3, Path, io, hashlib, uuid and openpyxl in the executable lab. Store holds a connection scoped to the serial demo server. A production FastAPI dependency provides authenticated tenant and per-request connection/transaction. The DTO wire shape is items / total, each row id/customer/day/amountMinor.
 
 ```python
+# Method receives trusted tenant, default filters, one-based page, optional export mode.
 def search(self, tenant, q="", sort="id", direction="asc", page=1, size=25, all_rows=False):
-    fields = {"id":"id","customer":"customer","day":"day","amountMinor":"amount_minor"}
-    if sort not in fields or direction not in {"asc","desc"} or not 1<=page<=10000 or not 1<=size<=100 or len(q)>100:
+    # Dict maps allowed API field names to constant SQL identifiers.
+    fields = {"id": "id", "customer": "customer", "day": "day", "amountMinor": "amount_minor"}
+    # Set membership and chained comparisons enforce sort and resource limits.
+    if (
+        sort not in fields
+        or direction not in {"asc", "desc"}
+        or not 1 <= page <= 10000
+        or not 1 <= size <= 100
+        or len(q) > 100
+    ):
+        # Controller maps validation error to 400.
         raise ValueError("invalid query")
+    # Fixed WHERE branch, literal substring avoiding LIKE wildcard semantics; SQLite lower limited for Unicode.
     where = "tenant=? AND instr(lower(customer),lower(?))>0" if q else "tenant=?"
-    args = (tenant,q) if q else (tenant,)
-    total = self.db.execute(f"SELECT count(*) FROM orders WHERE {where}",args).fetchone()[0]
-    if all_rows and total>1000: raise ValueError("export limit")
+    # Tuple of bound values, trailing comma single-element tuple.
+    args = (tenant, q) if q else (tenant,)
+    # Count with identical tenant/filter predicate; tuple first field.
+    total = self.db.execute(f"SELECT count(*) FROM orders WHERE {where}", args).fetchone()[0]
+    # Prevent unbounded workbook memory, async export for larger work.
+    if all_rows and total > 1000:
+        raise ValueError("export limit")
+    # Only allowlisted identifier/direction interpolation; id stable tie-breaker.
     sql = f"SELECT id,customer,day,amount_minor FROM orders WHERE {where} ORDER BY {fields[sort]} {direction},id ASC LIMIT ? OFFSET ?"
-    rows = self.db.execute(sql,(*args,1000 if all_rows else size,0 if all_rows else (page-1)*size)).fetchall()
-    return {"items":[dict(zip(("id",*HEADERS),r)) for r in rows],"total":total}
+    # Tuple unpacking adds bound limit and offset, same filter for export.
+    rows = self.db.execute(
+        sql, (*args, 1000 if all_rows else size, 0 if all_rows else (page - 1) * size)
+    ).fetchall()
+    # List comprehension maps row tuple to DTO dict, total unaffected by page.
+    return {"items": [dict(zip(("id", *HEADERS), r)) for r in rows], "total": total}
 ```
-
-| Line | Explanation of the code |
-|---|---|
-| 1 | Method receives trusted tenant, default filters, one-based page, optional export mode. |
-| 2 | Dict maps allowed API field names to constant SQL identifiers. |
-| 3 | Set membership and chained comparisons enforce sort and resource limits. |
-| 4 | Controller maps validation error to 400. |
-| 5 | Fixed WHERE branch, literal substring avoiding LIKE wildcard semantics; SQLite lower limited for Unicode. |
-| 6 | Tuple of bound values, trailing comma single-element tuple. |
-| 7 | Count with identical tenant/filter predicate; tuple first field. |
-| 8 | Prevent unbounded workbook memory, async export for larger work. |
-| 9 | Only allowlisted identifier/direction interpolation; id stable tie-breaker. |
-| 10 | Tuple unpacking adds bound limit and offset, same filter for export. |
-| 11 | List comprehension maps row tuple to DTO dict, total unaffected by page. |
 
 
 
@@ -568,60 +700,84 @@ def search(self, tenant, q="", sort="id", direction="asc", page=1, size=25, all_
 The following methods are directly implemented in the lab Store. Quarantine/scanning in production must not be skipped; the lab treats synthetic TXT/PNG as READY. Registry metadata has tenant, UUID, SHA-256, status; file path is generated, never user-controlled.
 
 ```python
+# Receive authenticated tenant, untrusted name, bounded byte sequence.
 def upload(self, tenant, name, content):
-    if not 0<len(content)<=MAX_FILE: raise ValueError("file size")
-    suffix=Path(name).suffix.lower()
-    if suffix not in (".txt",".png"): raise ValueError("unsupported file")
-    if suffix==".png" and not content.startswith(b"\x89PNG\r\n\x1a\n"): raise ValueError("invalid PNG signature")
-    if suffix==".txt": content.decode("utf-8")
-    doc=str(uuid.uuid4()); name="document"+suffix; key=self.root/doc
+    # Reject zero or oversized files before writing.
+    if not 0 < len(content) <= MAX_FILE:
+        raise ValueError("file size")
+    # Only suffix is inspected; never use supplied path.
+    suffix = Path(name).suffix.lower()
+    # Allowlist content types for lab.
+    if suffix not in (".txt", ".png"):
+        raise ValueError("unsupported file")
+    # Signature check is not decoding or malware scan.
+    if suffix == ".png" and not content.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("invalid PNG signature")
+    # Reject malformed UTF-8 rather than silently replace.
+    if suffix == ".txt":
+        content.decode("utf-8")
+    # Generate UUID path and safe download name.
+    doc = str(uuid.uuid4())
+    name = "document" + suffix
+    key = self.root / doc
+    # Write object bytes to private directory.
     key.write_bytes(content)
+    # Compensate if metadata insert fails.
     try:
-        with self.db: self.db.execute("INSERT INTO documents VALUES(?,?,?,?,?)",(doc,tenant,name,hashlib.sha256(content).hexdigest(),"READY"))
+        # Transactional bound metadata and checksum; synthetic READY only.
+        with self.db:
+            self.db.execute(
+                "INSERT INTO documents VALUES(?,?,?,?,?)",
+                (doc, tenant, name, hashlib.sha256(content).hexdigest(), "READY"),
+            )
+    # Catch error to clean orphan object, then propagate.
     except Exception:
-        key.unlink(missing_ok=True); raise
-    return {"id":doc,"status":"READY"}
-def download(self, tenant, doc):
-    row=self.db.execute("SELECT filename,checksum FROM documents WHERE id=? AND tenant=? AND status='READY'",(doc,tenant)).fetchone()
-    if not row: raise LookupError("not found")
-    data=(self.root/doc).read_bytes()
-    if hashlib.sha256(data).hexdigest()!=row[1]: raise ValueError("checksum")
-    return row[0],data
-def export(self, tenant, **filters):
-    rows=self.search(tenant,all_rows=True,**filters)["items"]
-    book=Workbook(); sheet=book.active; sheet.title="Orders"; sheet.append(HEADERS)
-    for row in rows:
-        sheet.append([row[k] for k in HEADERS]); sheet.cell(sheet.max_row,1).data_type="s"
-    output=io.BytesIO(); book.save(output); book.close(); return output.getvalue()
-```
+        # Delete object even when missing; rethrow original error.
+        key.unlink(missing_ok=True)
+        raise
+    # Return metadata ID, not storage path.
+    return {"id": doc, "status": "READY"}
 
-| Line | Explanation of the code |
-|---|---|
-| 1 | Receive authenticated tenant, untrusted name, bounded byte sequence. |
-| 2 | Reject zero or oversized files before writing. |
-| 3 | Only suffix is inspected; never use supplied path. |
-| 4 | Allowlist content types for lab. |
-| 5 | Signature check is not decoding or malware scan. |
-| 6 | Reject malformed UTF-8 rather than silently replace. |
-| 7 | Generate UUID path and safe download name. |
-| 8 | Write object bytes to private directory. |
-| 9 | Compensate if metadata insert fails. |
-| 10 | Transactional bound metadata and checksum; synthetic READY only. |
-| 11 | Catch error to clean orphan object, then propagate. |
-| 12 | Delete object even when missing; rethrow original error. |
-| 13 | Return metadata ID, not storage path. |
-| 14 | Authenticated tenant plus document ID contract. |
-| 15 | Bind ID and tenant, demand READY only. |
-| 16 | Do not reveal whether object belongs to another tenant. |
-| 17 | Read generated key only after repository lookup. |
-| 18 | Check integrity before releasing bytes. |
-| 19 | Tuple safe attachment name and raw bytes. |
-| 20 | Keyword arguments forward validated filters to same repository query. |
-| 21 | Export all matching bounded rows, not only current page. |
-| 22 | openpyxl creates workbook and header row. |
-| 23 | Iterate list of DTO dictionaries. |
-| 24 | Header order; mark user-controlled text as string rather than formula. |
-| 25 | In-memory binary stream; save, close and return bytes. |
+
+# Authenticated tenant plus document ID contract.
+def download(self, tenant, doc):
+    # Bind ID and tenant, demand READY only.
+    row = self.db.execute(
+        "SELECT filename,checksum FROM documents WHERE id=? AND tenant=? AND status='READY'",
+        (doc, tenant),
+    ).fetchone()
+    # Do not reveal whether object belongs to another tenant.
+    if not row:
+        raise LookupError("not found")
+    # Read generated key only after repository lookup.
+    data = (self.root / doc).read_bytes()
+    # Check integrity before releasing bytes.
+    if hashlib.sha256(data).hexdigest() != row[1]:
+        raise ValueError("checksum")
+    # Tuple safe attachment name and raw bytes.
+    return row[0], data
+
+
+# Keyword arguments forward validated filters to same repository query.
+def export(self, tenant, **filters):
+    # Export all matching bounded rows, not only current page.
+    rows = self.search(tenant, all_rows=True, **filters)["items"]
+    # openpyxl creates workbook and header row.
+    book = Workbook()
+    sheet = book.active
+    sheet.title = "Orders"
+    sheet.append(HEADERS)
+    # Iterate list of DTO dictionaries.
+    for row in rows:
+        # Header order; mark user-controlled text as string rather than formula.
+        sheet.append([row[k] for k in HEADERS])
+        sheet.cell(sheet.max_row, 1).data_type = "s"
+    # In-memory binary stream; save, close and return bytes.
+    output = io.BytesIO()
+    book.save(output)
+    book.close()
+    return output.getvalue()
+```
 
 Import source in same directory implements ZIP expansion limit, macro/external link checks, header and formula/type checks, validation of all rows and transaction rollback. Below is the transaction and validation boundary.
 
@@ -631,57 +787,77 @@ Import source in same directory implements ZIP expansion limit, macro/external l
 Use the exact import method in the local lab. HEADERS=("customer","day","amountMinor"). ZIP package inspection occurs before openpyxl.
 
 ```python
-def import_xlsx(self,tenant,data):
-    if not 0<len(data)<=MAX_FILE:raise ValueError("file size")
+# Trusted tenant and workbook bytes; all-or-nothing policy.
+def import_xlsx(self, tenant, data):
+    # Limit compressed bytes.
+    if not 0 < len(data) <= MAX_FILE:
+        raise ValueError("file size")
+    # Open ZIP safely without extracting paths to filesystem.
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
-        entries=archive.infolist()
-        if len(entries)>100 or sum(i.file_size for i in entries)>8*MAX_FILE:raise ValueError("ZIP limit")
-        if any("vbaproject" in i.filename.lower() or "externallinks/" in i.filename.lower() for i in entries):raise ValueError("active/external workbook")
-    book=load_workbook(io.BytesIO(data),read_only=True,data_only=False,keep_links=False)
+        # List ZipInfo metadata.
+        entries = archive.infolist()
+        # Cap entry count and claimed expansion; also enforce process resource quota in production.
+        if len(entries) > 100 or sum(i.file_size for i in entries) > 8 * MAX_FILE:
+            raise ValueError("ZIP limit")
+        # Reject active and external link parts.
+        if any(
+            "vbaproject" in i.filename.lower() or "externallinks/" in i.filename.lower()
+            for i in entries
+        ):
+            raise ValueError("active/external workbook")
+    # Read-only workbook, preserve formula marker rather than cached result.
+    book = load_workbook(io.BytesIO(data), read_only=True, data_only=False, keep_links=False)
+    # Always close workbook even on bad row.
     try:
-        if len(book.sheetnames)!=1:raise ValueError("one sheet only")
-        sheet=book.active; iterator=sheet.iter_rows()
-        if sheet.max_row is None or sheet.max_column!=3 or sheet.max_row>1001:raise ValueError("sheet limit")
-        if tuple(c.value for c in next(iterator,()))!=HEADERS:raise ValueError("header mismatch")
-        rows=[]
+        # One worksheet contract.
+        if len(book.sheetnames) != 1:
+            raise ValueError("one sheet only")
+        # Iterate cells rather than arbitrary formula evaluation.
+        sheet = book.active
+        iterator = sheet.iter_rows()
+        # Validate width and row bounds.
+        if sheet.max_row is None or sheet.max_column != 3 or sheet.max_row > 1001:
+            raise ValueError("sheet limit")
+        # Exact header tuple and order.
+        if tuple(c.value for c in next(iterator, ())) != HEADERS:
+            raise ValueError("header mismatch")
+        # Bounded list of validated tuples, not raw cells.
+        rows = []
+        # Iterate each subsequent row.
         for cells in iterator:
-            if len(cells)!=3 or any(c.data_type=="f" for c in cells):raise ValueError("formula/column")
-            customer,day,amount=(c.value for c in cells)
-            if not isinstance(customer,str) or not 1<=len(customer)<=100 or customer.startswith(("=","+","-","@","\t","\r")):raise ValueError("customer")
-            if not isinstance(day,str) or date.fromisoformat(day).isoformat()!=day:raise ValueError("ISO day")
-            if type(amount) is not int or not 0<=amount<=10**12:raise ValueError("amount")
-            rows.append((tenant,customer,day,amount))
-        if not rows:raise ValueError("no data")
-        with self.db:self.db.executemany("INSERT INTO orders(tenant,customer,day,amount_minor) VALUES(?,?,?,?)",rows)
-        return {"imported":len(rows)}
-    finally:book.close()
+            # Reject formula cells and wrong column count.
+            if len(cells) != 3 or any(c.data_type == "f" for c in cells):
+                raise ValueError("formula/column")
+            # Generator unpack to three variables.
+            customer, day, amount = (c.value for c in cells)
+            # Validate text and reject formula-like prefixes for downstream safety.
+            if (
+                not isinstance(customer, str)
+                or not 1 <= len(customer) <= 100
+                or customer.startswith(("=", "+", "-", "@", "\t", "\r"))
+            ):
+                raise ValueError("customer")
+            # Strict ISO date parse and roundtrip.
+            if not isinstance(day, str) or date.fromisoformat(day).isoformat() != day:
+                raise ValueError("ISO day")
+            # Reject bool/floats and range overflow.
+            if type(amount) is not int or not 0 <= amount <= 10**12:
+                raise ValueError("amount")
+            # Attach verified tenant; never import tenant from spreadsheet.
+            rows.append((tenant, customer, day, amount))
+        # Reject empty import.
+        if not rows:
+            raise ValueError("no data")
+        # SQLite transaction context rolls back on exception; parameterized batch.
+        with self.db:
+            self.db.executemany(
+                "INSERT INTO orders(tenant,customer,day,amount_minor) VALUES(?,?,?,?)", rows
+            )
+        # Success count only after commit completes.
+        return {"imported": len(rows)}
+    # Release workbook resources.
+    finally:
+        book.close()
 ```
-
-| Line | Explanation of the code |
-|---|---|
-| 1 | Trusted tenant and workbook bytes; all-or-nothing policy. |
-| 2 | Limit compressed bytes. |
-| 3 | Open ZIP safely without extracting paths to filesystem. |
-| 4 | List ZipInfo metadata. |
-| 5 | Cap entry count and claimed expansion; also enforce process resource quota in production. |
-| 6 | Reject active and external link parts. |
-| 7 | Read-only workbook, preserve formula marker rather than cached result. |
-| 8 | Always close workbook even on bad row. |
-| 9 | One worksheet contract. |
-| 10 | Iterate cells rather than arbitrary formula evaluation. |
-| 11 | Validate width and row bounds. |
-| 12 | Exact header tuple and order. |
-| 13 | Bounded list of validated tuples, not raw cells. |
-| 14 | Iterate each subsequent row. |
-| 15 | Reject formula cells and wrong column count. |
-| 16 | Generator unpack to three variables. |
-| 17 | Validate text and reject formula-like prefixes for downstream safety. |
-| 18 | Strict ISO date parse and roundtrip. |
-| 19 | Reject bool/floats and range overflow. |
-| 20 | Attach verified tenant; never import tenant from spreadsheet. |
-| 21 | Reject empty import. |
-| 22 | SQLite transaction context rolls back on exception; parameterized batch. |
-| 23 | Success count only after commit completes. |
-| 24 | Release workbook resources. |
 
 

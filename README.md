@@ -40,8 +40,6 @@ A practical knowledge base for building, shipping, and operating software. Most 
 
 - [jQuery Professional Guide](frontend/js_ts_jquery/jquery_professional_guide.md) · [한국어](frontend/js_ts_jquery/jquery_professional_guide.ko.md)
 - [AJAX / Axios](frontend/01-ajax-http-client.md) · [한국어](frontend/01-ajax-http-client.ko.md)
-- [Grid, chart and UI libraries](frontend/02-grid-chart-ui.md) · [한국어](frontend/02-grid-chart-ui.ko.md)
-- [File, report, API and DB integration](frontend/03-document-report-api.md) · [한국어](frontend/03-document-report-api.ko.md)
 
 ## AI Engineering
 
@@ -212,8 +210,6 @@ This scenario is an anticipated risk and reference diagnostic, not evidence of a
 
 - [jQuery Professional Guide](frontend/js_ts_jquery/jquery_professional_guide.ko.md) · [English](frontend/js_ts_jquery/jquery_professional_guide.md)
 - [AJAX / Axios](frontend/01-ajax-http-client.ko.md) · [English](frontend/01-ajax-http-client.md)
-- [그리드·차트·UI 라이브러리](frontend/02-grid-chart-ui.ko.md) · [English](frontend/02-grid-chart-ui.md)
-- [파일·리포트·API·DB 연동](frontend/03-document-report-api.ko.md) · [English](frontend/03-document-report-api.md)
 
 ## AI 엔지니어링
 

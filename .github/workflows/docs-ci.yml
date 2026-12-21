@@ -7,8 +7,8 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -34,6 +34,7 @@ jobs:
         run: |
           python -m pip install -r requirements-vector-lab.txt
           python hands-on-labs/vector_query.py
+          python hands-on-labs/professional-screen/search_adapters.py
           python hands-on-labs/vector_failure_lab.py
       - name: Verify advanced SQL and native MERGE
         run: |
@@ -52,6 +53,14 @@ jobs:
           node --check hands-on-labs/professional-screen/orders.mjs
           node --check hands-on-labs/professional-screen/orders-jquery.mjs
           node --check hands-on-labs/professional-screen/vite.config.mjs
+          node --check hands-on-labs/professional-screen/events-js.mjs
+          node --check hands-on-labs/professional-screen/events-jq.mjs
+          node --check hands-on-labs/professional-screen/report-client.mjs
+      - name: Verify frontend types, Angular templates and Chromium events
+        env:
+          RUN_BROWSER_TESTS: "1"
+          INSTALL_CHROMIUM: "1"
+        run: bash hands-on-labs/professional-screen/typecheck/verify.sh
       - name: Verify language reference labs
         working-directory: hands-on-labs/languages
         run: |

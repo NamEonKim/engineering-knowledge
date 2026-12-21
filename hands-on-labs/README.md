@@ -109,3 +109,11 @@ dotnet run --project /tmp/professional-dotnet
 - JS: create a Vite project, use orders.html as index.html body, link grid.css and load orders.mjs as module; copy vite.config.mjs. For jQuery install jquery and use orders-jquery.mjs; TS uses screenApi.ts + orders-ts.ts and axios. React/Vue/Angular use the paths and framework entry described in their respective documents. Angular proxy /api to 127.0.0.1:8765, bind host 127.0.0.1:4200.
 - Flutter uses lib/main.dart and the file_picker version specified in its guide on a supported desktop environment. Actual browser/Flutter SDK builds and UI E2E require additional verification. CI checks JS syntax and executes the Python API integration tests.
 - Local storage example verifies UUID files, metadata and checksums only; it is not real IAM/S3, malware scanning or SSO. Each language's independent implementation excerpts require verification against its chosen SDK/DB.
+
+### Advanced event and dashboard lab
+GET /api/search validates repeated customer, start/end, q, sort/direction, size/page and mode and returns current page items plus full matching aggregate series. Elastic/vector/hybrid explicitly return 501 when not connected. Choose event-controls.html + events-js.mjs, events-jq.mjs or events-ts.ts in Vite (install Chart.js and axios/jquery as required). advanced-react.ts, advanced-vue.ts, advanced-angular.ts + advanced-orders.html and advanced-flutter.dart use their respective framework environments in the guides. typecheck/verify.sh verifies TypeScript/React/Vue SFC/Angular class types in a separate temporary directory using the lockfile. Actual Angular template build, Flutter SDK/UI E2E, external engines/commercial grid licenses require independent validation.
+
+
+### Async XLSX report lab
+
+`POST /api/reports` (JSON format=XLSX, q/customers/start/end, Idempotency-Key); status/content GET. ReportClient, ReportButton.tsx/vue, report-button.component.ts, report_button.dart. Generate report on event screen captures all matching rows, polls and downloads. SQL only; 16-job in-memory queue. Angular strictTemplates checks; optional JS/jQuery/TS Chromium browser tests: RUN_BROWSER_TESTS=1 bash typecheck/verify.sh (install Playwright Chromium or set CHROMIUM_BIN). Flutter SDK/device verification remains separate.

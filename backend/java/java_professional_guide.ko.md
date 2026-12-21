@@ -306,20 +306,35 @@ JDK 21 이상, Orders.java 저장 후 `java Orders.java`. 예상 12.50. JVM/JDK/
 ### 코딩 실습
 
 ```java
+// DOC: 명시 module/namespace/표준 library 의존성 선언.
 import java.util.*;
+// DOC: 명시 module/namespace/표준 library 의존성 선언.
 import java.math.BigDecimal;
+// DOC: 타입 주문/요청 VO 선언·필드 데이터 계약.
 class Orders {
+  // DOC: 타입 주문/요청 VO 선언·필드 데이터 계약.
   record Order(int id, BigDecimal amount) {}
+  // DOC: 프로그램 진입점, 초기화·예제 실행.
   public static void main(String[] args) {
+    // DOC: 문자열 입력 숫자 ID 변환, 타입/범위 검사 후 사용.
     int id = Integer.parseInt("42");
+    // DOC: 명시 요소 타입의 순서 있는 주문 컬렉션 초기화.
     List<Order> rows = new ArrayList<>();
+    // DOC: 전달 key/value 또는 pointer로 요소 삽입·변경.
     rows.add(new Order(id, new BigDecimal("12.50")));
+    // DOC: 반복 선형검색 대신 key-value index 생성.
     Map<Integer, Order> index = new HashMap<>();
+    // DOC: 제한 컬렉션/stream 반복, 현재 요소 바인딩.
     for (Order o : rows) index.put(o.id(), o);
+    // DOC: callback 컬렉션 변환/필터, 반복 중 입력 변경 지양.
     BigDecimal total = rows.stream().map(Order::amount)
+        // DOC: 행을 금액 타입에 맞춰 total 집계.
         .reduce(BigDecimal.ZERO, BigDecimal::add);
+    // DOC: 해당 값 접근 전 key 존재 검사.
     if (index.containsKey(id)) System.out.println(total);
+  // DOC: 현재 class/function/expression scope 종료.
   }
+// DOC: 현재 class/function/expression scope 종료.
 }
 ```
 
@@ -381,94 +396,106 @@ Controller는 HTTP 요청 DTO 검증·인증 tenant 추출, ServiceImpl은 업�
 OrderLayers.java 저장 후 java OrderLayers.java. JDK 단독 Controller 경계 실습이며 Spring 서버 아님. tenant는 인증 adapter 인자. 고객별 집계 후 정렬·페이징.
 
 ```java
+// 컬렉션·Comparator·Objects import; 운영은 명시 import 권장.
 import java.util.*;
+// 소스 파일 직접 실행, 실습 기본 package.
 class OrderLayers {
-    record Query(int page, int size, String q) {}
-    record Money(long minor) {
-        Money { if (minor < 0) throw new IllegalArgumentException("negative"); }
+  // 요청 DTO: 0기반 페이지 및 검색어.
+  record Query(int page, int size, String q) {}
+  // VO: 화폐 최소 단위, 불변 record.
+  record Money(long minor) {
+    // compact 생성자 불변조건 검증.
+    Money {
+      if (minor < 0)
+        throw new IllegalArgumentException("negative");
     }
-    record Row(String tenant, String customer, Money amount) {}
-    record Item(String customer, long amountMinor) {}
-    record Page(List<Item> items, int total) {}
-    interface Repository { List<Row> findByTenant(String tenant); }
-    interface Service { Page search(String tenant, Query request); }
-    static final class ServiceImpl implements Service {
-        private final Repository repo;
-        ServiceImpl(Repository repo) { this.repo=Objects.requireNonNull(repo); }
-        public Page search(String tenant, Query request) {
-            if (request.page()<0 || request.page()>1000 || request.size()<1 || request.size()>100) throw new IllegalArgumentException("page");
-            String q=Objects.requireNonNull(request.q()).strip();
-            Map<String,Long> totals=new HashMap<>();
-            for (Row row:repo.findByTenant(tenant)) {
-                if (!row.tenant().equals(tenant) || !row.customer().contains(q)) continue;
-                totals.merge(row.customer(),row.amount().minor(),Math::addExact);
-            }
-            List<Item> ordered=new ArrayList<>();
-            for (var e:totals.entrySet()) ordered.add(new Item(e.getKey(),e.getValue()));
-            ordered.sort(Comparator.comparing(Item::customer));
-            int from=Math.min(ordered.size(),request.page()*request.size());
-            int to=Math.min(ordered.size(),from+request.size());
-            return new Page(List.copyOf(ordered.subList(from,to)),ordered.size());
-        }
+    // 값 객체 종료.
+  }
+  // tenant 범위 내부 행.
+  record Row(String tenant, String customer, Money amount) {}
+  // 응답 DTO 내부 tenant/VO 숨김.
+  record Item(String customer, long amountMinor) {}
+  // 페이지 envelope, 페이지 전 total.
+  record Page(List<Item> items, int total) {}
+  // 영속 계약에 인증 tenant 전달.
+  interface Repository {
+    List<Row> findByTenant(String tenant);
+  }
+  // 업무 인터페이스 응답 DTO 반환.
+  interface Service {
+    Page search(String tenant, Query request);
+  }
+  // stateless 구현, final 클래스, 계약 구현.
+  static final class ServiceImpl implements Service {
+    // private 생성자 주입 참조.
+    private final Repository repo;
+    // this 필드와 매개변수 구분, null 거부.
+    ServiceImpl(Repository repo) {
+      this.repo = Objects.requireNonNull(repo);
     }
-    record Controller(Service service) {
-        Page get(String principalTenant,int page,int size,String q) {
-            return service.search(principalTenant,new Query(page,size,q));
-        }
+    // 신뢰 tenant 및 요청 DTO로 public 구현.
+    public Page search(String tenant, Query request) {
+      // 단락 OR 입력 검증 후 정수 연산.
+      if (request.page() < 0 || request.page() > 1000 || request.size() < 1
+          || request.size() > 100)
+        throw new IllegalArgumentException("page");
+      // null 확인 및 공백 제거.
+      String q = Objects.requireNonNull(request.q()).strip();
+      // 요청 지역 해시맵, 고객 키, 기대 O(1) 조회.
+      Map<String, Long> totals = new HashMap<>();
+      // 향상 for 단일 행 순회.
+      for (Row row : repo.findByTenant(tenant)) {
+        // 추가 tenant 검증, continue 불일치 건너뜀.
+        if (!row.tenant().equals(tenant) || !row.customer().contains(q))
+          continue;
+        // merge(key,value,BiFunction) 삽입 또는 checked 합산.
+        totals.merge(row.customer(), row.amount().minor(), Math::addExact);
+        // 기대 O(n) 집계, 그룹 k 메모리.
+      }
+      // 정렬용 동적 응답 리스트.
+      List<Item> ordered = new ArrayList<>();
+      // entrySet 직접 순회 후 DTO 추가.
+      for (var e : totals.entrySet()) ordered.add(new Item(e.getKey(), e.getValue()));
+      // 메서드 참조 고객 기준 결정적 정렬 O(k log k).
+      ordered.sort(Comparator.comparing(Item::customer));
+      // 0기반 offset을 끝 위치로 제한.
+      int from = Math.min(ordered.size(), request.page() * request.size());
+      // 끝 인덱스 미포함, 마지막 페이지 제한.
+      int to = Math.min(ordered.size(), from + request.size());
+      // subList view를 불변 응답 리스트로 복사, 전체 그룹 total.
+      return new Page(List.copyOf(ordered.subList(from, to)), ordered.size());
+      // 검색 메서드 종료.
     }
-    public static void main(String[] args) {
-        Repository repo=t->List.of(new Row("a","Kim",new Money(100)),new Row("a","Kim",new Money(200)),new Row("b","Kim",new Money(999)));
-        Page p=new Controller(new ServiceImpl(repo)).get("a",0,10,"Kim");
-        if(p.total()!=1||p.items().get(0).amountMinor()!=300) throw new AssertionError(p);
-        System.out.println("Java order layers OK");
+    // 구현체 종료.
+  }
+  // DB 구현이 아닌 서비스 인터페이스 주입.
+  record Controller(Service service) {
+    // HTTP adapter 인증 tenant와 바인딩 query 인자 전달.
+    Page get(String principalTenant, int page, int size, String q) {
+      // DTO 생성, 업무 위임.
+      return service.search(principalTenant, new Query(page, size, q));
+      // Controller 메서드 종료.
     }
+    // Controller 종료.
+  }
+  // 진입점, 명령행 String 배열.
+  public static void main(String[] args) {
+    // 타 tenant 포함 fixture 람다로 방어 검증.
+    Repository repo = t
+        -> List.of(new Row("a", "Kim", new Money(100)), new Row("a", "Kim", new Money(200)),
+            new Row("b", "Kim", new Money(999)));
+    // 세 계층 연결·첫 페이지 호출.
+    Page p = new Controller(new ServiceImpl(repo)).get("a", 0, 10, "Kim");
+    // 집계 및 격리 검증.
+    if (p.total() != 1 || p.items().get(0).amountMinor() != 300)
+      throw new AssertionError(p);
+    // 검증 성공 출력.
+    System.out.println("Java order layers OK");
+    // main 종료.
+  }
+  // 클래스 종료.
 }
 ```
-
-| 줄 | 코드별 상세 설명 |
-|---|---|
-| 1 | 컬렉션·Comparator·Objects import; 운영은 명시 import 권장. |
-| 2 | 소스 파일 직접 실행, 실습 기본 package. |
-| 3 | 요청 DTO: 0기반 페이지 및 검색어. |
-| 4 | VO: 화폐 최소 단위, 불변 record. |
-| 5 | compact 생성자 불변조건 검증. |
-| 6 | 값 객체 종료. |
-| 7 | tenant 범위 내부 행. |
-| 8 | 응답 DTO 내부 tenant/VO 숨김. |
-| 9 | 페이지 envelope, 페이지 전 total. |
-| 10 | 영속 계약에 인증 tenant 전달. |
-| 11 | 업무 인터페이스 응답 DTO 반환. |
-| 12 | stateless 구현, final 클래스, 계약 구현. |
-| 13 | private 생성자 주입 참조. |
-| 14 | this 필드와 매개변수 구분, null 거부. |
-| 15 | 신뢰 tenant 및 요청 DTO로 public 구현. |
-| 16 | 단락 OR 입력 검증 후 정수 연산. |
-| 17 | null 확인 및 공백 제거. |
-| 18 | 요청 지역 해시맵, 고객 키, 기대 O(1) 조회. |
-| 19 | 향상 for 단일 행 순회. |
-| 20 | 추가 tenant 검증, continue 불일치 건너뜀. |
-| 21 | merge(key,value,BiFunction) 삽입 또는 checked 합산. |
-| 22 | 기대 O(n) 집계, 그룹 k 메모리. |
-| 23 | 정렬용 동적 응답 리스트. |
-| 24 | entrySet 직접 순회 후 DTO 추가. |
-| 25 | 메서드 참조 고객 기준 결정적 정렬 O(k log k). |
-| 26 | 0기반 offset을 끝 위치로 제한. |
-| 27 | 끝 인덱스 미포함, 마지막 페이지 제한. |
-| 28 | subList view를 불변 응답 리스트로 복사, 전체 그룹 total. |
-| 29 | 검색 메서드 종료. |
-| 30 | 구현체 종료. |
-| 31 | DB 구현이 아닌 서비스 인터페이스 주입. |
-| 32 | HTTP adapter 인증 tenant와 바인딩 query 인자 전달. |
-| 33 | DTO 생성, 업무 위임. |
-| 34 | Controller 메서드 종료. |
-| 35 | Controller 종료. |
-| 36 | 진입점, 명령행 String 배열. |
-| 37 | 타 tenant 포함 fixture 람다로 방어 검증. |
-| 38 | 세 계층 연결·첫 페이지 호출. |
-| 39 | 집계 및 격리 검증. |
-| 40 | 검증 성공 출력. |
-| 41 | main 종료. |
-| 42 | 클래스 종료. |
 
 대량 데이터는 SQL GROUP BY, tenant_id=? 바인딩, 안정 ORDER BY/LIMIT/OFFSET; 그룹 count 별도. 전체 DB 행 메모리 로딩 운영 금지.
 
@@ -478,64 +505,68 @@ class OrderLayers {
 Spring Boot 폴더: controller/OrderController.java, service/OrderService.java, service/impl/OrderServiceImpl.java, dto/OrderQuery.java, vo/Money.java, repository/OrderRepository.java, config/SecurityConfig.java. 앞선 계약을 public package 클래스로 분리. 아래는 Web/JDBC/Security 및 앱 정의 인증 TenantPrincipal·DTO·서비스 전제의 부분 코드.
 
 ```java
-import org.springframework.web.bind.annotation.*;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.stereotype.Repository;
+// 라우팅·매개변수 바인딩 annotation.
+// 타입 지정 리스트 반환.
 import java.util.List;
+// prepared 인자 바인딩 및 행 매핑 도구.
+import org.springframework.jdbc.core.JdbcTemplate;
+// 보안 컨텍스트 인증 principal 주입.
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+// 영속 컴포넌트 스캔 표시.
+import org.springframework.stereotype.Repository;
+import org.springframework.web.bind.annotation.*;
+// message converter DTO JSON 직렬화.
 @RestController
+// 클래스 공통 route prefix.
 @RequestMapping("/api/orders")
+// HTTP 경계, 업무 로직 아님.
 class OrderController {
-    private final OrderService service;
-    OrderController(OrderService service){this.service=service;}
-    @GetMapping
-    OrderPage list(@AuthenticationPrincipal TenantPrincipal principal,
-        @RequestParam(defaultValue="0") int page,
-        @RequestParam(defaultValue="25") int size,
-        @RequestParam(defaultValue="") String q){
-        return service.search(principal.tenantId(),new OrderQuery(page,size,q));
-    }
+  // 인터페이스 의존.
+  private final OrderService service;
+  // Spring 컨테이너 생성자 주입.
+  OrderController(OrderService service) {
+    this.service = service;
+  }
+  // GET 메서드 처리.
+  @GetMapping
+  // 사용자 정의 인증 principal, 인증 설정 별도.
+  OrderPage list(@AuthenticationPrincipal TenantPrincipal principal,
+      // 정수 query 기본 0, 잘못된 형식 400.
+      @RequestParam(defaultValue = "0") int page,
+      // 기본 25, 서비스 100 제한.
+      @RequestParam(defaultValue = "25") int size,
+      // 선택 리터럴 검색, 서비스 길이 검증.
+      @RequestParam(defaultValue = "") String q) {
+    // 인증 tenant만 사용, DTO 생성·위임.
+    return service.search(principal.tenantId(), new OrderQuery(page, size, q));
+    // action 종료.
+  }
+  // Controller 종료.
 }
+// 컴포넌트 스캔 영속 bean.
 @Repository
+// SQL adapter.
 class JdbcOrders {
-    private final JdbcTemplate jdbc;
-    JdbcOrders(JdbcTemplate jdbc){this.jdbc=jdbc;}
-    List<OrderRow> find(String tenant,int limit,int offset){
-        return jdbc.query("SELECT id,amount_minor FROM orders WHERE tenant_id=? ORDER BY id LIMIT ? OFFSET ?",
-            (rs,i)->new OrderRow(rs.getLong("id"),rs.getLong("amount_minor")),tenant,limit,offset);
-    }
+  // 설정 template 주입, 연결 풀 관리.
+  private final JdbcTemplate jdbc;
+  // 생성자 주입.
+  JdbcOrders(JdbcTemplate jdbc) {
+    this.jdbc = jdbc;
+  }
+  // 호출 전 서비스 페이징 검증.
+  List<OrderRow> find(String tenant, int limit, int offset) {
+    // 고정 SQL 자리표시자 바인딩(PostgreSQL 계열).
+    return jdbc.query(
+        "SELECT id,amount_minor FROM orders WHERE tenant_id=? ORDER BY id LIMIT ? OFFSET ?",
+        // RowMapper ResultSet/행 번호, 인자 순서대로 바인딩.
+        (rs, i)
+            -> new OrderRow(rs.getLong("id"), rs.getLong("amount_minor")),
+        tenant, limit, offset);
+    // 조회 종료.
+  }
+  // Repository 종료.
 }
 ```
-
-| 줄 | 코드별 상세 설명 |
-|---|---|
-| 1 | 라우팅·매개변수 바인딩 annotation. |
-| 2 | prepared 인자 바인딩 및 행 매핑 도구. |
-| 3 | 보안 컨텍스트 인증 principal 주입. |
-| 4 | 영속 컴포넌트 스캔 표시. |
-| 5 | 타입 지정 리스트 반환. |
-| 6 | message converter DTO JSON 직렬화. |
-| 7 | 클래스 공통 route prefix. |
-| 8 | HTTP 경계, 업무 로직 아님. |
-| 9 | 인터페이스 의존. |
-| 10 | Spring 컨테이너 생성자 주입. |
-| 11 | GET 메서드 처리. |
-| 12 | 사용자 정의 인증 principal, 인증 설정 별도. |
-| 13 | 정수 query 기본 0, 잘못된 형식 400. |
-| 14 | 기본 25, 서비스 100 제한. |
-| 15 | 선택 리터럴 검색, 서비스 길이 검증. |
-| 16 | 인증 tenant만 사용, DTO 생성·위임. |
-| 17 | action 종료. |
-| 18 | Controller 종료. |
-| 19 | 컴포넌트 스캔 영속 bean. |
-| 20 | SQL adapter. |
-| 21 | 설정 template 주입, 연결 풀 관리. |
-| 22 | 생성자 주입. |
-| 23 | 호출 전 서비스 페이징 검증. |
-| 24 | 고정 SQL 자리표시자 바인딩(PostgreSQL 계열). |
-| 25 | RowMapper ResultSet/행 번호, 인자 순서대로 바인딩. |
-| 26 | 조회 종료. |
-| 27 | Repository 종료. |
 
 OrderQuery·OrderRow·OrderPage record, OrderService interface와 @Service 구현, 필요 @Transactional, ControllerAdvice 400. TenantPrincipal은 인증 검증 매핑, 클라이언트 tenant 헤더 불신. MyBatis #{value} 바인딩, 문자열 치환 금지.
 
@@ -545,42 +576,78 @@ OrderQuery·OrderRow·OrderPage record, OrderService interface와 @Service 구�
 adapter 예제: Spring Web·Validation·Security·JDBC·Apache POI. ScreenService 주입 계약, 아래 repository/workbook 조각으로 구현. Principal 인증 검증에서 매핑, 요청 body에서 받지 않음. gateway/Spring multipart 제한.
 
 ```java
-record SearchDto(String q,int page,int size,String sort,String direction) {}
-record OrderVo(long id,String customer,String day,long amountMinor) {}
-record PageVo(java.util.List<OrderVo> items,long total) {}
-record UploadVo(String id,String status) {}
-interface ScreenService {PageVo page(String tenant,SearchDto q);OrderVo detail(String tenant,long id);UploadVo upload(String tenant,MultipartFile file) throws java.io.IOException;byte[] download(String tenant,String id) throws java.io.IOException;byte[] export(String tenant,SearchDto q) throws java.io.IOException;int importXlsx(String tenant,MultipartFile file) throws java.io.IOException;}
-@RestController @RequestMapping("/api")
+// 불변 요청 DTO record, page>=1,size<=100,sort allowlist.
+record SearchDto(String q, int page, int size, String sort, String direction) {}
+// 응답 불변 VO record, 최소단위 정수, JPA entity 아님.
+record OrderVo(long id, String customer, String day, long amountMinor) {}
+// List 순서, 페이징 전 count.
+record PageVo(java.util.List<OrderVo> items, long total) {}
+// 객체 ID/상태, 내부 경로 미반환.
+record UploadVo(String id, String status) {}
+// 서비스 6개 연산·checked IO 계약, 구현체 트랜잭션/인가 범위 책임.
+interface ScreenService {
+  PageVo page(String tenant, SearchDto q);
+  OrderVo detail(String tenant, long id);
+  UploadVo upload(String tenant, MultipartFile file) throws java.io.IOException;
+  byte[] download(String tenant, String id) throws java.io.IOException;
+  byte[] export(String tenant, SearchDto q) throws java.io.IOException;
+  int importXlsx(String tenant, MultipartFile file) throws java.io.IOException;
+}
+// Spring JSON default·API prefix.
+@RestController
+@RequestMapping("/api")
+// Controller HTTP→service, SQL/스토리지 비밀 없음.
 class ScreenController {
- private final ScreenService service; ScreenController(ScreenService service){this.service=service;}
- @GetMapping("/orders") PageVo page(@AuthenticationPrincipal AppPrincipal p,@ModelAttribute SearchDto q){return service.page(p.tenant(),q);}
- @GetMapping("/orders/{id}") OrderVo detail(@AuthenticationPrincipal AppPrincipal p,@PathVariable long id){return service.detail(p.tenant(),id);}
- @PostMapping(value="/documents",consumes="multipart/form-data") UploadVo upload(@AuthenticationPrincipal AppPrincipal p,@RequestParam("file") MultipartFile file)throws java.io.IOException{return service.upload(p.tenant(),file);}
- @GetMapping("/documents/{id}/content") ResponseEntity<byte[]> download(@AuthenticationPrincipal AppPrincipal p,@PathVariable String id)throws java.io.IOException{return attachment(service.download(p.tenant(),id),"document","application/octet-stream");}
- @GetMapping("/orders/export") ResponseEntity<byte[]> export(@AuthenticationPrincipal AppPrincipal p,@ModelAttribute SearchDto q)throws java.io.IOException{return attachment(service.export(p.tenant(),q),"orders.xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");}
- @PostMapping(value="/orders/import",consumes="multipart/form-data") java.util.Map<String,Integer> load(@AuthenticationPrincipal AppPrincipal p,@RequestParam("file") MultipartFile file)throws java.io.IOException{return java.util.Map.of("imported",service.importXlsx(p.tenant(),file));}
- private static ResponseEntity<byte[]> attachment(byte[] bytes,String name,String mime){return ResponseEntity.ok().header("Content-Disposition","attachment; filename="+name).contentType(MediaType.parseMediaType(mime)).body(bytes);}
+  // 인터페이스 생성자 주입·final.
+  private final ScreenService service;
+  ScreenController(ScreenService service) {
+    this.service = service;
+  }
+  // query→DTO, 인증 principal tenant.
+  @GetMapping("/orders")
+  PageVo page(@AuthenticationPrincipal AppPrincipal p, @ModelAttribute SearchDto q) {
+    return service.page(p.tenant(), q);
+  }
+  // path long 변환·tenant/id 조회.
+  @GetMapping("/orders/{id}")
+  OrderVo detail(@AuthenticationPrincipal AppPrincipal p, @PathVariable long id) {
+    return service.detail(p.tenant(), id);
+  }
+  // file part·service 크기/내용 검증.
+  @PostMapping(value = "/documents", consumes = "multipart/form-data")
+  UploadVo upload(@AuthenticationPrincipal AppPrincipal p,
+      @RequestParam("file") MultipartFile file) throws java.io.IOException {
+    return service.upload(p.tenant(), file);
+  }
+  // 인가 READY byte·바이너리 타입.
+  @GetMapping("/documents/{id}/content")
+  ResponseEntity<byte[]> download(@AuthenticationPrincipal AppPrincipal p,
+      @PathVariable String id) throws java.io.IOException {
+    return attachment(service.download(p.tenant(), id), "document", "application/octet-stream");
+  }
+  // 제한 workbook byte·올바른 MIME·안전 파일명.
+  @GetMapping("/orders/export")
+  ResponseEntity<byte[]> export(@AuthenticationPrincipal AppPrincipal p,
+      @ModelAttribute SearchDto q) throws java.io.IOException {
+    return attachment(service.export(p.tenant(), q), "orders.xlsx",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  }
+  // commit 행 수 JSON Map.
+  @PostMapping(value = "/orders/import", consumes = "multipart/form-data")
+  java.util.Map<String, Integer> load(@AuthenticationPrincipal AppPrincipal p,
+      @RequestParam("file") MultipartFile file) throws java.io.IOException {
+    return java.util.Map.of("imported", service.importXlsx(p.tenant(), file));
+  }
+  // 제한 바이너리 응답·파일명 상수, 사용자 원문 헤더 금지.
+  private static ResponseEntity<byte[]> attachment(byte[] bytes, String name, String mime) {
+    return ResponseEntity.ok()
+        .header("Content-Disposition", "attachment; filename=" + name)
+        .contentType(MediaType.parseMediaType(mime))
+        .body(bytes);
+  }
+  // Controller 종료.
 }
 ```
-
-| 줄 | 코드별 상세 설명 |
-|---|---|
-| 1 | 불변 요청 DTO record, page>=1,size<=100,sort allowlist. |
-| 2 | 응답 불변 VO record, 최소단위 정수, JPA entity 아님. |
-| 3 | List 순서, 페이징 전 count. |
-| 4 | 객체 ID/상태, 내부 경로 미반환. |
-| 5 | 서비스 6개 연산·checked IO 계약, 구현체 트랜잭션/인가 범위 책임. |
-| 6 | Spring JSON default·API prefix. |
-| 7 | Controller HTTP→service, SQL/스토리지 비밀 없음. |
-| 8 | 인터페이스 생성자 주입·final. |
-| 9 | query→DTO, 인증 principal tenant. |
-| 10 | path long 변환·tenant/id 조회. |
-| 11 | file part·service 크기/내용 검증. |
-| 12 | 인가 READY byte·바이너리 타입. |
-| 13 | 제한 workbook byte·올바른 MIME·안전 파일명. |
-| 14 | commit 행 수 JSON Map. |
-| 15 | 제한 바이너리 응답·파일명 상수, 사용자 원문 헤더 금지. |
-| 16 | Controller 종료. |
 
 필수 import org.springframework.web.bind.annotation.*, org.springframework.web.multipart.MultipartFile, org.springframework.http.*, org.springframework.security.core.annotation.AuthenticationPrincipal; AppPrincipal 앱 정의. DTO binder/service 기본값 page 1,size 25,sort id,direction asc,q 빈값; ControllerAdvice 검증 400·tenant 조회 누락 404. 대량 StreamingResponseBody/인가 presigned URL.
 
@@ -590,39 +657,68 @@ class ScreenController {
 ScreenServiceImpl 메서드 구현 조각. 검증 DTO·주입 JdbcTemplate·private Path root·repository metadata 메서드. JPA Pageable 고정 Sort enum·tenant specification; MyBatis #{value} bind 및 choose 식별자, 사용자 dollar 치환 금지.
 
 ```java
-var order = java.util.Map.of("id","id","customer","customer","day","day","amountMinor","amount_minor").get(q.sort());
-if(order==null||!java.util.Set.of("asc","desc").contains(q.direction())||q.page()<1||q.page()>10000||q.size()<1||q.size()>100)throw new IllegalArgumentException("filter");
-var sql="SELECT id,customer,day,amount_minor FROM orders WHERE tenant=? AND POSITION(LOWER(?) IN LOWER(customer))>0 ORDER BY "+order+" "+q.direction()+",id ASC LIMIT ? OFFSET ?";
-var items=jdbc.query(sql,(rs,n)->new OrderVo(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getLong(4)),tenant,q.q(),q.size(),(q.page()-1)*q.size());
-var total=jdbc.queryForObject("SELECT COUNT(*) FROM orders WHERE tenant=? AND POSITION(LOWER(?) IN LOWER(customer))>0",Long.class,tenant,q.q());
-String key=java.util.UUID.randomUUID().toString();
-try(var in=file.getInputStream()){java.nio.file.Files.copy(in,root.resolve(key));}
-try(var book=new org.apache.poi.xssf.usermodel.XSSFWorkbook();var out=new java.io.ByteArrayOutputStream()){
- var sheet=book.createSheet("Orders");var header=sheet.createRow(0);header.createCell(0).setCellValue("customer");header.createCell(1).setCellValue("day");header.createCell(2).setCellValue("amountMinor");
- int n=1;for(var row:exportRows){var r=sheet.createRow(n++);r.createCell(0).setCellValue(row.customer());r.createCell(1).setCellValue(row.day());r.createCell(2).setCellValue(row.amountMinor());}
- book.write(out); byte[] xlsx=out.toByteArray();
+// Map 허용 컬럼만, null 거부.
+var order =
+    java.util.Map
+        .of("id", "id", "customer", "customer", "day", "day", "amountMinor", "amount_minor")
+        .get(q.sort());
+// SQL 구성 전 정렬·범위·페이지 검증.
+if (order == null || !java.util.Set.of("asc", "desc").contains(q.direction()) || q.page() < 1
+    || q.page() > 10000 || q.size() < 1 || q.size() > 100)
+  throw new IllegalArgumentException("filter");
+// PostgreSQL 부분 문자열·allowlist·안정 정렬, count/export 동일 조건.
+var sql = "SELECT id,customer,day,amount_minor FROM orders WHERE tenant=? AND "
+          + "POSITION(LOWER(?) IN LOWER(customer))>0 ORDER BY "
+    + order + " " + q.direction() + ",id ASC LIMIT ? OFFSET ?";
+// JdbcTemplate RowMapper ResultSet·순서 bind·List 정렬.
+var items = jdbc.query(sql,
+    (rs, n)
+        -> new OrderVo(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getLong(4)),
+    tenant, q.q(), q.size(), (q.page() - 1) * q.size());
+// 페이지 전 count, 동일 tenant/검색.
+var total = jdbc.queryForObject(
+    "SELECT COUNT(*) FROM orders WHERE tenant=? AND POSITION(LOWER(?) IN LOWER(customer))>0",
+    Long.class, tenant, q.q());
+// 크기/타입/scan 정책 후 UUID 생성.
+String key = java.util.UUID.randomUUID().toString();
+// try-with-resources stream close, private root, 원래 파일명 금지, copy 전 제한.
+try (var in = file.getInputStream()) {
+  java.nio.file.Files.copy(in, root.resolve(key));
 }
-try(var in=file.getInputStream();var book=org.apache.poi.ss.usermodel.WorkbookFactory.create(in)){
- for(var row:book.getSheetAt(0)){for(var cell:row){if(cell.getCellType()==org.apache.poi.ss.usermodel.CellType.FORMULA)throw new IllegalArgumentException("formula");}/* Validate exact header, types, ISO day, amounts and collect immutable DTOs. */}
+// OOXML workbook·binary stream 자동 close.
+try (var book = new org.apache.poi.xssf.usermodel.XSSFWorkbook();
+    var out = new java.io.ByteArrayOutputStream()) {
+  // 헤더 순서·0기반 cell index.
+  var sheet = book.createSheet("Orders");
+  var header = sheet.createRow(0);
+  header.createCell(0).setCellValue("customer");
+  header.createCell(1).setCellValue("day");
+  header.createCell(2).setCellValue("amountMinor");
+  // 제한 List 반복·문자열은 text, formula 아님, 금액 정확 범위.
+  int n = 1;
+  for (var row : exportRows) {
+    var r = sheet.createRow(n++);
+    r.createCell(0).setCellValue(row.customer());
+    r.createCell(1).setCellValue(row.day());
+    r.createCell(2).setCellValue(row.amountMinor());
+  }
+  // 실제 XLSX byte 직렬화(export 반환).
+  book.write(out);
+  byte[] xlsx = out.toByteArray();
+  // 자원 종료.
+}
+// ZIP 안전 검사·제한 XLSX 열기, WorkbookFactory 다른 형식도 가능해 별도 확인.
+try (var in = file.getInputStream();
+    var book = org.apache.poi.ss.usermodel.WorkbookFactory.create(in)) {
+  // 값 읽기 전 formula 검사, 전체 행 검증 후 저장.
+  for (var row : book.getSheetAt(0)) {
+    for (var cell : row) {
+      if (cell.getCellType() == org.apache.poi.ss.usermodel.CellType.FORMULA)
+        throw new IllegalArgumentException("formula");
+    } /* Validate exact header, types, ISO day, amounts and collect immutable DTOs. */
+  }
+  // import workbook 종료, 검증 후 트랜잭션 JDBC batch.
 }
 ```
-
-| 줄 | 코드별 상세 설명 |
-|---|---|
-| 1 | Map 허용 컬럼만, null 거부. |
-| 2 | SQL 구성 전 정렬·범위·페이지 검증. |
-| 3 | PostgreSQL 부분 문자열·allowlist·안정 정렬, count/export 동일 조건. |
-| 4 | JdbcTemplate RowMapper ResultSet·순서 bind·List 정렬. |
-| 5 | 페이지 전 count, 동일 tenant/검색. |
-| 6 | 크기/타입/scan 정책 후 UUID 생성. |
-| 7 | try-with-resources stream close, private root, 원래 파일명 금지, copy 전 제한. |
-| 8 | OOXML workbook·binary stream 자동 close. |
-| 9 | 헤더 순서·0기반 cell index. |
-| 10 | 제한 List 반복·문자열은 text, formula 아님, 금액 정확 범위. |
-| 11 | 실제 XLSX byte 직렬화(export 반환). |
-| 12 | 자원 종료. |
-| 13 | ZIP 안전 검사·제한 XLSX 열기, WorkbookFactory 다른 형식도 가능해 별도 확인. |
-| 14 | 값 읽기 전 formula 검사, 전체 행 검증 후 저장. |
-| 15 | import workbook 종료, 검증 후 트랜잭션 JDBC batch. |
 
 각각 메서드 본문 조각이며 단일 컴파일 메서드 아님. import @Transactional service jdbc.batchUpdate("INSERT INTO orders(tenant,customer,day,amount_minor) VALUES(?,?,?,?)", listOfObjectArrays). upload PENDING→hash/scan→READY·실패 보상, download tenant/id/READY 조회 후 Files.newInputStream/S3 getObject. POI ZIP 정책 및 수식·external link·정확 컬럼/행 필수.

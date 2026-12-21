@@ -1,0 +1,878 @@
+{
+  "backend/c/c_professional_guide.ko.md": [
+    {
+      "old_code": "c4e35178d02d47bf330668b8a58d76f27424baa08b453ce563bb910d2c982c6c",
+      "old_table": "b6b0ff54333e65a7157d6af05aacbe1450456cd4bc40ebc74c08c6cb99207def",
+      "new_code": "c1b5dfcd0951fc7c5b644ad73cdf72cba858b1c05db22d9e321a3c214fb5b354",
+      "language": "c"
+    },
+    {
+      "old_code": "a2058a4050a4e96708c47f2b9cf7fcf3810d1a3908241aafcb92c8450e1318e0",
+      "old_table": "9c6787db851d6e13bb034755a3c946347e391491fe5228fce31e5f85a90bdfbf",
+      "new_code": "ffb67019cddeae0af4dc961d3a97105b7d0c750de6d25750958bd9289154ce65",
+      "language": "c"
+    },
+    {
+      "old_code": "1f82b64c32ed7052179dbf0d74c69e2a43bb0c4c8f04c0293a81021e28df8fa1",
+      "new_code": "0b20f598a0e50f353553ea5354d8a905eaf586a9bbd17d359b3ed382a0d6b7a6",
+      "language": "c",
+      "kind": "comment_only"
+    }
+  ],
+  "backend/c/c_professional_guide.md": [
+    {
+      "old_code": "c4e35178d02d47bf330668b8a58d76f27424baa08b453ce563bb910d2c982c6c",
+      "old_table": "fc970a282fdcfc87bd4c9880a5096bb8d7c94a054276a51027350f0d8638db4d",
+      "new_code": "a109294a2c9eb90605f66320475cdaab0f6e6cffd4d773a948564f1b8cfb6a51",
+      "language": "c"
+    },
+    {
+      "old_code": "a2058a4050a4e96708c47f2b9cf7fcf3810d1a3908241aafcb92c8450e1318e0",
+      "old_table": "a48ec1e81ff43c74a1c636eb650266ef8b31490d36fbdff5e4c4c676cdb6a5de",
+      "new_code": "c692b2cc341efa66451f73db772fe0844cbdde2777c4b23cc3936f64fbcc31f5",
+      "language": "c"
+    },
+    {
+      "old_code": "1f82b64c32ed7052179dbf0d74c69e2a43bb0c4c8f04c0293a81021e28df8fa1",
+      "new_code": "5115726293a1d97a7832352a3ade1944a1caa778c79bd18cb3f636deb480b40b",
+      "language": "c",
+      "kind": "comment_only"
+    }
+  ],
+  "backend/cpp/cpp_professional_guide.ko.md": [
+    {
+      "old_code": "8455e066b17841cf1937365e2bf804c07cc41a3ae18ce7df768bb62b2e4f3d5d",
+      "old_table": "6166bf7047b3fa064080858f3893d364fa8ab6f2792f74ef8224f640f01c826a",
+      "new_code": "22e686610fdc60e98078056db11501a70e1ee1ee04cab198a08e8d279888e1c7",
+      "language": "cpp"
+    },
+    {
+      "old_code": "cbf4bbdb02f80f230b08b72487723199d5f24657243f5a4956454967e1ab17be",
+      "old_table": "91e99b6820293c9f0c043e2d6d3828039b8ac5de05f84b46fd3dfc3d63681b3d",
+      "new_code": "bf1438432f39a92f194009f56a26ceec5b76eca05d42bc5f3df8aaa0661f8cf3",
+      "language": "cpp"
+    },
+    {
+      "old_code": "fcdbf5a211c3f80b47744d5f688696ce912c7dd59a77eba9f70eb20770bc3e88",
+      "new_code": "6ba027f99323b6396575102ec8bd7f3e002caed44ed2c1a41f2c9784c72204b8",
+      "language": "cpp",
+      "kind": "comment_only"
+    }
+  ],
+  "backend/cpp/cpp_professional_guide.md": [
+    {
+      "old_code": "8455e066b17841cf1937365e2bf804c07cc41a3ae18ce7df768bb62b2e4f3d5d",
+      "old_table": "dd730a658e434da04731dc0929f792abf1e4bdd83ef58164de5f2306d39c8ce1",
+      "new_code": "c4dcce7c16db3897fd8e24b40a8d57586aaa6fc1a3686cd260e00af0587d2d47",
+      "language": "cpp"
+    },
+    {
+      "old_code": "cbf4bbdb02f80f230b08b72487723199d5f24657243f5a4956454967e1ab17be",
+      "old_table": "a02f94844f9f3172b291778c31dbd8cbc941081e45c4664e8dd243e56f35defd",
+      "new_code": "b0d153ceb66c38b56afe98ab287ce2361d7c537d205a21ba18184e22afff45a4",
+      "language": "cpp"
+    },
+    {
+      "old_code": "fcdbf5a211c3f80b47744d5f688696ce912c7dd59a77eba9f70eb20770bc3e88",
+      "new_code": "719fc9684bd5107789b699c4cba03202c1cdcb15fe702f4ab2f70d19c475bae1",
+      "language": "cpp",
+      "kind": "comment_only"
+    }
+  ],
+  "backend/csharp/csharp_professional_guide.ko.md": [
+    {
+      "old_code": "4779109a23eeb56ea61f7bfb84bedbdc138a2d1f4d2213a9afa4af9ea4507238",
+      "old_table": "d352779f4b65ba88ae7c611696b8c9f67e934c34f6a162b436fd43d057e599a4",
+      "new_code": "6589f98e23d30e86f49662a971e26aab1a071b37c478872defbee7625c8158f6",
+      "language": "csharp"
+    },
+    {
+      "old_code": "21368aee00efdac2bbf41730729b5b03a46e1933ab0e5a0da64fa8a4729be332",
+      "old_table": "2935a0403fa49a7dca94f1c87b9b74358672efeb9ef2bb56b3b47033fe2a734e",
+      "new_code": "3f4f715a417d4d233eed0375ff9bf086f562804780a33b2d1641c1b92a7864c9",
+      "language": "csharp"
+    },
+    {
+      "old_code": "bfb3fd2c8a8b3270a757672bfb908134efb83f3290dfccdae77e4997434a7287",
+      "old_table": "b0b2c88293e97433a359d7e71a9e396284952ef536ba1b64e959fb0e0c0202e4",
+      "new_code": "7375d3e9c3dd388f00ff29718c6f6247776d7213161333040fc50d1d6b231eba",
+      "language": "csharp"
+    },
+    {
+      "old_code": "fd545e80afb820154d6a45ed77d5f9f17b97b52f978d3ff65e1962a8c246afb0",
+      "new_code": "8f64e1066f82d60c98a10b6a5334ea9320d48ab1ac0337f691fa8f57f45382dc",
+      "language": "csharp",
+      "kind": "comment_only"
+    }
+  ],
+  "backend/csharp/csharp_professional_guide.md": [
+    {
+      "old_code": "4779109a23eeb56ea61f7bfb84bedbdc138a2d1f4d2213a9afa4af9ea4507238",
+      "old_table": "8dacbb2920f1eb01e277bedafc4ba4d39029471e188dee1c2998430928fdd51b",
+      "new_code": "9a77463ae8365dde068a6ccc84a45000c5344100c9db3667ba64f60587a32f25",
+      "language": "csharp"
+    },
+    {
+      "old_code": "21368aee00efdac2bbf41730729b5b03a46e1933ab0e5a0da64fa8a4729be332",
+      "old_table": "d5d8c679316ecf8c7ccc48534aa8de73dc3015b9818aa3f2d5021f167d3b0ecb",
+      "new_code": "cc54b4ff3305d5d8b957566439687b276af0f795cb185b7ada1e8150e39dc3aa",
+      "language": "csharp"
+    },
+    {
+      "old_code": "bfb3fd2c8a8b3270a757672bfb908134efb83f3290dfccdae77e4997434a7287",
+      "old_table": "f1628433012a5923b190087140c0f141c69996999cf0dc39cd548c976537be30",
+      "new_code": "f2bf45971b2165891717ee4f496fd192d2d30276d74dc7e5410325e0f5885c31",
+      "language": "csharp"
+    },
+    {
+      "old_code": "fd545e80afb820154d6a45ed77d5f9f17b97b52f978d3ff65e1962a8c246afb0",
+      "new_code": "9b541ed1c840f49e1ac094440cad348c5a348e09528ab5304b7cdf1d7bae0d27",
+      "language": "csharp",
+      "kind": "comment_only"
+    }
+  ],
+  "backend/go/go_professional_guide.ko.md": [
+    {
+      "old_code": "44c9bcc616f593802f395d0c38ee1316811c50b0f6be5d748786b3a4d8494b19",
+      "old_table": "4747ec2513a8ea44436c9de446252c2c197498484c7fa75d18bf7611831b379d",
+      "new_code": "11da56b1800d744e29bd5c91e3211e3a734038ec747d0aded6c446e9b0a3dbe5",
+      "language": "go"
+    },
+    {
+      "old_code": "b6f0720e14dccbe66bda924932ad179637b7e40877cb2d196b09330a527e04d6",
+      "old_table": "4148c70d2db9ce75ef83b3e79844bb8007e6ebb4d07942f933bb7ac8bb347da1",
+      "new_code": "0dd3f7bcc7dc01299b1019b1bbef1ca8b822e1fc264c743053adaed4f938b63d",
+      "language": "go"
+    },
+    {
+      "old_code": "c19bb81fd962dc7686e2e19c0dc07b9e61d0b0009e1e5e568ad5a004ba852bf0",
+      "new_code": "01527102c4f60acbc358e0979b8aa7bd2dc9dce2ed6876359d5c4225a4fdf59e",
+      "language": "go",
+      "kind": "format_only"
+    }
+  ],
+  "backend/go/go_professional_guide.md": [
+    {
+      "old_code": "44c9bcc616f593802f395d0c38ee1316811c50b0f6be5d748786b3a4d8494b19",
+      "old_table": "91a101b623b0b3f9030eda393b11f4667aa3edbd484314a721d4e8322e3d1ef1",
+      "new_code": "109bce75916054bf8e661af1c6276a50fc37813192d5f689d9cc7aee9684bacc",
+      "language": "go"
+    },
+    {
+      "old_code": "b6f0720e14dccbe66bda924932ad179637b7e40877cb2d196b09330a527e04d6",
+      "old_table": "ff264fd618cde83faec8940a2fcbd64c05ae8da3928eb24674383f95f7513623",
+      "new_code": "0bc735b3309bcc86b3c04cdb7f512dff4c53d2d65475151b09ac19fcd6c69b9e",
+      "language": "go"
+    },
+    {
+      "old_code": "c19bb81fd962dc7686e2e19c0dc07b9e61d0b0009e1e5e568ad5a004ba852bf0",
+      "new_code": "71887eefa7f367b4f1d463e2289460de863948153abe1a53a33ee78b064d7297",
+      "language": "go",
+      "kind": "format_only"
+    }
+  ],
+  "backend/java/java_professional_guide.ko.md": [
+    {
+      "old_code": "75e3648b86024265beb08ae4a783109c21344de3d20404345f4e57157c52c3ab",
+      "old_table": "740d411967fd189d69df1afdf81bf7975219fe9ed9f4caec047840056007a9a2",
+      "new_code": "940298dd8464257773cb99fce5f2a531df648896e332b03560d75abdf4ca83c7",
+      "language": "java"
+    },
+    {
+      "old_code": "23cc7e10bc6c287dc971b81e5fed8a299ed558592db06eea7a05239a3de42d14",
+      "old_table": "14cb6d52db8e58a7ee0295c3efa0cbab11e0e070547f272ac6297ca286bc4e4c",
+      "new_code": "751833fa99b3c5a1af44fd5656a4b482362065168013f2cb136e345004584169",
+      "language": "java"
+    },
+    {
+      "old_code": "fd5cf0f7301748d59fce6e643a7e142756047ef357f622f34b1473f3295b48bc",
+      "old_table": "f9cc7e7f98f40ea395da0c37b2cec86308428b07d341556208c51cf20d0f7868",
+      "new_code": "fee761400950be0f606587a16869a9d8e810d737434aee55e4c2dffb1f883e92",
+      "language": "java"
+    },
+    {
+      "old_code": "6112d1e7f8a9ebc31b1739af4b612bbc0f56b4c594715fd09d4294483340b857",
+      "old_table": "407a8987882ef5c5e7771b004bff4893e92d34fbc56e1b110d7d6ec79117cf34",
+      "new_code": "971c4fe8f0265ff2a475f16493e2bbe76bbb82260e5f9098ae38ed1c8a26cbb4",
+      "language": "java"
+    },
+    {
+      "old_code": "60b8f7c15dd49b22c95478deb4d9f5294375a728df6a7b417584939756493477",
+      "new_code": "878c517b4d082e56e85406ba54b5b65fd3bd53bfbcba4ee4423cc7e89b483264",
+      "language": "java",
+      "kind": "comment_only"
+    }
+  ],
+  "backend/java/java_professional_guide.md": [
+    {
+      "old_code": "75e3648b86024265beb08ae4a783109c21344de3d20404345f4e57157c52c3ab",
+      "old_table": "b85dd726f0247f216beb1a13f6fbe15374110d148806edd82047f2ad59042aad",
+      "new_code": "f3b9b4e199632d9dbbb7df812e841c06e4bfa37c45f4c68af5cb4c39222e3a24",
+      "language": "java"
+    },
+    {
+      "old_code": "23cc7e10bc6c287dc971b81e5fed8a299ed558592db06eea7a05239a3de42d14",
+      "old_table": "c715497b9b325c3f935112d09e8558946209a65e3c620b26050c77d7f27e78ab",
+      "new_code": "9a7b9c9e492808e16b25f7cabe5806df05eda3420d1be41035f01541f5b3a345",
+      "language": "java"
+    },
+    {
+      "old_code": "fd5cf0f7301748d59fce6e643a7e142756047ef357f622f34b1473f3295b48bc",
+      "old_table": "9533883a18ecdb59b2981dbc8ee6935eda25358a326cffd0e362a6d544287965",
+      "new_code": "5ce7f7daecd7990a6b03cd545530b4c9e5a7bc5aeeb166f60475fb0c794da14b",
+      "language": "java"
+    },
+    {
+      "old_code": "6112d1e7f8a9ebc31b1739af4b612bbc0f56b4c594715fd09d4294483340b857",
+      "old_table": "dc2454a38c9cd12312890966bbc711eae9499af2764e221adc31524b576bf60e",
+      "new_code": "33f0681e234845226d7e22afd35ccdd116c6977ca1729c05d2a77d9bfccc1763",
+      "language": "java"
+    },
+    {
+      "old_code": "60b8f7c15dd49b22c95478deb4d9f5294375a728df6a7b417584939756493477",
+      "new_code": "720cd86357c1a5d96aaa1c4b435ff7440a44cf324480107f6c055ad823593822",
+      "language": "java",
+      "kind": "comment_only"
+    }
+  ],
+  "backend/nodejs/nodejs_professional_guide.ko.md": [
+    {
+      "old_code": "d015a7086b5fbabc37320ad08db351bd0eaf5739b022c2b10652751b73c74a70",
+      "old_table": "a73a33b870329cca9428543cf4ada98f6cd67314f6250769fbf49f34bcfa5a63",
+      "new_code": "b7430ad7f7bfc8c643e713502f3d9b0ab961a6facf8bcb19900072a4b1ddf24f",
+      "language": "typescript"
+    },
+    {
+      "old_code": "164ba740b32a913b0e5f43e8e0ec1cdeaf49ab5bdecbbe792a31bde521ff4d2f",
+      "old_table": "05f94c728aab16462f7d9799bc7890f729fadcaecd3595c1a21f12aab2fa3161",
+      "new_code": "d7d6a004d696feb968d682a1192d638df95ba68e296fc60f461cf10810079ec6",
+      "language": "typescript"
+    },
+    {
+      "old_code": "1f621807956aaf43f5eb366890c03f434cd129b6c530f054a9445c1c89d932bc",
+      "old_table": "fb688b9c739302efc249dd6a610d21e68aaac6de3f42b0291789ef1581778710",
+      "new_code": "705c0676188c937f15138830cedd10c493825cba1dee54926091e25b5f7ff0ac",
+      "language": "javascript"
+    }
+  ],
+  "backend/nodejs/nodejs_professional_guide.md": [
+    {
+      "old_code": "d015a7086b5fbabc37320ad08db351bd0eaf5739b022c2b10652751b73c74a70",
+      "old_table": "d3f73c85529b59ce7c7cb922a4a6262c3fbbe4435a263de430ba1072a5c8d03c",
+      "new_code": "c486872186fd2387496b5450951cd054ad0e817241b02f538c429f2841efde8d",
+      "language": "typescript"
+    },
+    {
+      "old_code": "164ba740b32a913b0e5f43e8e0ec1cdeaf49ab5bdecbbe792a31bde521ff4d2f",
+      "old_table": "a0c7d7d9b1c1041cb0b199cb4becf01eb8dbb3cfdf213bea16aca30f38d8afe6",
+      "new_code": "bbc190c3cc922efecd96433c5ceaf7f438880fa189581373e2d140a897fc109f",
+      "language": "typescript"
+    },
+    {
+      "old_code": "1f621807956aaf43f5eb366890c03f434cd129b6c530f054a9445c1c89d932bc",
+      "old_table": "ed6593d5f5ab6f239ac1a2444b3b693e3cfcbb77773352c6ce70a52d23502a66",
+      "new_code": "c9c658d08d96b993cb4377da5303938e15b7469cbce61ea9a204161df976d2d4",
+      "language": "javascript"
+    }
+  ],
+  "backend/python/python_professional_guide.ko.md": [
+    {
+      "old_code": "dfac427aba5545715deaa9133e85ed2e49595136d5ee2a3a9a49a9edafca059d",
+      "old_table": "af92f0f0353826d0890b4e68fd17d3d92e3676ee6d1619d9767a84046a6ae3de",
+      "new_code": "8c0cabe00d39a336f810c0c532a229878d860175b5f14ff91ef04eb04f60cfc9",
+      "language": "python"
+    },
+    {
+      "old_code": "1b40ebeb5a0055d789b91fb8e204b8cf0f9906acea54e096ec6e967024c14858",
+      "old_table": "119e36a4877f50361fd13c9b644f593727d893332182106e803c46eef2ccde25",
+      "new_code": "5099835363646fd5558065c6d9783a53dd196d761901516db2c8196b3e8b771b",
+      "language": "python"
+    },
+    {
+      "old_code": "3e9ea9a437c4295aa783e1be697c9059a600512fe962e0ac0d7f68f1f46dbd6b",
+      "old_table": "413cfcd9a23ffaf585f1b8c077e2e50f1c21ee0f561494f275e283d0a19b7a2d",
+      "new_code": "14b0a239a9063356bb12bc8ec70b553d733f1be3cda33bd62259c49e049a314d",
+      "language": "python"
+    },
+    {
+      "old_code": "9ad571b83f472fd88f3c01af085d3bc181bfd38165300b968e6549472969daf0",
+      "old_table": "33174965e6693255d4b599b6f71afc8479c9220ce2b82e3d4ddc05720be674fb",
+      "new_code": "20cd768e44f34973df3985fec56835b57bb460150025373ab461907adbd76ecc",
+      "language": "python"
+    },
+    {
+      "old_code": "22068530a2ceb4a0c37438199d0d243498db3e4fff1578c200761bd5fdee2e5d",
+      "old_table": "7e94d87dde6d7ab036078ad19771fa8fc25ef2f381e20bffcbc8455d19a0ced9",
+      "new_code": "0754c7d7010ef3add2bcbe3d996309e86d58b5c32f7ee81aae1cef3e5f411c36",
+      "language": "python"
+    },
+    {
+      "old_code": "e9b7e65ccb20763544060e480d345fee9e09ccf289a0e06919b83a606eb914f9",
+      "new_code": "e25390f475fe9811cde0ea0fa8d4212473c6d2aef152bd22b61e889e08007e89",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "c281afc2df1e69d6a42fbe03462ee1c67a8c4e296915f136a0207929781e1986",
+      "new_code": "86390d1851e694dbb2aba31f7d80301de67a8507c99815506f430f1f26735de6",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "3a12e0b654bed6031daec08e4e3234dd6a98b16df454c898c5fba5bec96e419e",
+      "new_code": "f38dff16580098ed5a2c3fe17facbb7d47fdc2b25def0dc21a4ad44d98d86f72",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "372dc92b3a3fc615a387717a0dada893a16902c709269cf541c3c94e0427cbe9",
+      "new_code": "ca0d2a804545b4974a9f82f43b4ebe3bfa9b1669d1353282edd1a76a440f977c",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "f3876e0bd153dae8f1f8bc5e4cdc81d3f9bdef23ccc216df1124b855401e9320",
+      "new_code": "6bb00063bb46b6dd8779eddd4f9a2a6d46dbe9e5e13136da25070879e68be75e",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "fc5646b500709bf0cac22d93c6cf4fb39a0b371a7416cbef8f28c2f2bd567eb3",
+      "new_code": "31b027e0da735f12661273dd7b09806e92742fdc51ea87b85b96746ac169ec2d",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "7b56b66c7aefc0f37dbf2eec1a21f91031ae1c823ce83ccda4eb936069d8ad02",
+      "new_code": "0d13185776f19680296de0aa72276492ff69e029d6c975e49bbd04a9b5b7a4c7",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "cc2877e1831bf61489e450d76badeab648a8645ab307b6c0c186a17088f39218",
+      "new_code": "f5f7e858aa9ba0b5104526e3639a8f25cc76683270b6f4add53ea0b6cb7e77a8",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "6352ce96e10452bdc11d540583dc7af8479f69379be0f15510e13de2f37ff265",
+      "new_code": "1270c5bd1948d11597ee09007b4df5f096a498e1dc29915a0773531c8c071e51",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "db0823007d705744f77d5d778b076589831743e0f7a7288796f0d8c4e60ba7d3",
+      "new_code": "86e66c8c47613bdbff5138dba059ce0ecf30996ce7ff58f24d416bb9daa8ccc8",
+      "language": "python",
+      "kind": "comment_only"
+    }
+  ],
+  "backend/python/python_professional_guide.md": [
+    {
+      "old_code": "dfac427aba5545715deaa9133e85ed2e49595136d5ee2a3a9a49a9edafca059d",
+      "old_table": "cb273cc802935feaaf7e4af8f2cfb31988660a8fb14e519fd7401cae3897ec21",
+      "new_code": "c1888da0c81bf115e58a55432db706aa0dadc76892b435412c923e061bfc9f75",
+      "language": "python"
+    },
+    {
+      "old_code": "1b40ebeb5a0055d789b91fb8e204b8cf0f9906acea54e096ec6e967024c14858",
+      "old_table": "529b78744f88fd3ede99e7ebd385f21e0a0b1032c9b5f8c4a430db004838a1fd",
+      "new_code": "1f51d546682a878642ca50a7e535c78f7ec3a0b1b8ac1cb35ae0edc82de452e7",
+      "language": "python"
+    },
+    {
+      "old_code": "3e9ea9a437c4295aa783e1be697c9059a600512fe962e0ac0d7f68f1f46dbd6b",
+      "old_table": "75f6858ccb370b650053725c90f50d1c5973008b8587b165470eb84e5326837a",
+      "new_code": "192299de56cd338c078cc826a629e95afe0bf9a750e6670b5d9c9f2a1302ec75",
+      "language": "python"
+    },
+    {
+      "old_code": "9ad571b83f472fd88f3c01af085d3bc181bfd38165300b968e6549472969daf0",
+      "old_table": "35edd8971594f90d1a0c709787abb594720672de1aa9a2f1c287ce70cb8841f6",
+      "new_code": "e4dbead5b8a648bd1732bbc8871a3f959227f0375879d6404559f39b420452f9",
+      "language": "python"
+    },
+    {
+      "old_code": "22068530a2ceb4a0c37438199d0d243498db3e4fff1578c200761bd5fdee2e5d",
+      "old_table": "4d2dbddeb9461149a479d0fca53bddd7a5ddc22bff5b19fa0c5b6caedba71944",
+      "new_code": "a1427d27e34cca57e959973dbfcbfc09d476e1939cfe08b2235709c112a48934",
+      "language": "python"
+    },
+    {
+      "old_code": "e9b7e65ccb20763544060e480d345fee9e09ccf289a0e06919b83a606eb914f9",
+      "new_code": "dd39a47de98ca079b45096318e8cdcc49e28e3e5f1c5e6351f7bba29d05c92ac",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "c281afc2df1e69d6a42fbe03462ee1c67a8c4e296915f136a0207929781e1986",
+      "new_code": "b6fe919940c5914f262f65181ab5beab417610e4ff5b6e1b002dc2be0d705d3a",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "3a12e0b654bed6031daec08e4e3234dd6a98b16df454c898c5fba5bec96e419e",
+      "new_code": "31387ac7a1a5aba6f6d338a8f695765edd0afe3655cd3ce1316a3187969cd404",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "372dc92b3a3fc615a387717a0dada893a16902c709269cf541c3c94e0427cbe9",
+      "new_code": "8a231b5d3fc03b7c56ba7c63f8bfefdb703d5747bac3d6184d3b8ce4f2740eaa",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "f3876e0bd153dae8f1f8bc5e4cdc81d3f9bdef23ccc216df1124b855401e9320",
+      "new_code": "67ca9d8c1641293a496a1cf5af8d9f2cf3f2ef61ec73305657cec48fe6ddfff9",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "fc5646b500709bf0cac22d93c6cf4fb39a0b371a7416cbef8f28c2f2bd567eb3",
+      "new_code": "5ec36526753994f6cf3ccc67ba5d302fa71e896fb476b9aa6dbef4fc578cbec8",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "7b56b66c7aefc0f37dbf2eec1a21f91031ae1c823ce83ccda4eb936069d8ad02",
+      "new_code": "6d2648efe66902579840447f385387432f8e80036b0d1636642511922ddd1228",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "cc2877e1831bf61489e450d76badeab648a8645ab307b6c0c186a17088f39218",
+      "new_code": "e16f201d032740ce95cd80fec685044293afed2d3e15196c2bad890adbe0352e",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "6352ce96e10452bdc11d540583dc7af8479f69379be0f15510e13de2f37ff265",
+      "new_code": "d9b53267f669837b87178810da4ba20a07597f8813b2e1480c068f60b50bc61a",
+      "language": "python",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "db0823007d705744f77d5d778b076589831743e0f7a7288796f0d8c4e60ba7d3",
+      "new_code": "f4ba6f856efc28d5f81e6400dd63b9247fa6f8279ef4c976f32a1db86182e34e",
+      "language": "python",
+      "kind": "comment_only"
+    }
+  ],
+  "frontend/angular/angular_professional_guide.ko.md": [
+    {
+      "old_code": "65f22e0d83bd45a13caf42be5551ffa5aeab5a0f09975fc1605efe06582ea520",
+      "old_table": "d44957e02d08929831512edafc885ea44656d11757d12d9d36baa2571e14e199",
+      "new_code": "382f7b323f1a91a8eae4eb2404897407ad1a5ea3bc3db9d8c9b7bcb5c9bf2e51",
+      "language": "css"
+    },
+    {
+      "old_code": "364a45fa6b40326c69802cd95bc1f1afc49faab970818e8d227ea95843c10276",
+      "old_table": "39c33c53c861e5569dad5cb116c0c8a5b76b7886eb32e14c15b94a65a57d4134",
+      "new_code": "93ffce3125379fa3d6d37c7f8e0b08b92aac0d1caa1a9273968deab8f2af290f",
+      "language": "typescript"
+    },
+    {
+      "old_code": "06cb3140534c9b28c29ea3c2325439ab5d2f9166459425696a7cd1bfedd3d843",
+      "old_table": "b4923e889357ebd31413db271059136a34c4050cb6fee8758b687dfa209d4dcc",
+      "new_code": "a07831ab6519ca141cc600a373dec2418b378e3d99631ce5f2b91b4415bfdf5f",
+      "language": "typescript"
+    },
+    {
+      "old_code": "2fca0c6221188e9d6f2bee787373c6005c4cb22fff97ea555d859149ed0e4ac5",
+      "new_code": "819d8cfe94245812008baabb1fb326acb0fa1b6045d9bfcb1ec2038debb451f3",
+      "language": "typescript",
+      "kind": "comment_only"
+    }
+  ],
+  "frontend/angular/angular_professional_guide.md": [
+    {
+      "old_code": "65f22e0d83bd45a13caf42be5551ffa5aeab5a0f09975fc1605efe06582ea520",
+      "old_table": "5953531d5284227f8668c3f43bc3074255035636e82575c14b3562db1a18a3a2",
+      "new_code": "be30f1e4afcc9d7165fd2cb09ab97fa8b8c0df6d0f0865585164033b3d2588fd",
+      "language": "css"
+    },
+    {
+      "old_code": "364a45fa6b40326c69802cd95bc1f1afc49faab970818e8d227ea95843c10276",
+      "old_table": "e6743601fec32706b6cd9edc79a57e9e269a9aca48e99094d409631c72c9020a",
+      "new_code": "fd9422602c490becaee925499517c73f1d7b2188f515bf7089fe69f98d485868",
+      "language": "typescript"
+    },
+    {
+      "old_code": "06cb3140534c9b28c29ea3c2325439ab5d2f9166459425696a7cd1bfedd3d843",
+      "old_table": "4e52c09116f28872dc2353618d370d9335a61642742426a7619731d7e22366f0",
+      "new_code": "a03b2f7a0b45e7ef21f5e430402e93eac176da9a21bef5c84b3d7b07c8d5c42a",
+      "language": "typescript"
+    },
+    {
+      "old_code": "2fca0c6221188e9d6f2bee787373c6005c4cb22fff97ea555d859149ed0e4ac5",
+      "new_code": "fec504555ce33ad23c933d195e55df01b3ac0b3c468a293dc3633290cf17a053",
+      "language": "typescript",
+      "kind": "comment_only"
+    }
+  ],
+  "frontend/js_ts_jquery/javascript_professional_guide.ko.md": [
+    {
+      "old_code": "b97fb8ef6f5c419d12e5b1a6b3bf1929d5da04b31da39f31149e8d703500d328",
+      "old_table": "745b81147c2bfc370f30925a0605dc9dfb6ee2d48ce9eca5f24f6dcac4ff1cd0",
+      "new_code": "c06b1284c7130b9abb7513541c1a677dda4c8392c701c448b48b261fa3ab3d49",
+      "language": "html"
+    },
+    {
+      "old_code": "73e1a1dd3fdffdae89890090ad9e28cf1d3443e20fb2a61001d73cc108b3ce36",
+      "old_table": "e8895051a768913c8fb9bf74d173dd27f2b031f577d985ce7471a5ef4b5eac36",
+      "new_code": "a2f9fb020c8cd3694706245687b8bba928a58147434925654f6a8826f5d2e04a",
+      "language": "javascript"
+    },
+    {
+      "old_code": "65f22e0d83bd45a13caf42be5551ffa5aeab5a0f09975fc1605efe06582ea520",
+      "old_table": "d44957e02d08929831512edafc885ea44656d11757d12d9d36baa2571e14e199",
+      "new_code": "382f7b323f1a91a8eae4eb2404897407ad1a5ea3bc3db9d8c9b7bcb5c9bf2e51",
+      "language": "css"
+    },
+    {
+      "old_code": "298db4230130e65bc5a1baf29d9ab3d56b54b2d60fd6c510feea64d32323b6fe",
+      "new_code": "ff25f3456b3cd3ab93cbe69c10b5fb914b9a7ac66c43696c266d440b4a689efd",
+      "language": "javascript",
+      "kind": "comment_only"
+    }
+  ],
+  "frontend/js_ts_jquery/javascript_professional_guide.md": [
+    {
+      "old_code": "b97fb8ef6f5c419d12e5b1a6b3bf1929d5da04b31da39f31149e8d703500d328",
+      "old_table": "431bded0cd6e513e290a840c560d9310f1b17bc87cd53198cdfee5335628d246",
+      "new_code": "40f37d6139722ed3ea2d36ff10eeba43082d1a7d0e47b0d0b5596a921b61c18e",
+      "language": "html"
+    },
+    {
+      "old_code": "73e1a1dd3fdffdae89890090ad9e28cf1d3443e20fb2a61001d73cc108b3ce36",
+      "old_table": "329fcee010596f8c7093d8655abcd10b5f61cb93f343105f379c95065d7b5fb3",
+      "new_code": "8f431e42b7ee2f39220131bd58b7af0f10bccfdd2ea38cb9cf1d70fcd7fd6090",
+      "language": "javascript"
+    },
+    {
+      "old_code": "65f22e0d83bd45a13caf42be5551ffa5aeab5a0f09975fc1605efe06582ea520",
+      "old_table": "5953531d5284227f8668c3f43bc3074255035636e82575c14b3562db1a18a3a2",
+      "new_code": "be30f1e4afcc9d7165fd2cb09ab97fa8b8c0df6d0f0865585164033b3d2588fd",
+      "language": "css"
+    },
+    {
+      "old_code": "298db4230130e65bc5a1baf29d9ab3d56b54b2d60fd6c510feea64d32323b6fe",
+      "new_code": "004f69b88e436701ba37f26544419c5c9bb10ba020e8a25d06aa5963ec379c74",
+      "language": "javascript",
+      "kind": "comment_only"
+    }
+  ],
+  "frontend/js_ts_jquery/jquery_professional_guide.ko.md": [
+    {
+      "old_code": "b97fb8ef6f5c419d12e5b1a6b3bf1929d5da04b31da39f31149e8d703500d328",
+      "old_table": "745b81147c2bfc370f30925a0605dc9dfb6ee2d48ce9eca5f24f6dcac4ff1cd0",
+      "new_code": "c06b1284c7130b9abb7513541c1a677dda4c8392c701c448b48b261fa3ab3d49",
+      "language": "html"
+    },
+    {
+      "old_code": "78c57a367475d19d48179d5ed5ccb984c09f986338a5be895231c66ebfae1816",
+      "old_table": "b07d6313e565e6d32863892fce4174970be4644c4bca44b220f2e5dfb102dcca",
+      "new_code": "8925615d1aa802d9fe9e0b4bd54f3dab5058a4ed6a04cc0a65a9b81123412bac",
+      "language": "javascript"
+    },
+    {
+      "old_code": "65f22e0d83bd45a13caf42be5551ffa5aeab5a0f09975fc1605efe06582ea520",
+      "old_table": "d44957e02d08929831512edafc885ea44656d11757d12d9d36baa2571e14e199",
+      "new_code": "382f7b323f1a91a8eae4eb2404897407ad1a5ea3bc3db9d8c9b7bcb5c9bf2e51",
+      "language": "css"
+    }
+  ],
+  "frontend/js_ts_jquery/jquery_professional_guide.md": [
+    {
+      "old_code": "b97fb8ef6f5c419d12e5b1a6b3bf1929d5da04b31da39f31149e8d703500d328",
+      "old_table": "431bded0cd6e513e290a840c560d9310f1b17bc87cd53198cdfee5335628d246",
+      "new_code": "40f37d6139722ed3ea2d36ff10eeba43082d1a7d0e47b0d0b5596a921b61c18e",
+      "language": "html"
+    },
+    {
+      "old_code": "78c57a367475d19d48179d5ed5ccb984c09f986338a5be895231c66ebfae1816",
+      "old_table": "a3adfa75f743317e39399aa51a4de2a57d904158ef07d70b8ee764b1895d4ef6",
+      "new_code": "969c4d30c53785fd93cd6711c14b729a40fe909e9ca8e4b494683849ce7bed79",
+      "language": "javascript"
+    },
+    {
+      "old_code": "65f22e0d83bd45a13caf42be5551ffa5aeab5a0f09975fc1605efe06582ea520",
+      "old_table": "5953531d5284227f8668c3f43bc3074255035636e82575c14b3562db1a18a3a2",
+      "new_code": "be30f1e4afcc9d7165fd2cb09ab97fa8b8c0df6d0f0865585164033b3d2588fd",
+      "language": "css"
+    }
+  ],
+  "frontend/js_ts_jquery/typescript_professional_guide.ko.md": [
+    {
+      "old_code": "65f22e0d83bd45a13caf42be5551ffa5aeab5a0f09975fc1605efe06582ea520",
+      "old_table": "d44957e02d08929831512edafc885ea44656d11757d12d9d36baa2571e14e199",
+      "new_code": "382f7b323f1a91a8eae4eb2404897407ad1a5ea3bc3db9d8c9b7bcb5c9bf2e51",
+      "language": "css"
+    },
+    {
+      "old_code": "b97fb8ef6f5c419d12e5b1a6b3bf1929d5da04b31da39f31149e8d703500d328",
+      "old_table": "745b81147c2bfc370f30925a0605dc9dfb6ee2d48ce9eca5f24f6dcac4ff1cd0",
+      "new_code": "c06b1284c7130b9abb7513541c1a677dda4c8392c701c448b48b261fa3ab3d49",
+      "language": "html"
+    },
+    {
+      "old_code": "4aa6fdb786949f63b7a2937dee91d67a7c0e0aa0ba9005ac2285a249cb83aa3d",
+      "old_table": "3a8ccc2e050ecceddfd3b98335ee2ae1d96f6073dee4bd453686f783951ead83",
+      "new_code": "2b95fece920768643d4ae5ce23ed0b4a621dd5b7d6f9c8d5c28f68d854e82ddd",
+      "language": "typescript"
+    },
+    {
+      "old_code": "06cb3140534c9b28c29ea3c2325439ab5d2f9166459425696a7cd1bfedd3d843",
+      "old_table": "b4923e889357ebd31413db271059136a34c4050cb6fee8758b687dfa209d4dcc",
+      "new_code": "a07831ab6519ca141cc600a373dec2418b378e3d99631ce5f2b91b4415bfdf5f",
+      "language": "typescript"
+    },
+    {
+      "old_code": "cc9401be1697b106e37f8708a843fd4a148362814e94f8603fb1b5ae51b6d306",
+      "new_code": "cab30a5ccf65194edc8b64fda9b935cdc9481cce260420d85307c2346b7dce66",
+      "language": "typescript",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "04359699f845e5cb4da860071bba9e3ebc2190f910cdbba094d1e4da5c90ae4f",
+      "new_code": "85f1b318d2ff729e19abef598e806c906cf6957529e4cffba854586de897d8a0",
+      "language": "typescript",
+      "kind": "comment_only"
+    }
+  ],
+  "frontend/js_ts_jquery/typescript_professional_guide.md": [
+    {
+      "old_code": "65f22e0d83bd45a13caf42be5551ffa5aeab5a0f09975fc1605efe06582ea520",
+      "old_table": "5953531d5284227f8668c3f43bc3074255035636e82575c14b3562db1a18a3a2",
+      "new_code": "be30f1e4afcc9d7165fd2cb09ab97fa8b8c0df6d0f0865585164033b3d2588fd",
+      "language": "css"
+    },
+    {
+      "old_code": "b97fb8ef6f5c419d12e5b1a6b3bf1929d5da04b31da39f31149e8d703500d328",
+      "old_table": "431bded0cd6e513e290a840c560d9310f1b17bc87cd53198cdfee5335628d246",
+      "new_code": "40f37d6139722ed3ea2d36ff10eeba43082d1a7d0e47b0d0b5596a921b61c18e",
+      "language": "html"
+    },
+    {
+      "old_code": "4aa6fdb786949f63b7a2937dee91d67a7c0e0aa0ba9005ac2285a249cb83aa3d",
+      "old_table": "eb5a811a0c25ac4773903cd5bbe67e936fc168923265e205ad2c8e18b17ca639",
+      "new_code": "6121d31357c87d099684717ab32ac9bf5ad1a63a219c442567ff7af06005ab34",
+      "language": "typescript"
+    },
+    {
+      "old_code": "06cb3140534c9b28c29ea3c2325439ab5d2f9166459425696a7cd1bfedd3d843",
+      "old_table": "4e52c09116f28872dc2353618d370d9335a61642742426a7619731d7e22366f0",
+      "new_code": "a03b2f7a0b45e7ef21f5e430402e93eac176da9a21bef5c84b3d7b07c8d5c42a",
+      "language": "typescript"
+    },
+    {
+      "old_code": "cc9401be1697b106e37f8708a843fd4a148362814e94f8603fb1b5ae51b6d306",
+      "new_code": "46117f3e4937ae7ee2cb23e968dc9daf3ac4cc3ada0d0e091ecc23cb8b9e0fdd",
+      "language": "typescript",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "04359699f845e5cb4da860071bba9e3ebc2190f910cdbba094d1e4da5c90ae4f",
+      "new_code": "1ece7eac71cbbe636498d02cb7eac6b157b6d9464699a9404c54bd0427335519",
+      "language": "typescript",
+      "kind": "comment_only"
+    }
+  ],
+  "frontend/react/react_professional_guide.ko.md": [
+    {
+      "old_code": "65f22e0d83bd45a13caf42be5551ffa5aeab5a0f09975fc1605efe06582ea520",
+      "old_table": "d44957e02d08929831512edafc885ea44656d11757d12d9d36baa2571e14e199",
+      "new_code": "382f7b323f1a91a8eae4eb2404897407ad1a5ea3bc3db9d8c9b7bcb5c9bf2e51",
+      "language": "css"
+    },
+    {
+      "old_code": "d8678d1256cebc4a27df116bc946b0d8055921f5918950dc9c03dc9f827423eb",
+      "old_table": "ea6d5298caacdc17e5449ff65ab5de0dbb232c1779e923f85510086247181ad3",
+      "new_code": "c3ee21961583e79630474cadc1b08bb9d40e6bc2efd5bf5c9a660d26e0311716",
+      "language": "tsx"
+    },
+    {
+      "old_code": "06cb3140534c9b28c29ea3c2325439ab5d2f9166459425696a7cd1bfedd3d843",
+      "old_table": "b4923e889357ebd31413db271059136a34c4050cb6fee8758b687dfa209d4dcc",
+      "new_code": "a07831ab6519ca141cc600a373dec2418b378e3d99631ce5f2b91b4415bfdf5f",
+      "language": "typescript"
+    },
+    {
+      "old_code": "fbaf66d9c89c13beaea80b997e0e09b161e0c100a6613dcb7b40684cee65997f",
+      "new_code": "d11978da521b4cb121f24e2218cede8fea79c9a8080bd036e9caf2d15fe9900a",
+      "language": "jsx",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "c5e47a2bfdca513e7b1ae8f253700d31a4b6d702c33f8b40777c6d6b48fd4aca",
+      "new_code": "9b3c817bffaae76218ea74c2dfbb56194eafa2f39c0b543bec0b15bd4ca18adb",
+      "language": "tsx",
+      "kind": "comment_only"
+    }
+  ],
+  "frontend/react/react_professional_guide.md": [
+    {
+      "old_code": "65f22e0d83bd45a13caf42be5551ffa5aeab5a0f09975fc1605efe06582ea520",
+      "old_table": "5953531d5284227f8668c3f43bc3074255035636e82575c14b3562db1a18a3a2",
+      "new_code": "be30f1e4afcc9d7165fd2cb09ab97fa8b8c0df6d0f0865585164033b3d2588fd",
+      "language": "css"
+    },
+    {
+      "old_code": "d8678d1256cebc4a27df116bc946b0d8055921f5918950dc9c03dc9f827423eb",
+      "old_table": "dfea3d49bb17ffb9200699795c2cf967bd7009cb797efb91138388661d85dda5",
+      "new_code": "3edd2d07dbbbf38dc0cd2ce5bafba9f490c96952acb513f49ed9fc43dd683b01",
+      "language": "tsx"
+    },
+    {
+      "old_code": "06cb3140534c9b28c29ea3c2325439ab5d2f9166459425696a7cd1bfedd3d843",
+      "old_table": "4e52c09116f28872dc2353618d370d9335a61642742426a7619731d7e22366f0",
+      "new_code": "a03b2f7a0b45e7ef21f5e430402e93eac176da9a21bef5c84b3d7b07c8d5c42a",
+      "language": "typescript"
+    },
+    {
+      "old_code": "fbaf66d9c89c13beaea80b997e0e09b161e0c100a6613dcb7b40684cee65997f",
+      "new_code": "57328a520280590ab81014d3c64d05d4e6eb6d17b78389602d13f87adc2640bd",
+      "language": "jsx",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "c5e47a2bfdca513e7b1ae8f253700d31a4b6d702c33f8b40777c6d6b48fd4aca",
+      "new_code": "e374bc66c2f4c624baabdf6ebbac6b11a545de45f4e09e7d127e72807f4c3c49",
+      "language": "tsx",
+      "kind": "comment_only"
+    }
+  ],
+  "frontend/vue/vue_professional_guide.ko.md": [
+    {
+      "old_code": "65f22e0d83bd45a13caf42be5551ffa5aeab5a0f09975fc1605efe06582ea520",
+      "old_table": "d44957e02d08929831512edafc885ea44656d11757d12d9d36baa2571e14e199",
+      "new_code": "382f7b323f1a91a8eae4eb2404897407ad1a5ea3bc3db9d8c9b7bcb5c9bf2e51",
+      "language": "css"
+    },
+    {
+      "old_code": "e410f8f44bbfa9762ed0709124c9baaa79e7edcc424b9b467321671b2a750523",
+      "old_table": "824100cace04b65dc82df1f9e7d755092fb65dee81b250c3f956154ec4287619",
+      "new_code": "47605bcb81822c40f381b8128c56dffa7f8ec29b4a0341cfe20dde9b4e481172",
+      "language": "vue"
+    },
+    {
+      "old_code": "06cb3140534c9b28c29ea3c2325439ab5d2f9166459425696a7cd1bfedd3d843",
+      "old_table": "b4923e889357ebd31413db271059136a34c4050cb6fee8758b687dfa209d4dcc",
+      "new_code": "a07831ab6519ca141cc600a373dec2418b378e3d99631ce5f2b91b4415bfdf5f",
+      "language": "typescript"
+    },
+    {
+      "old_code": "8083b35d57eedcabd8bc5917c32cd13c056a135fab0cb70a22e8c7e40a6635ae",
+      "new_code": "b49df12ef7702a902283dda7fd54a7cfe37b86f8b92661260bfbead307540b31",
+      "language": "vue",
+      "kind": "comment_only"
+    }
+  ],
+  "frontend/vue/vue_professional_guide.md": [
+    {
+      "old_code": "65f22e0d83bd45a13caf42be5551ffa5aeab5a0f09975fc1605efe06582ea520",
+      "old_table": "5953531d5284227f8668c3f43bc3074255035636e82575c14b3562db1a18a3a2",
+      "new_code": "be30f1e4afcc9d7165fd2cb09ab97fa8b8c0df6d0f0865585164033b3d2588fd",
+      "language": "css"
+    },
+    {
+      "old_code": "e410f8f44bbfa9762ed0709124c9baaa79e7edcc424b9b467321671b2a750523",
+      "old_table": "ee71303aa132481664cf64beaf880d72a79565e293300928a800e56efdc79fbd",
+      "new_code": "d218a92741960818d4c97673a41b312f727031ef99e0977436aa881773eb32a8",
+      "language": "vue"
+    },
+    {
+      "old_code": "06cb3140534c9b28c29ea3c2325439ab5d2f9166459425696a7cd1bfedd3d843",
+      "old_table": "4e52c09116f28872dc2353618d370d9335a61642742426a7619731d7e22366f0",
+      "new_code": "a03b2f7a0b45e7ef21f5e430402e93eac176da9a21bef5c84b3d7b07c8d5c42a",
+      "language": "typescript"
+    },
+    {
+      "old_code": "8083b35d57eedcabd8bc5917c32cd13c056a135fab0cb70a22e8c7e40a6635ae",
+      "new_code": "0281a13376592e59afa24c27e4197f2f8346304010633eb67542cdb6ddfd9d9e",
+      "language": "vue",
+      "kind": "comment_only"
+    }
+  ],
+  "frontend/flutter/flutter_dart_professional_guide.ko.md": [
+    {
+      "old_code": "9e067f9c41cbb46fc1a6d8cff7da3288ff2bdc8fbc7543174bac88f0c31e76ef",
+      "old_table": "aff6316fd0b2914f9cf05ecc0a503c492064f5530db556d331b42efdca9dcdf9",
+      "new_code": "9ae67531530df958a76aeb36b98030b9b074e4c6e55625d3243fe0faa41cbc2f",
+      "language": "dart"
+    },
+    {
+      "old_code": "0b6a1062b1aa5c8fb50a2e91636b9e97e14df4e5cb3e783422ff935af011b842",
+      "new_code": "b4c34c670878776dcf20dc06ebe85a33086d37ae4d0472290fb770155dc004d0",
+      "language": "dart",
+      "kind": "format_only"
+    },
+    {
+      "old_code": "d1bf0a6a3db7d7746f9d1fc80f201ebaa358584922822db8961c1bf8721cda4e",
+      "new_code": "46a8593ce86ed9c91f4049e31951fe49eba17870fca69100776977564d476864",
+      "language": "dart",
+      "kind": "format_only"
+    }
+  ],
+  "frontend/flutter/flutter_dart_professional_guide.md": [
+    {
+      "old_code": "9e067f9c41cbb46fc1a6d8cff7da3288ff2bdc8fbc7543174bac88f0c31e76ef",
+      "old_table": "f903ffb31a06829e610bfefb842e1ef58abb931b3609ce8ca56aa74811c5a5e2",
+      "new_code": "028a63ac73894722670acd940a1f4702fd4756a44be5183d921a45e618cb9c87",
+      "language": "dart"
+    },
+    {
+      "old_code": "0b6a1062b1aa5c8fb50a2e91636b9e97e14df4e5cb3e783422ff935af011b842",
+      "new_code": "5833ae29902793aeb0cb8bfda47f49ac71670b7eb53afc506d03cfd90d2c7e5c",
+      "language": "dart",
+      "kind": "format_only"
+    },
+    {
+      "old_code": "d1bf0a6a3db7d7746f9d1fc80f201ebaa358584922822db8961c1bf8721cda4e",
+      "new_code": "6f8ef8589408f98fcef5c98ed39b99535a47ee1b393417cacf9ae8dbce573156",
+      "language": "dart",
+      "kind": "format_only"
+    }
+  ],
+  "backend/java/spring-boot/spring_boot_professional_guide.ko.md": [
+    {
+      "old_code": "67d82a9a07a76b64b15594563220da362e8406515e4eda35faf3cacee41f9a9b",
+      "new_code": "549551c17226a535e9c53dae3a36ee4f9a17ebfa8c46451bdf5c8b6f5019f75e",
+      "language": "kotlin",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "c30153f9b8e0e93f882d3b9a401c34e5f92c7af617b428f9d6633c7d3c6553b2",
+      "new_code": "1d1cdfd1d0b83c9a7f182f53eff42d4311652c0f490f4259ba466f36a435f5a2",
+      "language": "kotlin",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "90b32342c92f7ee46136824c1f624b1d0e95b0266920557aefd5ab7bda7243ba",
+      "new_code": "27f932d8ae2bcb1a3b4b6a27a4f65a9af89c440a94fbf32716adf40f63aeee97",
+      "language": "java",
+      "kind": "comment_only"
+    }
+  ],
+  "backend/java/spring-boot/spring_boot_professional_guide.md": [
+    {
+      "old_code": "67d82a9a07a76b64b15594563220da362e8406515e4eda35faf3cacee41f9a9b",
+      "new_code": "6645799ecffa21d5106b6983204e645b95b4cb6d37f8f7e80774a44fce00d233",
+      "language": "kotlin",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "c30153f9b8e0e93f882d3b9a401c34e5f92c7af617b428f9d6633c7d3c6553b2",
+      "new_code": "6df39ae5842960fd9334668311a494d53e41c28b1f030d87fae6bcd9cfa2c46f",
+      "language": "kotlin",
+      "kind": "comment_only"
+    },
+    {
+      "old_code": "90b32342c92f7ee46136824c1f624b1d0e95b0266920557aefd5ab7bda7243ba",
+      "new_code": "8fbb7ca80fbf642f5dcc39618bfd83a543d23d358a8287a34e2f5744d696009f",
+      "language": "java",
+      "kind": "comment_only"
+    }
+  ]
+}

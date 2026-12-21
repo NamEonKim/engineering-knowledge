@@ -38,8 +38,6 @@
 
 - [jQuery Professional Guide](frontend/js_ts_jquery/jquery_professional_guide.ko.md) · [English](frontend/js_ts_jquery/jquery_professional_guide.md)
 - [AJAX / Axios](frontend/01-ajax-http-client.ko.md) · [English](frontend/01-ajax-http-client.md)
-- [그리드·차트·UI 라이브러리](frontend/02-grid-chart-ui.ko.md) · [English](frontend/02-grid-chart-ui.md)
-- [파일·리포트·API·DB 연동](frontend/03-document-report-api.ko.md) · [English](frontend/03-document-report-api.md)
 
 ## AI 엔지니어링
 

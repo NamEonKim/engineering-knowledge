@@ -89,7 +89,11 @@
     "frontend/javascript/jquery_professional_guide.ko.md": "frontend/js_ts_jquery/jquery_professional_guide.ko.md",
     "frontend/javascript/README.ko.md": "frontend/js_ts_jquery/README.ko.md",
     "frontend/flutter/flutter_professional_guide.ko.md": "frontend/flutter/flutter_dart_professional_guide.ko.md",
-    "frontend/flutter/dart_professional_guide.ko.md": "frontend/flutter/flutter_dart_professional_guide.ko.md"
+    "frontend/flutter/dart_professional_guide.ko.md": "frontend/flutter/flutter_dart_professional_guide.ko.md",
+    "frontend/02-grid-chart-ui.md": "frontend/js_ts_jquery/javascript_professional_guide.md",
+    "frontend/03-document-report-api.md": "frontend/js_ts_jquery/javascript_professional_guide.md",
+    "frontend/02-grid-chart-ui.ko.md": "frontend/js_ts_jquery/javascript_professional_guide.ko.md",
+    "frontend/03-document-report-api.ko.md": "frontend/js_ts_jquery/javascript_professional_guide.ko.md"
   },
   "indexes": [
     "README.md",
@@ -183,7 +187,11 @@
     "frontend/vue/vue-frontend-professional.ko.md",
     "frontend/vue/vue-frontend-professional.md",
     "security/ai-security-guide.ko.md",
-    "security/ai-security-guide.md"
+    "security/ai-security-guide.md",
+    "frontend/02-grid-chart-ui.md",
+    "frontend/03-document-report-api.md",
+    "frontend/02-grid-chart-ui.ko.md",
+    "frontend/03-document-report-api.ko.md"
   ],
   "readme_indexes": [
     "backend/c/README.ko.md",
@@ -213,7 +221,11 @@
     "frontend/jquery/jquery-frontend-professional.ko.md",
     "frontend/jquery/jquery-frontend-professional.md",
     "frontend/typescript-frontend-professional.ko.md",
-    "frontend/typescript-frontend-professional.md"
+    "frontend/typescript-frontend-professional.md",
+    "frontend/02-grid-chart-ui.md",
+    "frontend/03-document-report-api.md",
+    "frontend/02-grid-chart-ui.ko.md",
+    "frontend/03-document-report-api.ko.md"
   ],
   "title_renames": {
     "C — systems and enterprise programming": "C Professional Guide",
@@ -293,6 +305,8 @@
     "start-here/README.ko.md",
     "start-here/README.md",
     "troubleshooting/engineering-failure-handbook.ko.md",
-    "troubleshooting/engineering-failure-handbook.md"
+    "troubleshooting/engineering-failure-handbook.md",
+    "frontend/js_ts_jquery/typescript_professional_guide.md",
+    "frontend/js_ts_jquery/typescript_professional_guide.ko.md"
   ]
 }

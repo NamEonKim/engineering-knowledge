@@ -47,20 +47,33 @@ The current Spring Boot system-requirements page lists the supported Java, Maven
 ### Gradle Kotlin DSL
 
 ```kotlin
+// DOC: Evaluate this expression within the surrounding declaration or method; preserve its input/output contract.
 plugins {
+    // DOC: Configure the named Gradle dependency/plugin/repository rule at build time.
     java
+    // DOC: Configure the named Gradle dependency/plugin/repository rule at build time.
     id("org.springframework.boot") version "4.2.0"
+// DOC: Close the current class, function or expression scope.
 }
 
+// DOC: Evaluate this expression within the surrounding declaration or method; preserve its input/output contract.
 dependencies {
+    // DOC: Configure the named Gradle dependency/plugin/repository rule at build time.
     implementation(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
+    // DOC: Configure the named Gradle dependency/plugin/repository rule at build time.
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    // DOC: Configure the named Gradle dependency/plugin/repository rule at build time.
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    // DOC: Configure the named Gradle dependency/plugin/repository rule at build time.
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+// DOC: Close the current class, function or expression scope.
 }
 
+// DOC: Evaluate this expression within the surrounding declaration or method; preserve its input/output contract.
 dependencyLocking {
+    // DOC: Configure the named Gradle dependency/plugin/repository rule at build time.
     lockAllConfigurations()
+// DOC: Close the current class, function or expression scope.
 }
 ```
 
@@ -105,13 +118,21 @@ Use an internal Nexus Repository Manager (or an approved equivalent) with:
 Point builds to the organization's group endpoint rather than directly to Maven Central. For example, a Gradle `settings.gradle.kts` can enforce a single approved source:
 
 ```kotlin
+// DOC: Evaluate this expression within the surrounding declaration or method; preserve its input/output contract.
 dependencyResolutionManagement {
+    // DOC: Configure the named Gradle dependency/plugin/repository rule at build time.
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    // DOC: Evaluate this expression within the surrounding declaration or method; preserve its input/output contract.
     repositories {
+        // DOC: Evaluate this expression within the surrounding declaration or method; preserve its input/output contract.
         maven {
+            // DOC: Declare/assign the named variable using the explicit or inferred type shown; scope and lifetime follow the enclosing block.
             url = uri("https://nexus.example.invalid/repository/maven-group/")
+        // DOC: Close the current class, function or expression scope.
         }
+    // DOC: Close the current class, function or expression scope.
     }
+// DOC: Close the current class, function or expression scope.
 }
 ```
 
@@ -214,8 +235,11 @@ MyBatis mapper example:
 JPA example:
 
 ```java
+// DOC: Define a class/interface; methods and fields belong to this type.
 public interface OrderRepository extends JpaRepository<Order, UUID> {
+    // DOC: Evaluate this expression within the surrounding declaration or method; preserve its input/output contract.
     Optional<Order> findByExternalReference(String externalReference);
+// DOC: Close the current class, function or expression scope.
 }
 ```
 
