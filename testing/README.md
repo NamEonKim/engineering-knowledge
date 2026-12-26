@@ -4,10 +4,6 @@
 
 Start with a business invariant, not a coverage percentage. TDD means red (failing behavior test), green (minimal implementation), refactor (preserve behavior). Unit tests isolate domain logic; integration tests use the real database engine or a justified substitute; contract tests validate producers and consumers; end-to-end tests cover critical journeys. Load tests use representative arrival patterns, distinguish load generator saturation, record percentiles and errors; fault tests deliberately terminate a test worker or interrupt a test dependency in isolated environments.
 
-## Performance testing
-
-See the [performance testing index](performance/README.md) for the JMeter guide and its Korean edition.
-
 ## Example acceptance matrix
 | Test | Input | Expected |
 |---|---|---|
@@ -34,3 +30,7 @@ At Staff level budget test duration and flakiness; gate irreversible changes on 
 | Exit and acceptance | verify repeats, negative tests and mutation or fault drill evidence |
 
 This scenario is an anticipated risk and reference diagnostic, not evidence of actual product installation or production validation. Verify version, environment and permissions; reproduce in isolation before approved changes. Do not declare recovery until business/data state and SLIs are verified. [Common failure handbook](../troubleshooting/engineering-failure-handbook.md) · [Enterprise adoption acceptance](../reference-architectures/02-enterprise-adoption-delivery.md)
+
+## Performance testing
+
+See the [performance testing index](performance/README.md) for the JMeter guide and its Korean edition.
