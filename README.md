@@ -135,6 +135,12 @@ A practical knowledge base for building, shipping, and operating software. Most 
 - [Identity, authorization and trust boundaries](security/02-identity-and-trust.md) · [한국어](security/02-identity-and-trust.ko.md)
 - [AI Security Professional Guide](security/ai_security_professional_guide.md) · [한국어](security/ai_security_professional_guide.ko.md)
 
+## Professional License Study
+
+- [Professional certification study index](professional-license-study/README.md) · [한국어](professional-license-study/README.ko.md)
+- [Google Cloud PMLE — 250 practice questions](professional-license-study/gcp-pmle/practice-questions.md) · [한국어](professional-license-study/gcp-pmle/practice-questions.ko.md)
+- [NVIDIA NCP-AAI — 250 practice questions](professional-license-study/nvidia-agentic-ai-professional/practice-questions.md) · [한국어](professional-license-study/nvidia-agentic-ai-professional/practice-questions.ko.md)
+
 ## Testing
 
 - [Engineering verification and test strategy](testing/README.md) · [한국어](testing/README.ko.md)
@@ -309,6 +315,12 @@ This scenario is an anticipated risk and reference diagnostic, not evidence of a
 - [사이버 보안 기초](security/01-cybersecurity-fundamentals.ko.md) · [English](security/01-cybersecurity-fundamentals.md)
 - [인증·인가·신뢰 경계](security/02-identity-and-trust.ko.md) · [English](security/02-identity-and-trust.md)
 - [AI Security Professional Guide](security/ai_security_professional_guide.ko.md) · [English](security/ai_security_professional_guide.md)
+
+## 자격증 공부 (Professional License Study)
+
+- [전문 자격증 학습 색인](professional-license-study/README.ko.md) · [English](professional-license-study/README.md)
+- [Google Cloud PMLE — 250문항](professional-license-study/gcp-pmle/practice-questions.ko.md) · [English](professional-license-study/gcp-pmle/practice-questions.md)
+- [NVIDIA NCP-AAI — 250문항](professional-license-study/nvidia-agentic-ai-professional/practice-questions.ko.md) · [English](professional-license-study/nvidia-agentic-ai-professional/practice-questions.md)
 
 ## 튜토리얼
 

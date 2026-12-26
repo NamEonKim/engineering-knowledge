@@ -133,6 +133,12 @@
 - [인증·인가·신뢰 경계](security/02-identity-and-trust.ko.md) · [English](security/02-identity-and-trust.md)
 - [AI Security Professional Guide](security/ai_security_professional_guide.ko.md) · [English](security/ai_security_professional_guide.md)
 
+## 자격증 공부 (Professional License Study)
+
+- [전문 자격증 학습 색인](professional-license-study/README.ko.md) · [English](professional-license-study/README.md)
+- [Google Cloud PMLE — 250문항](professional-license-study/gcp-pmle/practice-questions.ko.md) · [English](professional-license-study/gcp-pmle/practice-questions.md)
+- [NVIDIA NCP-AAI — 250문항](professional-license-study/nvidia-agentic-ai-professional/practice-questions.ko.md) · [English](professional-license-study/nvidia-agentic-ai-professional/practice-questions.md)
+
 ## 테스트
 
 - [엔지니어링 검증과 테스트 전략](testing/README.ko.md) · [English](testing/README.md)
