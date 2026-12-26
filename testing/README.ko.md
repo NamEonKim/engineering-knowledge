@@ -29,3 +29,7 @@ Staff: 테스트 시간·flakiness 예산과 복원 증거 기반 변경 게이�
 | 종료 및 검수 | 반복 통과·negative tests·mutation 또는 fault drill 증거 |
 
 상기 사례는 예상 위험 및 참조 진단 절차이며, 실제 제품 설치·운영 검증 증거가 아니다. 대상 버전·환경 및 권한을 확인하고, 격리 환경에서 재현한 뒤 승인된 변경을 적용한다. 데이터·업무 상태와 SLI를 검증하기 전 복구를 선언하지 않는다. [공통 장애 핸드북](../troubleshooting/engineering-failure-handbook.ko.md) · [기업 도입 검수 기준](../reference-architectures/02-enterprise-adoption-delivery.ko.md)
+
+## 성능 테스트
+
+JMeter 가이드와 한국어판은 [성능 테스트 색인](performance/README.ko.md)을 참조한다.

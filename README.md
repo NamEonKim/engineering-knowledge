@@ -98,6 +98,8 @@ A practical knowledge base for building, shipping, and operating software. Most 
 - [Cloud Concepts Comparison Guide](cloud-devops/cloud-platforms/cloud-concepts-comparison-guide.md) · [한국어](cloud-devops/cloud-platforms/cloud-concepts-comparison-guide.ko.md)
 - [Enterprise Network Operations](cloud-devops/networking/enterprise-network-operations.md) · [한국어](cloud-devops/networking/enterprise-network-operations.ko.md)
 - [DevOps Log Commands](troubleshooting/devops-log-commands.md) · [한국어](troubleshooting/devops-log-commands.ko.md)
+- **AWS**
+  - [AWS operations and testing index](cloud-devops/aws/README.md) · [한국어](cloud-devops/aws/README.ko.md)
 - **Enterprise CI/CD and DevOps**
   - [Enterprise DevOps and CI/CD handbook](cloud-devops/ci-cd/README.md) · [한국어](cloud-devops/ci-cd/README.ko.md)
   - [CI/CD reference architecture and tool selection](cloud-devops/ci-cd/01-cicd-reference-architecture.md) · [한국어](cloud-devops/ci-cd/01-cicd-reference-architecture.ko.md)
@@ -132,6 +134,11 @@ A practical knowledge base for building, shipping, and operating software. Most 
 - [Cybersecurity fundamentals](security/01-cybersecurity-fundamentals.md) · [한국어](security/01-cybersecurity-fundamentals.ko.md)
 - [Identity, authorization and trust boundaries](security/02-identity-and-trust.md) · [한국어](security/02-identity-and-trust.ko.md)
 - [AI Security Professional Guide](security/ai_security_professional_guide.md) · [한국어](security/ai_security_professional_guide.ko.md)
+
+## Testing
+
+- [Engineering verification and test strategy](testing/README.md) · [한국어](testing/README.ko.md)
+- [Performance testing index](testing/performance/README.md) · [한국어](testing/performance/README.ko.md)
 
 ## Tutorials
 

@@ -96,6 +96,8 @@
 - [클라우드 개념 비교 가이드](cloud-devops/cloud-platforms/cloud-concepts-comparison-guide.ko.md) · [English](cloud-devops/cloud-platforms/cloud-concepts-comparison-guide.md)
 - [엔터프라이즈 네트워크 운영](cloud-devops/networking/enterprise-network-operations.ko.md) · [English](cloud-devops/networking/enterprise-network-operations.md)
 - [DevOps 로그 명령어](troubleshooting/devops-log-commands.ko.md) · [English](troubleshooting/devops-log-commands.md)
+- **AWS**
+  - [AWS 운영 및 테스트 색인](cloud-devops/aws/README.ko.md) · [English](cloud-devops/aws/README.md)
 - **기업 CI/CD 및 DevOps**
   - [기업 DevOps 및 CI/CD 기술 핸드북](cloud-devops/ci-cd/README.ko.md) · [English](cloud-devops/ci-cd/README.md)
   - [CI/CD 표준 아키텍처와 도구 선정](cloud-devops/ci-cd/01-cicd-reference-architecture.ko.md) · [English](cloud-devops/ci-cd/01-cicd-reference-architecture.md)
@@ -130,6 +132,11 @@
 - [사이버 보안 기초](security/01-cybersecurity-fundamentals.ko.md) · [English](security/01-cybersecurity-fundamentals.md)
 - [인증·인가·신뢰 경계](security/02-identity-and-trust.ko.md) · [English](security/02-identity-and-trust.md)
 - [AI Security Professional Guide](security/ai_security_professional_guide.ko.md) · [English](security/ai_security_professional_guide.md)
+
+## 테스트
+
+- [엔지니어링 검증과 테스트 전략](testing/README.ko.md) · [English](testing/README.md)
+- [성능 테스트 색인](testing/performance/README.ko.md) · [English](testing/performance/README.md)
 
 ## 튜토리얼
 
